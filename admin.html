@@ -34,7 +34,16 @@ $('leaders').querySelectorAll('[data-leader]').forEach(el=>{const m=d.leaders[+e
 $('leaderImages').innerHTML=(d.leaders||[]).map((m,i)=>`<div class="field"><label>رابط صورة ${m.name||'القائد '+(i+1)}</label><input data-image="${i}" type="url" value=""></div>`).join('');$('leaderImages').querySelectorAll('[data-image]').forEach(el=>el.value=d.leaders[+el.dataset.image]?.image||'');}
 function collect(){const d={...current,about:$('about').value,historyIntro:$('historyIntro').value,wins:Number($('wins').value)||0,achievementTitle:$('achievementTitle').value,achievementText:$('achievementText').value,heroImage:$('heroImage').value};d.stories=[...$('stories').querySelectorAll('[data-story="0"][data-key="title"]')].map((_,i)=>({tag:$(`[data-story="${i}"][data-key="tag"]`).value,title:$(`[data-story="${i}"][data-key="title"]`).value,text:$(`[data-story="${i}"][data-key="text"]`).value}));d.leaders=[...$('leaders').querySelectorAll('[data-leader][data-key="name"]')].map((el,i)=>({name:el.value,role:$(`[data-leader="${i}"][data-key="role"]`).value,image:$(`[data-image="${i}"]`)?.value||''}));d.leaders.forEach((m,i)=>m.image=$(`[data-image="${i}"]`)?.value||'');return d;}
 async function load(){status('saveStatus','جارٍ تحميل البيانات...');const {data,error}=await supabase.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;renderForms(data?.content||defaults);status('saveStatus','تم تحميل البيانات.');}
-if(!url||!key||key.includes('PASTE_')){status('loginStatus','قبل الاستخدام: افتح nwa-config.js وأضف Publishable key من Supabase.');$('loginBtn').disabled=true;}else{supabase=createClient(url,key);const {data:{session}}=await supabase.auth.getSession();if(session){$('login').classList.add('hidden');$('editor').classList.remove('hidden');try{await load()}catch(e){status('saveStatus','تعذر تحميل البيانات: '+e.message)}}}
+if(!url||!key||key.includes('PASTE_')){status('loginStatus','قبل الاستخدام: افتح nwa-config.js وأضف Publishable key من Supabase.');$('loginBtn').disabled=true;}else{supabase=createClient(url,key);const {data:{session}}=await 
+  supabase.auth.onAuthStateChange(async(event, session)=>{
+  if(event === 'PASSWORD_RECOVERY'){
+    const newPassword = prompt('أدخل كلمة السر الجديدة:');
+    if(!newPassword) return;
+    const {error} = await supabase.auth.updateUser({password:newPassword});
+    if(error) alert('تعذر تغيير كلمة السر: '+error.message);
+    else alert('تم تغيير كلمة السر بنجاح!');
+  }
+});supabase.auth.getSession();if(session){$('login').classList.add('hidden');$('editor').classList.remove('hidden');try{await load()}catch(e){status('saveStatus','تعذر تحميل البيانات: '+e.message)}}}
 $('loginBtn').onclick=async()=>{status('loginStatus','جارٍ تسجيل الدخول...');const {error}=await supabase.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error){status('loginStatus','تعذر تسجيل الدخول: '+error.message);return}$('login').classList.add('hidden');$('editor').classList.remove('hidden');try{await load()}catch(e){status('saveStatus','تعذر تحميل البيانات: '+e.message)}};
 $('logoutBtn').onclick=async()=>{await supabase.auth.signOut();location.reload()};
 $('saveBtn').onclick=async()=>{const btn=$('saveBtn');btn.disabled=true;status('saveStatus','جارٍ حفظ التغييرات...');const {error}=await supabase.from('nwa_content').upsert({id:1,content:collect()},{onConflict:'id'});btn.disabled=false;status('saveStatus',error?'فشل الحفظ: '+error.message:'تم حفظ التغييرات بنجاح. حدّث الصفحة الرئيسية لرؤية التعديلات.');};
