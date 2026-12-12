@@ -49,4 +49,26 @@ footer{border-top:1px solid var(--line);padding:35px 7%;text-align:center;color:
 <section id="gallery"><div class="section-head"><div class="eyebrow">05 / GALLERY</div><h2>معرض الذكريات</h2><p>صور من داخل Respect RP — استبدل المربعات بصوركم ولقطاتكم.</p></div><div class="grid"><article class="photo"><div class="visual">NWA MOMENTS</div><div class="photo-info"><h3>لقطة من المدينة</h3><p>أضف وصف الصورة</p></div></article><article class="photo"><div class="visual">NWA MOMENTS</div><div class="photo-info"><h3>اجتماع الأعضاء</h3><p>أضف وصف الصورة</p></div></article><article class="photo"><div class="visual">NWA MOMENTS</div><div class="photo-info"><h3>ذكرى مميزة</h3><p>أضف وصف الصورة</p></div></article></div></section>
 <section id="achievements"><div class="section-head"><div class="eyebrow">06 / HIGHLIGHTS</div><h2>الإنجازات</h2><p>إنجازات NWA داخل سيرفر Respect RP.</p></div><div class="features"><article class="feature"><b>7</b><h3>فوز على عصابات كاملة</h3><p>حققت NWA حتى الآن 7 انتصارات على عصابات كاملة.</p></article></div></section>
 <footer><strong>NWA</strong>RESPECT ROLEPLAY • FAN-MADE GANG WEBSITE</footer>
+
+<script src="./nwa-config.js"></script>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const url=window.NWA_SUPABASE_URL, key=window.NWA_SUPABASE_PUBLISHABLE_KEY;
+if(url && key && !key.includes('PASTE_')) {
+  const db=createClient(url,key);
+  const {data,error}=await db.from('nwa_content').select('content').eq('id',1).maybeSingle();
+  if(!error && data?.content) {
+    const c=data.content;
+    const about=document.querySelector('#about .about-card p'); if(about && c.about) about.textContent=c.about;
+    const hi=document.querySelector('#history .section-head p'); if(hi && c.historyIntro) hi.textContent=c.historyIntro;
+    const stories=[...document.querySelectorAll('#history .story')];
+    (c.stories||[]).forEach((v,i)=>{if(stories[i]){const small=stories[i].querySelector('small'),h=stories[i].querySelector('h3'),p=stories[i].querySelector('p');if(small)small.textContent=v.tag||'';if(h)h.textContent=v.title||'';if(p)p.textContent=v.text||'';}});
+    const leaders=[...document.querySelectorAll('#leaders .member')];
+    (c.leaders||[]).forEach((v,i)=>{if(leaders[i]){const h=leaders[i].querySelector('h3'),p=leaders[i].querySelector('p'),visual=leaders[i].querySelector('.visual');if(h)h.textContent=v.name||'';if(p)p.textContent=v.role||'';if(visual&&v.image){visual.textContent='';visual.style.backgroundImage=`linear-gradient(#0004,#0008),url("${v.image.replace(/\"/g,'%22')}")`;visual.style.backgroundSize='cover';visual.style.backgroundPosition='center';}}});
+    const win=document.querySelector('#achievements .feature b'), title=document.querySelector('#achievements .feature h3'), desc=document.querySelector('#achievements .feature p');
+    if(win && c.wins!==undefined)win.textContent=String(c.wins);if(title&&c.achievementTitle)title.textContent=c.achievementTitle;if(desc&&c.achievementText)desc.textContent=c.achievementText;
+    const logo=document.querySelector('.hero .logo');if(logo&&c.heroImage)logo.src=c.heroImage;
+  }
+}
+</script>
 </body></html>
