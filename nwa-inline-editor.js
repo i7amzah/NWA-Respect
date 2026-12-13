@@ -92,9 +92,20 @@ async function loadContent(){
 }
 $('nwa-edit-login-btn').addEventListener('click',async()=>{
  const b=$('nwa-edit-login-btn');b.disabled=true;status('جارٍ تسجيل الدخول...');
- try{const {error}=await db.auth.signInWithPassword({email:$('nwa-edit-email').value.trim(),password:$('nwa-edit-password').value});if(error)throw error;await loadContent();}
- catch(e){status('تعذّر تسجيل الدخول: '+e.message);}
- finally{b.disabled=false;}
+ try{
+  const {error}=await db.auth.signInWithPassword({email:$('nwa-edit-email').value.trim(),password:$('nwa-edit-password').value});
+  if(error)throw error;
+ }catch(e){
+  status('فشل تسجيل الدخول: '+(e.message||'تحقق من البريد الإلكتروني وكلمة المرور.'));
+  b.disabled=false;
+  return;
+ }
+ try{
+  await loadContent();
+ }catch(e){
+  const code=e.code?(' ['+e.code+']'):'';
+  status('تم تسجيل الدخول، لكن تعذّر تحميل بيانات الموقع: '+(e.message||'خطأ غير معروف')+code+' — أرسل لي صورة هذه الرسالة.');
+ }finally{b.disabled=false;}
 });
 $('nwa-edit-form').addEventListener('submit',async e=>{
  e.preventDefault();const b=$('nwa-edit-save');b.disabled=true;status('جارٍ حفظ التعديلات...');
