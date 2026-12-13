@@ -347,6 +347,43 @@ if(url && key && !key.includes('PASTE_')) {
     (c.leaders||[]).forEach((v,i)=>{if(leaders[i]){const h=leaders[i].querySelector('h3'),p=leaders[i].querySelector('p'),visual=leaders[i].querySelector('.visual');if(h)h.textContent=v.name||'';if(p)p.textContent=v.role||'';if(visual&&v.image){visual.textContent='';visual.style.backgroundImage=`linear-gradient(#0004,#0008),url("${v.image.replace(/\"/g,'%22')}")`;visual.style.backgroundSize='cover';visual.style.backgroundPosition='center';}}});
     const enzoVisual=leaders[1]?.querySelector('.visual');
     if(enzoVisual){enzoVisual.textContent='';enzoVisual.style.backgroundImage='linear-gradient(#0004,#0008),url("https://media.discordapp.net/attachments/1498790483512659978/1560464534139838484/C5C73BA7-1077-403C-A8F4-FEFA1429D070.png?ex=6b1e9d98&is=6b1d4c18&hm=3e591dfac7a27237736eda60e5fbd2169f3d57a89ad5bdd3b10edc478ca4f76f&format=webp&quality=lossless&width=1536&height=865")';enzoVisual.style.backgroundSize='cover';enzoVisual.style.backgroundPosition='center';}
+
+    if(Array.isArray(c.members)){
+      const wrap=document.querySelector('#members .member-directory');
+      if(wrap){wrap.replaceChildren();c.members.forEach(m=>{
+        const name=String(m.name||'').trim(),role=String(m.role||'عضو').trim();if(!name)return;
+        const card=document.createElement('details');card.className='member-id';
+        const summary=document.createElement('summary');
+        const mark=document.createElement('span');mark.className='member-id-mark';mark.textContent='NWA';
+        const info=document.createElement('span');info.className='member-id-info';
+        const strong=document.createElement('strong');strong.textContent=name;
+        const small=document.createElement('small');small.textContent=role;
+        info.append(strong,small);
+        const open=document.createElement('span');open.className='member-id-open';open.textContent='عرض البطاقة +';
+        summary.append(mark,info,open);
+        const details=document.createElement('div');details.className='member-id-details';
+        const brand=document.createElement('b');brand.textContent='NWA RESPECT RP';
+        const rank=document.createElement('span');rank.textContent='الرتبة: '+role;
+        const state=document.createElement('span');state.textContent='الحالة: ضمن قائمة الأعضاء';
+        details.append(brand,rank,state);card.append(summary,details);wrap.append(card);
+      });}
+    }
+    if(Array.isArray(c.kickChannels)){
+      const wrap=document.querySelector('#kick-channels .features');
+      if(wrap){wrap.replaceChildren();c.kickChannels.forEach(item=>{
+        const handle=String(item||'').trim().replace(/^@/,'');if(!handle)return;
+        const card=document.createElement('article');card.className='feature';
+        const h=document.createElement('h3');const logo=document.createElement('img');
+        logo.src='https://cdn.simpleicons.org/kick/53FC18';logo.alt='Kick';logo.title='Kick';
+        logo.style.cssText='width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px';
+        h.append(logo,document.createTextNode(' '+handle));
+        const p=document.createElement('p');p.textContent='قناة عضو NWA على Kick';
+        const a=document.createElement('a');a.className='btn';a.href='https://kick.com/'+encodeURIComponent(handle);
+        a.target='_blank';a.rel='noopener noreferrer';a.textContent='زيارة القناة';
+        card.append(h,p,a);wrap.append(card);
+      });}
+    }
+
     const win=document.querySelector('#achievements .feature b'), title=document.querySelector('#achievements .feature h3'), desc=document.querySelector('#achievements .feature p');
     if(win && c.wins!==undefined)win.textContent=String(c.wins);if(title&&c.achievementTitle)title.textContent=c.achievementTitle;if(desc&&c.achievementText)desc.textContent=c.achievementText;
     const logo=document.querySelector('.hero .logo');if(logo&&c.heroImage)logo.src=c.heroImage;
