@@ -150,6 +150,8 @@ async function loadContent(){
  if(error)throw error;
  const saved=data?.content||{};
  content={...defaults,...saved,
+  // Recover the original member directory if the saved database list was accidentally emptied.
+  members:Array.isArray(saved.members)&&saved.members.some(m=>String(m?.name||'').trim())?saved.members:defaults.members.map(([name,role])=>({name,role})),
   stories:defaults.stories.map((v,i)=>({...v,...(saved.stories?.[i]||{})})),
   leaders:defaults.leaders.map((v,i)=>({...v,...(saved.leaders?.[i]||{})}))
  };
