@@ -1,7 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 // Public share view: hide the editing controls when ?view=public is present.
-if (new URLSearchParams(window.location.search).get('view') !== 'public') {
+if (new URLSearchParams(window.location.search).get('view') === 'admin') {
 
 const style = document.createElement('style');
 style.textContent = `
