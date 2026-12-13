@@ -374,6 +374,35 @@ footer{padding:38px 7%;background:#080a0b;border-top:1px solid #ffffff18}
 }
 @media(min-width:761px){#nwa-mobile-links .nav-menu-close{display:none!important;}}
 </style>
+
+/* Mobile menu touch-scroll reliability fix */
+@media(max-width:760px){
+  body.nwa-menu-open{overflow:hidden!important;touch-action:none}
+  nav{animation:none!important;transform:none!important}
+  #nwa-mobile-links,
+  #nwa-mobile-links.open{
+    position:absolute!important;
+    top:66px!important;
+    right:0!important;
+    left:0!important;
+    bottom:auto!important;
+    width:100%!important;
+    max-height:calc(100dvh - 76px)!important;
+    height:auto!important;
+    overflow-y:scroll!important;
+    overflow-x:hidden!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior-y:contain!important;
+    touch-action:pan-y!important;
+    pointer-events:auto!important;
+    z-index:1002!important;
+    padding-bottom:24px!important;
+  }
+  #nwa-mobile-links .nav-group,
+  #nwa-mobile-links a,
+  #nwa-mobile-links .nav-menu-close{touch-action:pan-y}
+}
+
 </head>
 <body>
 <div id="nwa-intro" aria-label="NWA intro">
@@ -732,8 +761,10 @@ if ("serviceWorker" in navigator) {
  menu.dataset.closeReady='1';
  function setOpen(open){
   list.classList.toggle('open',open);
+  document.body.classList.toggle('nwa-menu-open',open);
   menu.setAttribute('aria-expanded',open?'true':'false');
   menu.textContent=open?'إغلاق':'القائمة';
+  if(open) list.scrollTop=0;
  }
  menu.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();setOpen(!list.classList.contains('open'));});
  close.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();setOpen(false);});
