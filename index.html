@@ -389,16 +389,20 @@ footer{padding:38px 7%;background:#080a0b;border-top:1px solid #ffffff18}
 </style>
 
 <style id="nwa-timeline-arrow-controls">
+/* Dark horizontal archive rail with minimal navigation controls */
 #timeline .nwa-timeline-shell{display:flex;flex-direction:column;max-width:100%}
-#timeline .nwa-timeline{order:1;padding-inline:0;scrollbar-width:none}
-#timeline .nwa-timeline::-webkit-scrollbar{display:none}
-#timeline .nwa-timeline-arrows{position:static;order:2;display:flex;justify-content:center;align-items:center;gap:14px;direction:ltr;pointer-events:auto;margin:18px auto 0;width:100%}
-#timeline .nwa-timeline-arrow{width:42px;height:42px;display:grid;place-items:center;border:1px solid #c2c8ce70;border-radius:50%;background:linear-gradient(145deg,#252b30f2,#0b0e10f2);color:#e3e8ec;box-shadow:0 5px 18px #0008;cursor:pointer;transition:background .2s,border-color .2s,opacity .2s,transform .2s}
-#timeline .nwa-timeline-arrow:hover:not(:disabled){background:#c2c8ce;color:#090b0d;border-color:#e5e9ec;transform:scale(1.06)}
-#timeline .nwa-timeline-arrow:disabled{opacity:.28;cursor:default;box-shadow:none}
-#timeline .nwa-timeline-arrow svg{width:17px;height:17px;display:block}
-#timeline .nwa-timeline-arrow:focus-visible{outline:2px solid #e3e8ec;outline-offset:3px}
-@media(max-width:760px){#timeline .nwa-timeline-arrow{width:38px;height:38px}}
+#timeline .nwa-timeline{order:1;padding-inline:0;scrollbar-width:thin;scrollbar-color:#68727b #111518;cursor:grab;touch-action:pan-x pan-y;overscroll-behavior-inline:contain;scroll-behavior:smooth}
+#timeline .nwa-timeline.is-dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
+#timeline .nwa-timeline::-webkit-scrollbar{height:5px}
+#timeline .nwa-timeline::-webkit-scrollbar-track{background:#111518;border-radius:8px}
+#timeline .nwa-timeline::-webkit-scrollbar-thumb{background:#59636c;border-radius:8px}
+#timeline .nwa-timeline-arrows{position:static;order:2;display:flex;justify-content:center;align-items:center;gap:22px;direction:ltr;pointer-events:auto;margin:15px auto 0;width:100%}
+#timeline .nwa-timeline-arrow{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:4px;background:transparent;color:#aeb7bf;box-shadow:none;cursor:pointer;transition:color .2s,opacity .2s,transform .2s}
+#timeline .nwa-timeline-arrow:hover:not(:disabled){background:transparent;color:#fff;transform:translateY(-2px)}
+#timeline .nwa-timeline-arrow:disabled{opacity:.24;cursor:default}
+#timeline .nwa-timeline-arrow svg{width:21px;height:21px;display:block}
+#timeline .nwa-timeline-arrow:focus-visible{outline:1px solid #c2c8ce;outline-offset:1px}
+@media(max-width:760px){#timeline .nwa-timeline-arrow{width:42px;height:42px}}
 @media(prefers-reduced-motion:reduce){#timeline .nwa-timeline-arrow{transition:none}}
 </style>
 </head>
@@ -685,7 +689,7 @@ if(url && key && !key.includes('PASTE_')) {
   }
 }
 </script>
-<script type="module" src="./nwa-inline-editor.js?v=20261214-41"></script>
+<script type="module" src="./nwa-inline-editor.js?v=20261214-42"></script>
 
 <script>
 document.body.classList.add('nwa-intro-open');
@@ -831,6 +835,32 @@ document.body.classList.add('nwa-intro-open');
   const target=Math.max(0,Math.min(cards.length-1,nearestIndex()+step));
   if(cards[target]){active=target;cards[target].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});syncSoon();}
  }));
+ // Desktop mouse drag; touch devices keep their native swipe behavior.
+ let dragging=false,startX=0,startScroll=0,moved=false;
+ track.addEventListener('pointerdown',event=>{
+  if(event.pointerType!=='mouse'||event.button!==0)return;
+  dragging=true;moved=false;startX=event.clientX;startScroll=track.scrollLeft;
+  track.classList.add('is-dragging');
+  track.setPointerCapture(event.pointerId);
+ });
+ track.addEventListener('pointermove',event=>{
+  if(!dragging)return;
+  const delta=event.clientX-startX;
+  if(Math.abs(delta)>3)moved=true;
+  if(moved){track.scrollLeft=startScroll-delta;event.preventDefault();}
+ });
+ function stopDrag(){if(!dragging)return;dragging=false;track.classList.remove('is-dragging');syncSoon();}
+ track.addEventListener('pointerup',stopDrag);
+ track.addEventListener('pointercancel',stopDrag);
+ track.addEventListener('lostpointercapture',stopDrag);
+ track.addEventListener('click',event=>{if(moved){event.preventDefault();event.stopPropagation();moved=false;}},true);
+ // Allow a regular mouse wheel to move the archive horizontally.
+ track.addEventListener('wheel',event=>{
+  if(Math.abs(event.deltaY)>Math.abs(event.deltaX)){
+   track.scrollBy({left:event.deltaY,behavior:'auto'});
+   event.preventDefault();
+  }
+ },{passive:false});
  let syncFrame=0;
  function syncSoon(){cancelAnimationFrame(syncFrame);syncFrame=requestAnimationFrame(()=>{sync();setTimeout(sync,220);});}
  track.addEventListener('scroll',syncSoon,{passive:true});
