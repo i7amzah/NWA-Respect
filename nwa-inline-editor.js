@@ -252,7 +252,23 @@ function renderGallery(){
 }
 function renderArchivePhotos(){
  const list=content.archivePhotos||[];
- $('e-archive-photos').innerHTML=list.map((v,i)=>'<div class="manage-row gallery-row" style="grid-template-columns:1fr auto"><div><label>رابط صورة الأرشيف '+(i+1)+'</label><input data-archive-photo="'+i+'" data-key="image" type="url" placeholder="https://..." value="'+safe(v.image||'')+'"><label>عنوان الصورة</label><input data-archive-photo="'+i+'" data-key="title" placeholder="عنوان الصورة" value="'+safe(v.title||'')+'"><label>وصف الصورة</label><textarea data-archive-photo="'+i+'" data-key="description" placeholder="وصف مختصر">'+safe(v.description||'')+'</textarea></div><button type="button" data-remove-archive-photo="'+i+'">حذف</button></div>').join('');
+ $('e-archive-photos').innerHTML=list.map((v,i)=>'<div class="manage-row gallery-row" style="grid-template-columns:1fr auto"><div><label>اختر صورة من جهازك</label><input data-archive-file="'+i+'" type="file" accept="image/*"><label>أو رابط صورة مباشر</label><input data-archive-photo="'+i+'" data-key="image" type="text" placeholder="https://..." value="'+safe(v.image||'')+'"><label>عنوان الصورة</label><input data-archive-photo="'+i+'" data-key="title" placeholder="عنوان الصورة" value="'+safe(v.title||'')+'"><label>وصف الصورة</label><textarea data-archive-photo="'+i+'" data-key="description" placeholder="وصف مختصر">'+safe(v.description||'')+'</textarea></div><button type="button" data-remove-archive-photo="'+i+'">حذف</button></div>').join('');
+}
+async function compressArchiveImage(file){
+ if(!file||!file.type.startsWith('image/'))throw new Error('اختَر ملف صورة صحيح.');
+ const bitmap=await createImageBitmap(file);
+ let scale=Math.min(1,1400/Math.max(bitmap.width,bitmap.height)),blob=null;
+ for(let attempt=0;attempt<8;attempt++){
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.76));
+  if(blob&&blob.size<=300*1024)break;
+  scale*=0.78;
+ }
+ bitmap.close?.();
+ if(!blob||blob.size>300*1024)throw new Error('حجم الصورة كبير. جرّب صورة أصغر.');
+ return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('تعذّر قراءة الصورة.'));reader.readAsDataURL(blob);});
 }
 function readManageLists(){
  content.members=[...$('e-members').querySelectorAll('[data-member][data-key="name"]')].map((el,i)=>({
@@ -308,6 +324,13 @@ $('e-add-kick').addEventListener('click',()=>{readManageLists();content.kickChan
 $('e-add-gallery').addEventListener('click',()=>{readManageLists();content.galleryImages.push({image:'',title:'',description:''});renderGallery();});
 $('e-add-archive-photo').addEventListener('click',()=>{readManageLists();content.archivePhotos=content.archivePhotos||[];content.archivePhotos.push({image:'',title:'',description:''});renderArchivePhotos();});
 $('e-archive-photos').addEventListener('click',e=>{const b=e.target.closest('[data-remove-archive-photo]');if(!b)return;readManageLists();content.archivePhotos.splice(Number(b.dataset.removeArchivePhoto),1);renderArchivePhotos();});
+$('e-archive-photos').addEventListener('change',async e=>{
+ const fileInput=e.target.closest('[data-archive-file]');if(!fileInput||!fileInput.files?.[0])return;
+ const i=Number(fileInput.dataset.archiveFile),file=fileInput.files[0],target=$('e-archive-photos').querySelector('[data-archive-photo="'+i+'"][data-key="image"]');
+ status('جارٍ تجهيز الصورة وحفظها ضمن بيانات الأرشيف...');
+ try{const dataUrl=await compressArchiveImage(file);if(target)target.value=dataUrl;status('تمت إضافة الصورة. اضغط «حفظ التعديلات» لتثبيتها بالموقع.');}
+ catch(err){status('تعذّرت إضافة الصورة: '+err.message);fileInput.value='';}
+});
 $('e-gallery').addEventListener('click',e=>{const b=e.target.closest('[data-remove-gallery]');if(!b)return;readManageLists();content.galleryImages.splice(Number(b.dataset.removeGallery),1);renderGallery();});
 $('e-members').addEventListener('click',e=>{const b=e.target.closest('[data-remove-member]');if(!b)return;readManageLists();content.members.splice(Number(b.dataset.removeMember),1);renderMembers();});
 $('e-kicks').addEventListener('click',e=>{const b=e.target.closest('[data-remove-kick]');if(!b)return;readManageLists();content.kickChannels.splice(Number(b.dataset.removeKick),1);renderKicks();});
