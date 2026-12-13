@@ -66,6 +66,9 @@ panel.innerHTML=`<div id="nwa-edit-box" dir="rtl">
 <button class="secondary add-row" id="e-add-kick" type="button">+ إضافة قناة</button>
 <h3>الإنجازات</h3><div class="edit-grid"><div><label>عدد الانتصارات</label><input id="e-wins" type="number" min="0"></div><div><label>عنوان الإنجاز</label><input id="e-ach-title"></div></div>
 <label>وصف الإنجاز</label><textarea id="e-ach-text"></textarea>
+<h3>أرشيف NWA — صورة الأرشيف</h3>
+<p class="manage-hint">أضف صورة تمثل أرشيف NWA. ضع رابط صورة مباشر يبدأ بـ https://، واتركه فارغًا لإخفاء الصورة.</p>
+<label>رابط صورة الأرشيف</label><input id="e-archive-image" type="url" placeholder="https://...">
 <h3>معرض الذكريات — إدارة الصور</h3><p class="manage-hint">غيّر رابط الصورة أو عنوانها ووصفها، أو أضف صورة جديدة. استخدم رابط صورة مباشر يبدأ بـ https://.</p><div id="e-gallery" class="manage-list"></div><button class="secondary add-row" id="e-add-gallery" type="button">+ إضافة صورة للمعرض</button>
 <label>رابط صورة الواجهة (رابط مباشر)</label><input id="e-hero" type="url" placeholder="https://...">
 <div class="edit-actions"><button id="nwa-edit-save" type="submit">حفظ التعديلات</button><button class="secondary" id="nwa-edit-logout" type="button">تسجيل الخروج</button></div>
@@ -90,6 +93,7 @@ function fill(d){
  $('e-ach-title').value=content.achievementTitle||'';
  $('e-ach-text').value=content.achievementText||'';
  $('e-hero').value=content.heroImage||'';
+ $('e-archive-image').value=content.archiveImage||'';
  const stories=content.stories||[];
  $('e-stories').innerHTML=stories.map((s,i)=>`<div class="edit-grid"><div><label>تصنيف المحطة ${i+1}</label><input data-story="${i}" data-key="tag"></div><div><label>عنوان المحطة ${i+1}</label><input data-story="${i}" data-key="title"></div><div style="grid-column:1/-1"><label>الوصف</label><textarea data-story="${i}" data-key="text"></textarea></div></div>`).join('');
  $('e-stories').querySelectorAll('[data-story]').forEach(el=>el.value=stories[+el.dataset.story]?.[el.dataset.key]||'');
@@ -257,7 +261,7 @@ function collect(){
  readManageLists();
  const siteTexts={...(content.siteTexts||{})};
  $('e-site-texts').querySelectorAll('[data-site-text]').forEach(el=>{const item=siteTextFields[Number(el.dataset.siteText)];if(item)siteTexts[item[0]]=el.value;});
- const d={...content,siteTexts,about:$('e-about').value,historyIntro:$('e-history').value,wins:Number($('e-wins').value)||0,achievementTitle:$('e-ach-title').value,achievementText:$('e-ach-text').value,heroImage:$('e-hero').value};
+ const d={...content,siteTexts,about:$('e-about').value,historyIntro:$('e-history').value,wins:Number($('e-wins').value)||0,achievementTitle:$('e-ach-title').value,achievementText:$('e-ach-text').value,heroImage:$('e-hero').value,archiveImage:$('e-archive-image').value.trim()};
  d.stories=(content.stories||[]).map((s,i)=>({tag:$('e-stories').querySelector(`[data-story="${i}"][data-key="tag"]`)?.value||'',title:$('e-stories').querySelector(`[data-story="${i}"][data-key="title"]`)?.value||'',text:$('e-stories').querySelector(`[data-story="${i}"][data-key="text"]`)?.value||''}));
  d.leaders=(content.leaders||[]).map((m,i)=>({name:$('e-leaders').querySelector(`[data-leader="${i}"][data-key="name"]`)?.value||'',role:$('e-leaders').querySelector(`[data-leader="${i}"][data-key="role"]`)?.value||'',image:$('e-leaders').querySelector(`[data-leader="${i}"][data-key="image"]`)?.value||''}));
  return d;
