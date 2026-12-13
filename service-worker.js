@@ -27,10 +27,10 @@ self.addEventListener("fetch", (event) => {
       fetch(request)
         .then((response) => {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put("./", copy));
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           return response;
         })
-        .catch(async () => (await caches.match("./")) || Response.error())
+        .catch(async () => (await caches.match(request, { ignoreSearch: true })) || (await caches.match("./")) || Response.error())
     );
     return;
   }
