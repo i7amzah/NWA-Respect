@@ -136,13 +136,13 @@ function applyNavCategories(){
 }
 function applyNavLinkLabels(){
  const labels=content.navLinkLabels||{};
- document.querySelectorAll('nav .links > a').forEach(link=>{
+ document.querySelectorAll('nav .links a').forEach(link=>{
   const key=link.getAttribute('href');
   if(key&&labels[key])link.childNodes.forEach(node=>{if(node.nodeType===Node.TEXT_NODE)node.textContent=labels[key];});
  });
 }
 function addNavPencil(target,handler){
- if(target.querySelector(':scope > .nav-category-edit-pencil'))return;
+ if(target.nextElementSibling?.classList.contains('nav-category-edit-pencil'))return;
  const pencil=document.createElement('button');pencil.type='button';pencil.className='nav-category-edit-pencil';
  pencil.setAttribute('aria-label','تعديل اسم القسم');pencil.title='تعديل اسم القسم';
  pencil.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z"/></svg>';
