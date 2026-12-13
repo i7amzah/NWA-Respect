@@ -486,7 +486,7 @@ footer{padding:38px 7%;background:#080a0b;border-top:1px solid #ffffff18}
     <p>سجل يوثق أبرز محطات NWA وذكرياتها وإنجازاتها، وجميع تفاصيل كل محطة ظاهرة أمامك مباشرة.</p>
     <div id="nwa-archive-cover" class="nwa-archive-cover" hidden></div>
   </div>
-  <div class="nwa-timeline-shell"><div class="nwa-timeline-arrows" aria-label="التنقل في الأرشيف"><button class="nwa-timeline-arrow" type="button" data-timeline-direction="previous" aria-label="الحدث السابق" title="السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="nwa-timeline-arrow" type="button" data-timeline-direction="next" aria-label="الحدث التالي" title="التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="nwa-timeline" aria-label="أرشيف NWA">
+  <div class="nwa-timeline-shell"><div class="nwa-timeline-arrows" aria-label="التنقل في الأرشيف"><button class="nwa-timeline-arrow" type="button" data-timeline-direction="next" aria-label="المحطة التالية" title="التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="nwa-timeline-arrow" type="button" data-timeline-direction="previous" aria-label="المحطة السابقة" title="السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="nwa-timeline" aria-label="أرشيف NWA" tabindex="0">
     <article class="nwa-timeline-event">
       <div class="timeline-card-head"><span class="timeline-number">01</span><span class="timeline-main"><strong>تأسيس البرازيل</strong><time datetime="2025-01-09">9 يناير 2025</time></span></div>
       <div class="timeline-detail"><p>بداية العصابة باسم البرازيل، باللون الأخضر، في منطقة الجنوب.</p><div class="timeline-tags"><span>الاسم: البرازيل</span><span>اللون: أخضر</span><span>المنطقة: الجنوب</span></div></div>
@@ -685,7 +685,7 @@ if(url && key && !key.includes('PASTE_')) {
   }
 }
 </script>
-<script type="module" src="./nwa-inline-editor.js?v=20261214-39"></script>
+<script type="module" src="./nwa-inline-editor.js?v=20261214-40"></script>
 
 <script>
 document.body.classList.add('nwa-intro-open');
@@ -800,6 +800,53 @@ document.body.classList.add('nwa-intro-open');
  place();setTimeout(place,100);setTimeout(place,500);
 })();
 </script>
+<script>
+/* NWA archive timeline: fully working circular edge navigation */
+(function(){
+ const shell=document.querySelector('#timeline .nwa-timeline-shell');
+ const track=shell?.querySelector('.nwa-timeline');
+ const buttons=[...(shell?.querySelectorAll('.nwa-timeline-arrow')||[])];
+ if(!shell||!track||buttons.length!==2)return;
+ const events=()=>[...track.querySelectorAll('.nwa-timeline-event')];
+ let active=0;
+ function nearestIndex(){
+  const cards=events();if(!cards.length)return 0;
+  const box=track.getBoundingClientRect(),center=box.left+box.width/2;
+  let best=0,distance=Infinity;
+  cards.forEach((card,i)=>{const r=card.getBoundingClientRect(),d=Math.abs((r.left+r.width/2)-center);if(d<distance){distance=d;best=i;}});
+  return best;
+ }
+ function sync(){
+  const cards=events();if(!cards.length)return;
+  active=nearestIndex();
+  buttons.forEach(button=>{
+   const dir=button.dataset.timelineDirection;
+   const disabled=dir==='previous'?active===0:active===cards.length-1;
+   button.disabled=disabled;
+   button.setAttribute('aria-disabled',String(disabled));
+  });
+ }
+ buttons.forEach(button=>button.addEventListener('click',()=>{
+  const cards=events(),step=button.dataset.timelineDirection==='next'?1:-1;
+  const target=Math.max(0,Math.min(cards.length-1,nearestIndex()+step));
+  if(cards[target]){active=target;cards[target].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});syncSoon();}
+ }));
+ let syncFrame=0;
+ function syncSoon(){cancelAnimationFrame(syncFrame);syncFrame=requestAnimationFrame(()=>{sync();setTimeout(sync,220);});}
+ track.addEventListener('scroll',syncSoon,{passive:true});
+ track.addEventListener('keydown',event=>{
+  if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+  event.preventDefault();
+  const step=event.key==='ArrowLeft'?1:-1;
+  const cards=events(),target=Math.max(0,Math.min(cards.length-1,nearestIndex()+step));
+  cards[target]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+ });
+ window.addEventListener('resize',syncSoon);
+ new MutationObserver(syncSoon).observe(track,{childList:true,subtree:true});
+ sync();setTimeout(sync,250);setTimeout(sync,900);
+})();
+</script>
+
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
