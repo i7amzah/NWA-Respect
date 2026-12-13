@@ -42,7 +42,7 @@ document.body.append(launch);
 const archiveLaunch=document.createElement('button');
 archiveLaunch.id='nwa-archive-edit-launch';
 archiveLaunch.type='button';
-archiveLaunch.textContent='تعديل صور الأرشيف';
+archiveLaunch.textContent='تعديل صور أرشيف NWA';
 document.body.append(archiveLaunch);
 let pendingArchiveJump=false;
 const panel=document.createElement('div');
@@ -73,8 +73,10 @@ panel.innerHTML=`<div id="nwa-edit-box" dir="rtl">
 <button class="secondary add-row" id="e-add-kick" type="button">+ إضافة قناة</button>
 <h3>الإنجازات</h3><div class="edit-grid"><div><label>عدد الانتصارات</label><input id="e-wins" type="number" min="0"></div><div><label>عنوان الإنجاز</label><input id="e-ach-title"></div></div>
 <label>وصف الإنجاز</label><textarea id="e-ach-text"></textarea>
-<h3>أرشيف NWA — صورة الغلاف</h3>
-<p class="manage-hint">أضف صورة غلاف للأرشيف، أو أضف صورًا متعددة تظهر أسفل الخط الزمني. استخدم رابط صورة مباشر يبدأ بـ https://.</p>
+<h3>أرشيف NWA — صور الخط الزمني</h3>
+<p class="manage-hint">أضف أو غيّر صورة لكل محطة من محطات أرشيف NWA. كل صورة ستظهر داخل بطاقة الحدث المقابل لها في الخط الزمني.</p>
+<h3 id="e-timeline-images-title">صور محطات أرشيف NWA</h3><div id="e-timeline-images" class="manage-list"></div>
+<p class="manage-hint">صورة الغلاف اختيارية وتظهر أعلى قسم الأرشيف. أما صور المحطات فتظهر داخل أحداث الخط الزمني.</p>
 <label>رابط صورة غلاف الأرشيف</label><input id="e-archive-image" type="url" placeholder="https://...">
 <h3 id="e-archive-photos-title">صور أرشيف NWA</h3><div id="e-archive-photos" class="manage-list"></div><button class="secondary add-row" id="e-add-archive-photo" type="button">+ إضافة صورة للأرشيف</button>
 <h3>معرض الذكريات — إدارة الصور</h3><p class="manage-hint">غيّر رابط الصورة أو عنوانها ووصفها، أو أضف صورة جديدة. استخدم رابط صورة مباشر يبدأ بـ https://.</p><div id="e-gallery" class="manage-list"></div><button class="secondary add-row" id="e-add-gallery" type="button">+ إضافة صورة للمعرض</button>
@@ -86,6 +88,19 @@ const $=id=>document.getElementById(id);
 const status=m=>{$('nwa-edit-status').textContent=m};
 const cfg=window.NWA_SUPABASE_URL&&window.NWA_SUPABASE_PUBLISHABLE_KEY;
 let db=null, content={};
+const timelineImageDefaults=[
+ {title:'تأسيس البرازيل',image:''},
+ {title:'الفوز على الروسيين',image:'https://pbs.twimg.com/media/Gy_QVu-WUAAoaPl?format=jpg&name=large'},
+ {title:'الفوز على 99Street',image:'https://media.discordapp.net/attachments/1498790483512659978/1544000124886450226/0217C8C0-B458-4EBE-B718-36E5C2D81AAB.png?ex=6b1eb42b&is=6b1d62ab&hm=35fb792e2c417978db45bc27cc580e643&format=webp&quality=lossless'},
+ {title:'تحقيق أول بطولة عصابات',image:''},
+ {title:'بداية NWA',image:''},
+ {title:'الفوز على عصابة الشرق',image:''},
+ {title:'الفوز على الكارتيل',image:''},
+ {title:'تحقيق ثاني بطولة عصابات',image:''},
+ {title:'الفوز على عصابة القلق',image:''},
+ {title:'الفوز على عصابة الـ21',image:''}
+];
+
 if(cfg) db=createClient(window.NWA_SUPABASE_URL,window.NWA_SUPABASE_PUBLISHABLE_KEY);
 else launch.disabled=true;
 
@@ -95,8 +110,8 @@ archiveLaunch.addEventListener('click',()=>{
  panel.classList.add('open');
  if(!$('nwa-edit-form').hidden){
   pendingArchiveJump=false;
-  requestAnimationFrame(()=>$('e-archive-photos-title').scrollIntoView({behavior:'smooth',block:'start'}));
- }else status(cfg?'سجّل دخول الإدارة، وبعدها بنفتح لك تعديل صور الأرشيف مباشرة.':'إعداد الاتصال غير مكتمل.');
+  requestAnimationFrame(()=>$('e-timeline-images-title').scrollIntoView({behavior:'smooth',block:'start'}));
+ }else status(cfg?'سجّل دخول الإدارة، وبعدها بنفتح لك صور محطات الخط الزمني مباشرة.':'إعداد الاتصال غير مكتمل.');
 });
 $('nwa-edit-close').addEventListener('click',()=>panel.classList.remove('open'));
 panel.addEventListener('click',e=>{if(e.target===panel)panel.classList.remove('open');});
@@ -116,7 +131,7 @@ function fill(d){
  const leaders=content.leaders||[];
  $('e-leaders').innerHTML=leaders.map((m,i)=>`<div class="edit-grid"><div><label>اسم القائد ${i+1}</label><input data-leader="${i}" data-key="name"></div><div><label>الرتبة</label><input data-leader="${i}" data-key="role"></div><div style="grid-column:1/-1"><label>رابط صورة القائد (رابط مباشر)</label><input data-leader="${i}" data-key="image" type="url" placeholder="https://..."></div></div>`).join('');
  $('e-leaders').querySelectorAll('[data-leader]').forEach(el=>el.value=leaders[+el.dataset.leader]?.[el.dataset.key]||'');
- renderSiteTexts();renderMembers();renderKicks();renderGallery();renderArchivePhotos();applyNavCategories();applyNavOrder();applyNavLinkLabels();renderCategoryPencils();
+ renderSiteTexts();renderMembers();renderKicks();renderGallery();renderArchivePhotos();renderTimelineImages();applyNavCategories();applyNavOrder();applyNavLinkLabels();renderCategoryPencils();
 }
 
 
@@ -269,6 +284,10 @@ function renderArchivePhotos(){
  const list=content.archivePhotos||[];
  $('e-archive-photos').innerHTML=list.map((v,i)=>'<div class="manage-row gallery-row" style="grid-template-columns:1fr auto"><div><label>اختر صورة من جهازك</label><input data-archive-file="'+i+'" type="file" accept="image/*"><label>أو رابط صورة مباشر</label><input data-archive-photo="'+i+'" data-key="image" type="text" placeholder="https://..." value="'+safe(v.image||'')+'"><label>عنوان الصورة</label><input data-archive-photo="'+i+'" data-key="title" placeholder="عنوان الصورة" value="'+safe(v.title||'')+'"><label>وصف الصورة</label><textarea data-archive-photo="'+i+'" data-key="description" placeholder="وصف مختصر">'+safe(v.description||'')+'</textarea></div><button type="button" data-remove-archive-photo="'+i+'">حذف</button></div>').join('');
 }
+function renderTimelineImages(){
+ const list=content.timelineImages||[];
+ $('e-timeline-images').innerHTML=list.map((v,i)=>'<div class="manage-row gallery-row" style="grid-template-columns:1fr"><div><label>المحطة '+String(i+1).padStart(2,'0')+' — '+safe(v.title||'')+'</label><input data-timeline-image="'+i+'" type="url" placeholder="رابط صورة مباشر https://..." value="'+safe(v.image||'')+'"></div></div>').join('');
+}
 async function compressArchiveImage(file){
  if(!file||!file.type.startsWith('image/'))throw new Error('اختَر ملف صورة صحيح.');
  const bitmap=await createImageBitmap(file);
@@ -293,6 +312,7 @@ function readManageLists(){
  content.kickChannels=[...$('e-kicks').querySelectorAll('[data-kick]')].map(el=>el.value.trim().replace(/^@/,'')).filter(Boolean);
  content.galleryImages=[...$('e-gallery').querySelectorAll('[data-gallery][data-key="image"]')].map((el,i)=>({image:el.value.trim(),title:$('e-gallery').querySelector('[data-gallery="'+i+'"][data-key="title"]')?.value.trim()||'',description:$('e-gallery').querySelector('[data-gallery="'+i+'"][data-key="description"]')?.value.trim()||''}));
  content.archivePhotos=[...$('e-archive-photos').querySelectorAll('[data-archive-photo][data-key="image"]')].map((el,i)=>({image:el.value.trim(),title:$('e-archive-photos').querySelector('[data-archive-photo="'+i+'"][data-key="title"]')?.value.trim()||'',description:$('e-archive-photos').querySelector('[data-archive-photo="'+i+'"][data-key="description"]')?.value.trim()||''})).filter(v=>v.image);
+ content.timelineImages=[...$('e-timeline-images').querySelectorAll('[data-timeline-image]')].map((el,i)=>({title:timelineImageDefaults[i]?.title||'',image:el.value.trim()}));
 }
 function collect(){
  readManageLists();
@@ -312,6 +332,7 @@ const defaults={
  stories:[{"tag":"البداية","title":"بداية الحكاية","text":"بدأت الحكاية مع بداية السيزون حيث تعرفنا على بعضنا وبدأت علاقتنا تتطور مع مرور الأيام. ومع الوقت قررنا توحيد مظهرنا وارتدينا لباسا موحدا باللون الأخضر وأطلقنا على عصابتنا اسم البرازيليين. استمر هذا الاسم لفترة من الزمن حتى قررنا لاحقا تغيير هويتنا بالكامل حيث أصبح اسم العصابة NWA واعتمدنا اللونين الأسود والرصاصي ليكونا شعارا لهويتنا الجديدة وبداية مرحلة مختلفة في مسيرتنا."},{"tag":"مرحلة التطور","title":"تكوين الهوية","text":"مع انتقالنا إلى اسم NWA اعتمدنا اللونين الأسود والرصاصي في لباسنا ومظهرنا ليصبحا جزءا من هويتنا التي تميزنا داخل المدينة. ومن هنا بدأت NWA تأخذ طابعها الخاص وتبني اسمها وشخصيتها بين العصابات."},{"tag":"محطات لا تُنسى","title":"ذكريات من المدينة","text":"تواصل NWA كتابة حكايتها داخل المدينة من خلال المواقف والذكريات التي تجمع أفرادها. وتبقى كل محطة جديدة جزءا من مسيرة العصابة وتاريخها."}],
  leaders:[{"name":"كاسبر باتريونس","role":"البوس","image":""},{"name":"أبو محمد (بهلول عكاش)","role":"نائب مسؤول","image":""},{"name":"انزو سلفاتور","role":"كوبوس","image":""},{"name":"ايريك سلفاتور","role":"كوبوس","image":""},{"name":"باتريك كلارك","role":"كوبوس","image":""},{"name":"كارليتو سلفاتور","role":"كوبوس","image":""},{"name":"ولد مكه","role":"كوبوس","image":""},{"name":"ريان","role":"كوبوس","image":"https://media.discordapp.net/attachments/1581678681313509597/1581756720827600917/Screenshot_2026-11-24_181511.jpg?ex=6b20453d&is=6b1ef3bd&hm=e3b206cc98f689e776ad18c03f9c6c9b608aac0dfad37a99552e544f289585c3&format=webp"},{"name":"حمدان (ستارك حمدان)","role":"كوبوس","image":""}],
  archivePhotos:[{image:"https://media.discordapp.net/attachments/1581678681313509597/1581756720827600917/Screenshot_2026-11-24_181511.jpg?ex=6b20453d&is=6b1ef3bd&hm=e3b206cc98f689e776ad18c03f9c6c9b608aac0dfad37a99552e544f289585c3&format=webp",title:'ريان',description:'ريان المحدد بالخط الأحمر.'}],
+ timelineImages:timelineImageDefaults,
  wins:7,achievementTitle:'فوز على عصابات كاملة',achievementText:'حققت NWA حتى الآن 7 انتصارات على عصابات كاملة.',heroImage:''
 };
 async function loadContent(){
@@ -326,17 +347,20 @@ async function loadContent(){
   if(name && !mergedMembers.some(x=>x.name.toLowerCase()===name.toLowerCase())) mergedMembers.push({name,role:String(m?.role||'عضو').trim()||'عضو'});
  });
  const savedArchivePhotos=Array.isArray(saved.archivePhotos)?saved.archivePhotos:[];
+ const savedTimelineImages=Array.isArray(saved.timelineImages)?saved.timelineImages:[];
+ const mergedTimelineImages=timelineImageDefaults.map((v,i)=>({...v,...(savedTimelineImages[i]||{}),title:v.title,image:String(savedTimelineImages[i]?.image||'').trim()||v.image}));
  const mergedArchivePhotos=[...savedArchivePhotos];
  if(!mergedArchivePhotos.some(p=>p&&p.image===defaults.archivePhotos[0].image)) mergedArchivePhotos.push(defaults.archivePhotos[0]);
  content={...defaults,...saved,
   archivePhotos:mergedArchivePhotos,
+  timelineImages:mergedTimelineImages,
   members:mergedMembers,
   stories:defaults.stories.map((v,i)=>({...v,...(saved.stories?.[i]||{})})),
   leaders:defaults.leaders.map(v=>{const savedLeader=(Array.isArray(saved.leaders)?saved.leaders.find(s=>String(s?.name||'').trim()===v.name):null)||{};return {...v,...savedLeader,image:String(savedLeader.image||'').trim()||v.image||''};})
  };
  content.stories.forEach((v,i)=>{if(!v.text||v.text.startsWith('أضف تفاصيل'))v.text=defaults.stories[i].text;});
  fill(content);$('nwa-edit-login').hidden=true;$('nwa-edit-form').hidden=false;
- if(pendingArchiveJump){pendingArchiveJump=false;requestAnimationFrame(()=>{$('e-archive-photos-title').scrollIntoView({behavior:'smooth',block:'start'});});}
+ if(pendingArchiveJump){pendingArchiveJump=false;requestAnimationFrame(()=>$('e-timeline-images-title').scrollIntoView({behavior:'smooth',block:'start'}));}
  status(data?.content?'تم تحميل بيانات الموقع. عدّل البيانات ثم احفظ.':'لم يوجد سجل بعد؛ ظهرت البيانات الافتراضية. اضغط حفظ التعديلات لإنشاء السجل الأول.');
 }
 
