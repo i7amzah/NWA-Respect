@@ -60,6 +60,47 @@ body.nwa-site-ready nav,body.nwa-site-ready main,body.nwa-site-ready header,body
 
 @media(prefers-reduced-motion:reduce){#nwa-intro,body.nwa-site-ready nav,body.nwa-site-ready main,body.nwa-site-ready header,body.nwa-site-ready section,body.nwa-site-ready footer,.intro-content{animation:none;transition:none}}
 
+
+/* NWA visual refresh — black & graphite */
+:root{--bg:#070809;--panel:#101214;--soft:#191c1f;--line:#343a40;--silver:#b8c0c7;--white:#f3f5f6}
+body:before{opacity:.055;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:42px 42px}
+nav{padding:12px 5.5%;background:#090a0beF;border-bottom:1px solid #aeb4ba26;box-shadow:0 8px 35px #0007}
+.brand{font-size:23px;letter-spacing:4px}
+.links{gap:8px;align-items:center}
+.links a{padding:8px 13px;border:1px solid transparent;border-radius:7px;color:#b8bec4;font-weight:700}
+.links a:hover{color:#fff;background:#ffffff0b;border-color:#ffffff18}
+.menu{border-radius:8px;background:#171a1d}
+.hero{background:radial-gradient(ellipse at 50% 48%,#69727b35,transparent 42%),linear-gradient(145deg,#08090a 0%,#171b1f 52%,#08090a 100%)}
+.hero:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 20%,#ffffff05 50%,transparent 80%)}
+.logo{border-radius:14px;border-color:#c7cdd333;box-shadow:0 25px 90px #000b,0 0 0 8px #ffffff06}
+.kicker{font-weight:800;letter-spacing:4px}
+.hero h1{text-shadow:0 10px 45px #c5ccd322}
+.btn{border-radius:7px;background:#ffffff08;font-weight:800;letter-spacing:.5px}
+.btn:hover{box-shadow:0 8px 28px #c6cdd322}
+section{padding-top:105px;padding-bottom:105px}
+.section-head{position:relative;padding-right:17px}
+.section-head:before{content:"";position:absolute;right:0;top:5px;bottom:7px;width:3px;border-radius:5px;background:linear-gradient(#e1e5e8,#596168)}
+.section-head h2{letter-spacing:-.5px}
+.about-card,.feature,.member,.story,.photo{border-radius:13px;background:linear-gradient(145deg,#191d21,#0d0f11);border-color:#ffffff1c;box-shadow:0 12px 35px #0003;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.about-card:hover,.feature:hover,.member:hover,.story:hover,.photo:hover{transform:translateY(-4px);border-color:#aeb8c255;box-shadow:0 18px 42px #0006}
+.about-card{padding:34px}
+.stat{border-radius:10px;background:linear-gradient(145deg,#1b1f23,#101214);border-color:#ffffff1c}
+.stat strong{color:#e9edf0}
+.story{padding:25px}
+.visual{background:linear-gradient(145deg,#343b42,#171b1e 62%,#090a0b)}
+.member-info,.photo-info{background:linear-gradient(180deg,#111416,#0c0e0f)}
+.feature{padding:27px}
+footer{background:#08090a;border-top-color:#ffffff1c}
+@media(max-width:760px){
+ nav{padding:11px 5%}
+ .links{top:57px;padding:16px;background:#0c0e10f7;gap:5px}
+ .links a{padding:11px 13px}
+ section{padding:76px 5%}
+ .hero{background:radial-gradient(ellipse at 50% 45%,#69727b2b,transparent 48%),linear-gradient(145deg,#08090a,#15191c 65%,#08090a)}
+ .about-card{padding:24px}
+}
+@media(prefers-reduced-motion:reduce){.about-card,.feature,.member,.story,.photo,.btn,.links a{transition:none}}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#050505">
