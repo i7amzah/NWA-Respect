@@ -44,6 +44,19 @@ body.nwa-intro-open{overflow:hidden}
 body.nwa-site-ready nav,body.nwa-site-ready main,body.nwa-site-ready header,body.nwa-site-ready section,body.nwa-site-ready footer{animation:nwaPageIn .65s ease both}
 @keyframes introRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @keyframes nwaPageIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+
+/* Mobile loading screen */
+.intro-loading{display:none}
+@media(max-width:760px),(pointer:coarse){
+  .intro-mark{animation:nwaLogoPulse 1.15s ease-in-out infinite alternate}
+  .intro-loading{display:block;width:min(230px,70vw);margin:26px auto 0}
+  .intro-progress{height:4px;background:#292d30;border:1px solid #454b50;overflow:hidden;border-radius:10px}
+  .intro-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#858d94,#f1f1f1);box-shadow:0 0 12px #c4cbd1;transition:width .08s linear}
+  .intro-percent{display:block;margin-top:10px;color:#c4cbd1;font:700 12px Arial,sans-serif;letter-spacing:2px}
+  #nwa-enter{display:none}
+}
+@keyframes nwaLogoPulse{from{transform:scale(.96);text-shadow:0 0 8px #aeb4ba55}to{transform:scale(1.04);text-shadow:0 0 28px #dce1e655}}
+
 @media(prefers-reduced-motion:reduce){#nwa-intro,body.nwa-site-ready nav,body.nwa-site-ready main,body.nwa-site-ready header,body.nwa-site-ready section,body.nwa-site-ready footer,.intro-content{animation:none;transition:none}}
 
 </style>
@@ -54,6 +67,7 @@ body.nwa-site-ready nav,body.nwa-site-ready main,body.nwa-site-ready header,body
     <div class="intro-mark">NWA<span>.</span></div>
     <div class="intro-line"></div>
     <p>RESPECT ROLEPLAY</p>
+    <div class="intro-loading" aria-label="Loading NWA"><div class="intro-progress"><span id="nwa-progress-bar"></span></div><span class="intro-percent" id="nwa-progress-text">0%</span></div>
     <button id="nwa-enter" type="button">ENTER</button>
   </div>
 </div>
@@ -123,7 +137,18 @@ document.body.classList.add('nwa-intro-open');
   }
   enter.addEventListener('click',openSite,{once:true});
   if(window.matchMedia('(max-width: 760px), (pointer: coarse)').matches){
-    window.setTimeout(openSite,500);
+    const bar=document.getElementById('nwa-progress-bar');
+    const label=document.getElementById('nwa-progress-text');
+    const duration=1800;
+    const start=performance.now();
+    function updateProgress(now){
+      const value=Math.min(100,Math.round(((now-start)/duration)*100));
+      if(bar)bar.style.width=value+'%';
+      if(label)label.textContent=value+'%';
+      if(value<100){window.requestAnimationFrame(updateProgress);}
+      else{window.setTimeout(openSite,250);}
+    }
+    window.requestAnimationFrame(updateProgress);
   }
 })();
 </script>
