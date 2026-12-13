@@ -1,4 +1,4 @@
-const CACHE_NAME = "nwa-app-v60";
+const CACHE_NAME = "nwa-app-v61";
 const APP_SHELL = ["./", "./manifest.webmanifest", "./icon.svg", "./event.html", "./nwa-config.js"];
 
 self.addEventListener("install", (event) => {
