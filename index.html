@@ -47,8 +47,10 @@ body.nwa-site-ready nav,body.nwa-site-ready main,body.nwa-site-ready header,body
 
 /* Mobile loading screen */
 .intro-loading{display:none}
+.intro-logo{display:none}
 @media(max-width:760px),(pointer:coarse){
-  .intro-mark{animation:nwaLogoPulse 1.15s ease-in-out infinite alternate}
+  .intro-mark{display:none}
+  .intro-logo{display:block;width:min(250px,68vw);max-height:220px;object-fit:contain;margin:0 auto;filter:drop-shadow(0 8px 25px #0009);animation:nwaLogoPulse 1.15s ease-in-out infinite alternate}
   .intro-loading{display:block;width:min(230px,70vw);margin:26px auto 0}
   .intro-progress{height:4px;background:#292d30;border:1px solid #454b50;overflow:hidden;border-radius:10px}
   .intro-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#858d94,#f1f1f1);box-shadow:0 0 12px #c4cbd1;transition:width .08s linear}
@@ -65,6 +67,7 @@ body.nwa-site-ready nav,body.nwa-site-ready main,body.nwa-site-ready header,body
 <div id="nwa-intro" aria-label="NWA intro">
   <div class="intro-content">
     <div class="intro-mark">NWA<span>.</span></div>
+    <img class="intro-logo" src="https://cdn.discordapp.com/attachments/1534100913076047922/1581504171092213841/BUj0t2SY.jpg?ex=6b1f5a09&amp;is=6b1e0889&amp;hm=332d697a216897d56b0fcb93d91b65ec7b2d3a4aede04d66cc5e27dc61ddb2f8&amp;" alt="NWA logo">
     <div class="intro-line"></div>
     <p>RESPECT ROLEPLAY</p>
     <div class="intro-loading" aria-label="Loading NWA"><div class="intro-progress"><span id="nwa-progress-bar"></span></div><span class="intro-percent" id="nwa-progress-text">0%</span></div>
