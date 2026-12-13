@@ -341,13 +341,12 @@ if(url && key && !key.includes('PASTE_')) {
     const hi=document.querySelector('#history .section-head p'); if(hi && c.historyIntro) hi.textContent=c.historyIntro;
     const stories=[...document.querySelectorAll('#history .story')];
     (c.stories||[]).forEach((v,i)=>{if(stories[i]){const small=stories[i].querySelector('small'),h=stories[i].querySelector('h3'),p=stories[i].querySelector('p');if(small)small.textContent=v.tag||'';if(h)h.textContent=v.title||'';if(p)p.textContent=v.text||'';}});
-    if(stories[0]){const p=stories[0].querySelector('p');if(p)p.textContent="بدأت الحكاية مع بداية السيزون حيث تعرفنا على بعضنا وبدأت علاقتنا تتطور مع مرور الأيام. ومع الوقت قررنا توحيد مظهرنا وارتدينا لباسا موحدا باللون الأخضر وأطلقنا على عصابتنا اسم البرازيليين. استمر هذا الاسم لفترة من الزمن حتى قررنا لاحقا تغيير هويتنا بالكامل حيث أصبح اسم العصابة NWA واعتمدنا اللونين الأسود والرصاصي ليكونا شعارا لهويتنا الجديدة وبداية مرحلة مختلفة في مسيرتنا.";}
-    if(stories[1]){const p=stories[1].querySelector('p');if(p)p.textContent="مع انتقالنا إلى اسم NWA اعتمدنا اللونين الأسود والرصاصي في لباسنا ومظهرنا ليصبحا جزءا من هويتنا التي تميزنا داخل المدينة. ومن هنا بدأت NWA تأخذ طابعها الخاص وتبني اسمها وشخصيتها بين العصابات.";}
     const leaders=[...document.querySelectorAll('#leaders .member')];
     (c.leaders||[]).forEach((v,i)=>{if(leaders[i]){const h=leaders[i].querySelector('h3'),p=leaders[i].querySelector('p'),visual=leaders[i].querySelector('.visual');if(h)h.textContent=v.name||'';if(p)p.textContent=v.role||'';if(visual&&v.image){visual.textContent='';visual.style.backgroundImage=`linear-gradient(#0004,#0008),url("${v.image.replace(/\"/g,'%22')}")`;visual.style.backgroundSize='cover';visual.style.backgroundPosition='center';}}});
     const enzoVisual=leaders[1]?.querySelector('.visual');
     if(enzoVisual){enzoVisual.textContent='';enzoVisual.style.backgroundImage='linear-gradient(#0004,#0008),url("https://media.discordapp.net/attachments/1498790483512659978/1560464534139838484/C5C73BA7-1077-403C-A8F4-FEFA1429D070.png?ex=6b1e9d98&is=6b1d4c18&hm=3e591dfac7a27237736eda60e5fbd2169f3d57a89ad5bdd3b10edc478ca4f76f&format=webp&quality=lossless&width=1536&height=865")';enzoVisual.style.backgroundSize='cover';enzoVisual.style.backgroundPosition='center';}
 
+    if(c.siteTexts){Object.entries(c.siteTexts).forEach(([selector,value])=>{const node=document.querySelector(selector);if(node&&typeof value==='string')node.textContent=value;});}
     if(Array.isArray(c.members)){
       const wrap=document.querySelector('#members .member-directory');
       if(wrap){wrap.replaceChildren();c.members.forEach(m=>{
@@ -390,7 +389,7 @@ if(url && key && !key.includes('PASTE_')) {
   }
 }
 </script>
-<script type="module" src="./nwa-inline-editor.js?v=20261213-3"></script>
+<script type="module" src="./nwa-inline-editor.js?v=20261213-4"></script>
 
 <script>
 document.body.classList.add('nwa-intro-open');
