@@ -275,6 +275,13 @@ footer{padding:38px 7%;background:#080a0b;border-top:1px solid #ffffff18}
  .links a.nav-sub-link{min-height:42px;margin-right:12px;padding:9px 13px;font-size:13px}
 }
 
+
+/* Active navigation item follows the section currently in view */
+.links a.nav-active{color:#fff!important;background:linear-gradient(90deg,#c2c8ce20,#ffffff08)!important;border-color:#c2c8ce66!important;box-shadow:inset -3px 0 0 #c2c8ce,0 5px 18px #0004}
+.links a.nav-active:before{background:#f1f3f5!important;box-shadow:0 0 0 4px #c2c8ce25,0 0 12px #c2c8ce88!important}
+.nav-group.nav-active-group{border-color:#c2c8ce77;background:linear-gradient(145deg,#c2c8ce18,#ffffff05);box-shadow:0 6px 20px #0004}
+.nav-group.nav-active-group>.nav-group-title{color:#fff}
+.nav-group.nav-active-group>.nav-group-title:before{background:#f1f3f5;box-shadow:0 0 0 4px #c2c8ce25,0 0 12px #c2c8ce88}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#050505">
@@ -499,5 +506,25 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
+</script>
+
+<script>
+(function(){
+  const links=[...document.querySelectorAll('.links a[href^="#"]')];
+  const sections=links.map(a=>({a,section:document.getElementById(a.getAttribute('href').slice(1))})).filter(x=>x.section);
+  if(!sections.length)return;
+  function activate(id){
+    links.forEach(a=>a.classList.remove('nav-active'));
+    document.querySelectorAll('.nav-group').forEach(g=>g.classList.remove('nav-active-group'));
+    const item=sections.find(x=>x.section.id===id);
+    if(item){item.a.classList.add('nav-active');const group=item.a.closest('.nav-group');if(group)group.classList.add('nav-active-group');}
+  }
+  const observer=new IntersectionObserver(entries=>{
+    const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio);
+    if(visible[0])activate(visible[0].target.id);
+  },{rootMargin:'-18% 0px -62% 0px',threshold:[0,.1,.25,.5]});
+  sections.forEach(x=>observer.observe(x.section));
+  const initial=location.hash.slice(1);if(initial&&sections.some(x=>x.section.id===initial))activate(initial);
+})();
 </script>
 </body></html>
