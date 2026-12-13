@@ -151,9 +151,9 @@ function navItemKey(el){
 }
 function applyNavOrder(){
  const links=document.querySelector('nav .links');if(!links)return;
- const defaultOrder=['group:الرئيسية','group:من نحن','group:الحكاية','group:القيادة','group:قائمة الأعضاء','group:قنوات Kick','group:archive','group:معرض الذكريات','group:events','group:الإنجازات','group:platforms'];
- if(content.navOrderVersion!==2){
-  content.navOrder=defaultOrder.slice();content.navOrderVersion=2;
+ const defaultOrder=['group:الرئيسية','group:من نحن','group:الحكاية','group:القيادة','group:قائمة الأعضاء','group:قنوات Kick','group:معرض الذكريات','group:archive','group:events','group:الإنجازات','group:platforms'];
+ if(content.navOrderVersion!==3){
+  content.navOrder=defaultOrder.slice();content.navOrderVersion=3;
   if(db)db.from('nwa_content').upsert({id:1,content},{onConflict:'id'}).then(({error})=>{if(error)console.warn('NWA navigation order:',error);});
  }
  const items=navItems(),saved=content.navOrder||[];
