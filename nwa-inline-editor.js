@@ -149,9 +149,14 @@ async function loadContent(){
  const {data,error}=await db.from('nwa_content').select('content').eq('id',1).maybeSingle();
  if(error)throw error;
  const saved=data?.content||{};
+ // Restore the complete original directory, then preserve any additional saved members (such as Habib).
+ const mergedMembers=defaults.members.map(([name,role])=>({name,role}));
+ (Array.isArray(saved.members)?saved.members:[]).forEach(m=>{
+  const name=String(m?.name||'').trim();
+  if(name && !mergedMembers.some(x=>x.name.toLowerCase()===name.toLowerCase())) mergedMembers.push({name,role:String(m?.role||'عضو').trim()||'عضو'});
+ });
  content={...defaults,...saved,
-  // Recover the original member directory if the saved database list was accidentally emptied.
-  members:Array.isArray(saved.members)&&saved.members.some(m=>String(m?.name||'').trim())?saved.members:defaults.members.map(([name,role])=>({name,role})),
+  members:mergedMembers,
   stories:defaults.stories.map((v,i)=>({...v,...(saved.stories?.[i]||{})})),
   leaders:defaults.leaders.map((v,i)=>({...v,...(saved.leaders?.[i]||{})}))
  };
