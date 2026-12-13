@@ -384,7 +384,9 @@ footer{padding:38px 7%;background:#080a0b;border-top:1px solid #ffffff18}
 #discord .feature,#achievements .feature{position:relative;isolation:isolate;overflow:hidden}
 #discord .feature::before,#achievements .feature::before{content:"";position:absolute;inset:0;z-index:-1;background-position:center;background-size:cover;opacity:0;transition:opacity .35s ease;pointer-events:none}
 #discord .feature::before{background-image:linear-gradient(0deg,#090b0de8,#090b0d9c),url("https://media.discordapp.net/attachments/1498790483512659978/1499029526854766703/Screenshot_2026-04-16_181133.png?ex=6b1fe589&is=6b1e9409&hm=d9b5d162216d305cc857df9b21f36432672e06cf72a891c68d9762bc2e18f9b9&format=webp&quality=lossless&width=768&height=430")}
-#achievements .feature::before{background-image:linear-gradient(0deg,#090b0de8,#090b0d9c),url("https://images.openai.com/static-rsc-4/fK5kGevVj7FicZvs5K0hhw-ywRm7RljU-JB9HMw9fZ0OwfXojb9HUvkqm0VFkQUsRJOTL7I4oJ2C4E_tni1PAE8cGiWEEhFLuYH7eqfWRtpztLGJKtcCszmPWP31RN_Xt2_WgsmbAMEP2Xa5lIlD0EmzoOUgcx2JW5R1ZgF2pu0KXwwuyRsThhA08iRh5fYr?purpose=fullsize")}
+#achievements .feature::before{background-image:linear-gradient(0deg,#090b0d9c,#090b0d55),url("./nwa-black-crown.webp");background-size:cover, min(190px,58%) auto;background-repeat:no-repeat;background-position:center;filter:drop-shadow(0 8px 18px #000);transform:translateY(0);}
+#achievements .feature:hover::before,#achievements .feature:focus-within::before{animation:nwaCrownFloat 2.4s ease-in-out infinite alternate}
+@keyframes nwaCrownFloat{from{transform:translateY(5px) scale(.96)}to{transform:translateY(-5px) scale(1.02)}}
 #discord .feature:hover::before,#discord .feature:focus-within::before,#achievements .feature:hover::before,#achievements .feature:focus-within::before{opacity:.58}
 @media(hover:none){#discord .feature:active::before,#achievements .feature:active::before{opacity:.58}}
 @media(prefers-reduced-motion:reduce){#discord .feature::before,#achievements .feature::before{transition:none}}
@@ -691,7 +693,7 @@ if(url && key && !key.includes('PASTE_')) {
   }
 }
 </script>
-<script type="module" src="./nwa-inline-editor.js?v=20261214-43"></script>
+<script type="module" src="./nwa-inline-editor.js?v=20261214-44"></script>
 
 <script>
 document.body.classList.add('nwa-intro-open');
