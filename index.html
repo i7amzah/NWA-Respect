@@ -433,7 +433,6 @@ footer{padding:38px 7%;background:#080a0b;border-top:1px solid #ffffff18}
 </div></section>
 <section id="members"><div class="section-head"><div class="eyebrow">04 / MEMBERS DIRECTORY</div><h2>قائمة الأعضاء</h2><p>الأساسي والغير أساسي</p></div><div class="member-directory">
 <details class="member-id"><summary><span class="member-id-mark">NWA</span><span class="member-id-info"><strong>كاسبر باتريونس</strong><small>البوس</small></span><span class="member-id-open">عرض البطاقة +</span></summary><div class="member-id-details"><b>NWA RESPECT RP</b><span>الرتبة: البوس</span><span>الحالة: ضمن قائمة الأعضاء</span></div></details>
-<details class="member-id"><summary><span class="member-id-mark">NWA</span><span class="member-id-info"><strong>أبو محمد (بهلول عكاش)</strong><small>نائب مسؤول</small></span><span class="member-id-open">عرض البطاقة +</span></summary><div class="member-id-details"><b>NWA RESPECT RP</b><span>الرتبة: نائب مسؤول</span><span>الحالة: ضمن قائمة الأعضاء</span></div></details>
 <details class="member-id"><summary><span class="member-id-mark">NWA</span><span class="member-id-info"><strong>ريان</strong><small>كوبوس</small></span><span class="member-id-open">عرض البطاقة +</span></summary><div class="member-id-details"><b>NWA RESPECT RP</b><span>الرتبة: كوبوس</span><span>الحالة: ضمن قائمة الأعضاء</span></div></details>
 <details class="member-id"><summary><span class="member-id-mark">NWA</span><span class="member-id-info"><strong>حمدان (ستارك حمدان)</strong><small>كوبوس</small></span><span class="member-id-open">عرض البطاقة +</span></summary><div class="member-id-details"><b>NWA RESPECT RP</b><span>الرتبة: كوبوس</span><span>الحالة: ضمن قائمة الأعضاء</span></div></details>
 <details class="member-id"><summary><span class="member-id-mark">NWA</span><span class="member-id-info"><strong>انزو سلفاتور</strong><small>كوبوس</small></span><span class="member-id-open">عرض البطاقة +</span></summary><div class="member-id-details"><b>NWA RESPECT RP</b><span>الرتبة: كوبوس</span><span>الحالة: ضمن قائمة الأعضاء</span></div></details>
@@ -614,9 +613,8 @@ if(url && key && !key.includes('PASTE_')) {
       const wrap=document.querySelector('#members .member-directory');
       if(wrap){
         wrap.replaceChildren();
-        const allMembers=[...c.members];
+        const allMembers=[...c.members].filter(m=>!String(m?.name||'').trim().includes('أبو محمد'));
         const requiredMembers=[
-          {name:'أبو محمد (بهلول عكاش)',role:'نائب مسؤول',matches:n=>n.includes('أبو محمد')},
           {name:'ريان',role:'كوبوس',matches:n=>n==='ريان'},
           {name:'حمدان (ستارك حمدان)',role:'كوبوس',matches:n=>n.includes('حمدان')}
         ];
