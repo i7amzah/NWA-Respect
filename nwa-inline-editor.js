@@ -5,6 +5,11 @@ if (new URLSearchParams(window.location.search).get('view') === 'admin') {
 
 const style = document.createElement('style');
 style.textContent = `
+#nwa-edit-box .category-edit-pencil{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;padding:4px;margin-right:8px;background:#252b30;color:#cbd2d8;border:1px solid #4a535b;border-radius:6px;vertical-align:middle}
+#nwa-edit-box .category-edit-pencil svg{width:14px;height:14px}
+.nav-category-edit-pencil{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:4px;margin-right:8px;background:#252b30;color:#cbd2d8;border:1px solid #59636c;border-radius:6px;cursor:pointer;vertical-align:middle}
+.nav-category-edit-pencil:hover{background:#3a4249;color:#fff}
+.nav-category-edit-pencil svg{width:14px;height:14px}
 #nwa-edit-launch{position:fixed;left:18px;bottom:18px;z-index:9999;background:#c5cbd1;color:#08090a;border:0;border-radius:8px;padding:12px 18px;font:700 14px Cairo,Arial;cursor:pointer;box-shadow:0 8px 28px #0009}
 #nwa-edit-panel{position:fixed;inset:0;z-index:10000;background:#000c;display:none;align-items:center;justify-content:center;padding:14px}
 #nwa-edit-panel.open{display:flex}
@@ -90,7 +95,7 @@ function fill(d){
  const leaders=content.leaders||[];
  $('e-leaders').innerHTML=leaders.map((m,i)=>`<div class="edit-grid"><div><label>اسم القائد ${i+1}</label><input data-leader="${i}" data-key="name"></div><div><label>الرتبة</label><input data-leader="${i}" data-key="role"></div><div style="grid-column:1/-1"><label>رابط صورة القائد (رابط مباشر)</label><input data-leader="${i}" data-key="image" type="url" placeholder="https://..."></div></div>`).join('');
  $('e-leaders').querySelectorAll('[data-leader]').forEach(el=>el.value=leaders[+el.dataset.leader]?.[el.dataset.key]||'');
- renderSiteTexts();renderMembers();renderKicks();renderGallery();
+ renderSiteTexts();renderMembers();renderKicks();renderGallery();applyNavCategories();renderCategoryPencils();
 }
 
 
@@ -112,6 +117,53 @@ function renderMembers(){
 function renderKicks(){
  const list=content.kickChannels||[];
  $('e-kicks').innerHTML=list.map((v,i)=>'<div class="manage-row kick-row"><input data-kick="'+i+'" aria-label="اسم قناة Kick" placeholder="اسم القناة" value="'+safe(v)+'"><button type="button" data-remove-kick="'+i+'">حذف</button></div>').join('');
+}
+function getNavCategoryElements(){return [...document.querySelectorAll('nav .links .nav-group')];}
+function setNavTextNode(element,value){
+ let node=[...element.childNodes].find(n=>n.nodeType===Node.TEXT_NODE);
+ if(!node){node=document.createTextNode('');element.append(node);}
+ node.textContent=value;
+}
+function applyNavCategories(){
+ const groups=getNavCategoryElements(), saved=content.navCategories||[];
+ groups.forEach((group,i)=>{
+  const item=saved[i];if(!item)return;
+  const title=group.querySelector('.nav-group-title'),sub=group.querySelector('.nav-sub-link');
+  if(title&&item.title)setNavTextNode(title,item.title);
+  if(sub&&item.link)sub.textContent=item.link;
+ });
+}
+function renderCategoryPencils(){
+ const groups=getNavCategoryElements();
+ groups.forEach((group,i)=>{
+  const title=group.querySelector('.nav-group-title');if(!title||title.querySelector('.nav-category-edit-pencil'))return;
+  const pencil=document.createElement('button');pencil.type='button';pencil.className='nav-category-edit-pencil';
+  pencil.setAttribute('aria-label','تعديل الكاتيجوري');
+  pencil.title='تعديل الكاتيجوري';
+  pencil.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z"/></svg>';
+  pencil.addEventListener('click',async()=>{
+   const sub=group.querySelector('.nav-sub-link');
+   const currentTitle=content.navCategories?.[i]?.title||[...title.childNodes].find(n=>n.nodeType===Node.TEXT_NODE)?.textContent?.trim()||title.textContent.trim();
+   const currentLink=content.navCategories?.[i]?.link||sub?.textContent.trim()||'';
+   const nextTitle=window.prompt('اكتب اسم الكاتيجوري:',currentTitle);
+   if(nextTitle===null)return;
+   const cleanTitle=nextTitle.trim();if(!cleanTitle){window.alert('اسم الكاتيجوري ما بصير يكون فارغ.');return;}
+   let cleanLink=currentLink;
+   if(sub){const nextLink=window.prompt('اكتب اسم القسم الموجود داخل الكاتيجوري:',currentLink);if(nextLink===null)return;cleanLink=nextLink.trim();if(!cleanLink){window.alert('اسم القسم ما بصير يكون فارغ.');return;}}
+   const navCategories=[...(content.navCategories||[])];
+   navCategories[i]={title:cleanTitle,link:cleanLink};
+   const next={...content,navCategories};
+   pencil.disabled=true;
+   try{
+    const {error}=await db.from('nwa_content').upsert({id:1,content:next},{onConflict:'id'});
+    if(error)throw error;
+    content=next;setNavTextNode(title,cleanTitle);if(sub)sub.textContent=cleanLink;
+    status('تم تعديل الكاتيجوري وحفظها بنجاح.');
+   }catch(err){status('تعذّر حفظ الكاتيجوري: '+(err.message||'خطأ غير معروف'));}
+   finally{pencil.disabled=false;}
+  });
+  title.append(pencil);
+ });
 }
 function renderGallery(){
  const list=content.galleryImages||[];
