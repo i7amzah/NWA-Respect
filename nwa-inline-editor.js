@@ -123,7 +123,7 @@ function readManageLists(){
   role:$('e-members').querySelector('[data-member="'+i+'"][data-key="role"]')?.value.trim()||'عضو'
  })).filter(m=>m.name);
  content.kickChannels=[...$('e-kicks').querySelectorAll('[data-kick]')].map(el=>el.value.trim().replace(/^@/,'')).filter(Boolean);
- content.galleryImages=[...$('e-gallery').querySelectorAll('[data-gallery][data-key="image"]')].map((el,i)=>({image:el.value.trim(),title:$('e-gallery').querySelector('[data-gallery="'+i+'"][data-key="title"]')?.value.trim()||'',description:$('e-gallery').querySelector('[data-gallery="'+i+'"][data-key="description"]')?.value.trim()||''})).filter(v=>v.image);
+ content.galleryImages=[...$('e-gallery').querySelectorAll('[data-gallery][data-key="image"]')].map((el,i)=>({image:el.value.trim(),title:$('e-gallery').querySelector('[data-gallery="'+i+'"][data-key="title"]')?.value.trim()||'',description:$('e-gallery').querySelector('[data-gallery="'+i+'"][data-key="description"]')?.value.trim()||''}));
 }
 function collect(){
  readManageLists();
