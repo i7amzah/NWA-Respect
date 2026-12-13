@@ -348,7 +348,7 @@ async function loadContent(){
  });
  const savedArchivePhotos=Array.isArray(saved.archivePhotos)?saved.archivePhotos:[];
  const savedTimelineImages=Array.isArray(saved.timelineImages)?saved.timelineImages:[];
- const mergedTimelineImages=timelineImageDefaults.map((v,i)=>({...v,...(savedTimelineImages[i]||{}),title:v.title,image:String(savedTimelineImages[i]?.image||'').trim()||v.image}));
+ const mergedTimelineImages=timelineImageDefaults.map((v,i)=>({...v,...(savedTimelineImages[i]||{}),title:v.title,image:savedTimelineImages[i]?String(savedTimelineImages[i].image||'').trim():v.image}));
  const mergedArchivePhotos=[...savedArchivePhotos];
  if(!mergedArchivePhotos.some(p=>p&&p.image===defaults.archivePhotos[0].image)) mergedArchivePhotos.push(defaults.archivePhotos[0]);
  content={...defaults,...saved,
