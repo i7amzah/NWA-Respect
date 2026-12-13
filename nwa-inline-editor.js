@@ -40,6 +40,9 @@ panel.innerHTML=`<div id="nwa-edit-box" dir="rtl">
 <div class="edit-actions"><button id="nwa-edit-login-btn" type="button">تسجيل الدخول</button></div>
 </div>
 <form id="nwa-edit-form" hidden>
+<h3>نصوص الموقع العامة</h3>
+<p class="manage-hint">كل عنوان ووصف ظاهر بالموقع موجود هون. عدّل النص اللي بدك إياه ثم احفظ.</p>
+<div id="e-site-texts" class="manage-list"></div>
 <label>نبذة العصابة</label><textarea id="e-about"></textarea>
 <label>مقدمة الحكاية</label><textarea id="e-history"></textarea>
 <h3>محطات الحكاية</h3><div id="e-stories"></div>
@@ -83,9 +86,18 @@ function fill(d){
  const leaders=content.leaders||[];
  $('e-leaders').innerHTML=leaders.map((m,i)=>`<div class="edit-grid"><div><label>اسم القائد ${i+1}</label><input data-leader="${i}" data-key="name"></div><div><label>الرتبة</label><input data-leader="${i}" data-key="role"></div><div style="grid-column:1/-1"><label>رابط صورة القائد (رابط مباشر)</label><input data-leader="${i}" data-key="image" type="url" placeholder="https://..."></div></div>`).join('');
  $('e-leaders').querySelectorAll('[data-leader]').forEach(el=>el.value=leaders[+el.dataset.leader]?.[el.dataset.key]||'');
- renderMembers();renderKicks();
+ renderSiteTexts();renderMembers();renderKicks();
 }
 
+
+const siteTextFields=[["#about .section-head h2","عنوان قسم من نحن"],["#about .section-head p","وصف قسم من نحن"],["#about .about-card p","النص الرئيسي عن NWA"],["#about .stat:nth-child(1) span","وصف الإحصائية الأولى"],["#about .stat:nth-child(2) span","وصف الإحصائية الثانية"],["#about .stat:nth-child(3) span","وصف الإحصائية الثالثة"],["#history .section-head h2","عنوان الحكاية"],["#history .section-head p","وصف الحكاية"],["#leaders .section-head h2","عنوان القيادة"],["#leaders .section-head p","وصف القيادة"],["#gallery .section-head h2","عنوان معرض الذكريات"],["#gallery .section-head p","وصف معرض الذكريات"],["#gallery .photo:nth-child(1) .photo-info h3","عنوان الصورة الأولى"],["#gallery .photo:nth-child(1) .photo-info p","وصف الصورة الأولى"],["#gallery .photo:nth-child(2) .photo-info h3","عنوان الصورة الثانية"],["#gallery .photo:nth-child(2) .photo-info p","وصف الصورة الثانية"],["#gallery .photo:nth-child(3) .photo-info h3","عنوان الصورة الثالثة"],["#gallery .photo:nth-child(3) .photo-info p","وصف الصورة الثالثة"],["#achievements .section-head h2","عنوان الإنجازات"],["#achievements .section-head p","وصف قسم الإنجازات"],["#discord .section-head h2","عنوان المنصات"],["#discord .section-head p","وصف قسم المنصات"],["#discord .feature:nth-child(1) h3","اسم منصة Discord"],["#discord .feature:nth-child(1) p","وصف منصة Discord"],["#discord .feature:nth-child(1) a","نص زر Discord"],["#discord .feature:nth-child(2) h3","اسم منصة X"],["#discord .feature:nth-child(2) p","وصف منصة X"],["#discord .feature:nth-child(2) a","نص زر X"],["#kick-channels .section-head h2","عنوان قنوات Kick"],["#kick-channels .section-head p","وصف قنوات Kick"]];
+function renderSiteTexts(){
+ const values=content.siteTexts||{};
+ $('e-site-texts').innerHTML=siteTextFields.map(([selector,label],i)=>'<div style="margin:10px 0"><label>'+safe(label)+'</label><textarea data-site-text="'+i+'"></textarea></div>').join('');
+ $('e-site-texts').querySelectorAll('[data-site-text]').forEach(el=>{
+  const item=siteTextFields[Number(el.dataset.siteText)];el.value=values[item[0]]??'';
+ });
+}
 function safe(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function renderMembers(){
  const list=content.members||[];
@@ -104,7 +116,9 @@ function readManageLists(){
 }
 function collect(){
  readManageLists();
- const d={...content,about:$('e-about').value,historyIntro:$('e-history').value,wins:Number($('e-wins').value)||0,achievementTitle:$('e-ach-title').value,achievementText:$('e-ach-text').value,heroImage:$('e-hero').value};
+ const siteTexts={...(content.siteTexts||{})};
+ $('e-site-texts').querySelectorAll('[data-site-text]').forEach(el=>{const item=siteTextFields[Number(el.dataset.siteText)];if(item)siteTexts[item[0]]=el.value;});
+ const d={...content,siteTexts,about:$('e-about').value,historyIntro:$('e-history').value,wins:Number($('e-wins').value)||0,achievementTitle:$('e-ach-title').value,achievementText:$('e-ach-text').value,heroImage:$('e-hero').value};
  d.stories=(content.stories||[]).map((s,i)=>({tag:$('e-stories').querySelector(`[data-story="${i}"][data-key="tag"]`)?.value||'',title:$('e-stories').querySelector(`[data-story="${i}"][data-key="title"]`)?.value||'',text:$('e-stories').querySelector(`[data-story="${i}"][data-key="text"]`)?.value||''}));
  d.leaders=(content.leaders||[]).map((m,i)=>({name:$('e-leaders').querySelector(`[data-leader="${i}"][data-key="name"]`)?.value||'',role:$('e-leaders').querySelector(`[data-leader="${i}"][data-key="role"]`)?.value||'',image:$('e-leaders').querySelector(`[data-leader="${i}"][data-key="image"]`)?.value||''}));
  return d;
@@ -114,15 +128,20 @@ const defaults={
  kickChannels:["mousache","klash","ZAiKRx","T_HR","ABO_ZHRHx","iiAz77","7OUDA_11","OGxHusni","Wj7x","xmo3az","IRYAN1","ABU2LI","Falcon212c","iZ3ETR","OGzSTARK","PrimeBasil","AboBander_1","F2_RT","OGsBuLLet","NSR_Rt","3jmiRT","Abu3tb12","NEXT_3","0NrD","ALAWER","xASAD","OH2_3","IK4REM","Fyad_rt"],
  about:'هنا تبدأ حكاية NWA. صفحة تجمع هوية العصابة وأبرز محطاتها داخل عالم الرول بلاي.',
  historyIntro:'محطات من تاريخ العصابة داخل Respect RP.',
- stories:[{tag:'البداية',title:'بداية الحكاية',text:'أضف تفاصيل بداية NWA.'},{tag:'مرحلة التطور',title:'تكوين الهوية',text:'أضف تفاصيل تطور العصابة.'},{tag:'محطات لا تُنسى',title:'ذكريات من المدينة',text:'أضف أبرز الذكريات.'}],
- leaders:[{name:'كاسبر باتريونس',role:'البوس',image:''},{name:'انزو سلفاتور',role:'كوبوس',image:''},{name:'ايريك سلفاتور',role:'كوبوس',image:''},{name:'باتريك كلارك',role:'كوبوس',image:''}],
+ stories:[{"tag":"البداية","title":"بداية الحكاية","text":"بدأت الحكاية مع بداية السيزون حيث تعرفنا على بعضنا وبدأت علاقتنا تتطور مع مرور الأيام. ومع الوقت قررنا توحيد مظهرنا وارتدينا لباسا موحدا باللون الأخضر وأطلقنا على عصابتنا اسم البرازيليين. استمر هذا الاسم لفترة من الزمن حتى قررنا لاحقا تغيير هويتنا بالكامل حيث أصبح اسم العصابة NWA واعتمدنا اللونين الأسود والرصاصي ليكونا شعارا لهويتنا الجديدة وبداية مرحلة مختلفة في مسيرتنا."},{"tag":"مرحلة التطور","title":"تكوين الهوية","text":"مع انتقالنا إلى اسم NWA اعتمدنا اللونين الأسود والرصاصي في لباسنا ومظهرنا ليصبحا جزءا من هويتنا التي تميزنا داخل المدينة. ومن هنا بدأت NWA تأخذ طابعها الخاص وتبني اسمها وشخصيتها بين العصابات."},{"tag":"محطات لا تُنسى","title":"ذكريات من المدينة","text":"تواصل NWA كتابة حكايتها داخل المدينة من خلال المواقف والذكريات التي تجمع أفرادها. وتبقى كل محطة جديدة جزءا من مسيرة العصابة وتاريخها."}],
+ leaders:[{"name":"كاسبر باتريونس","role":"البوس","image":""},{"name":"انزو سلفاتور","role":"كوبوس","image":""},{"name":"ايريك سلفاتور","role":"كوبوس","image":""},{"name":"باتريك كلارك","role":"كوبوس","image":""},{"name":"كارليتو سلفاتور","role":"كوبوس","image":""},{"name":"ولد مكه","role":"كوبوس","image":""}],
  wins:7,achievementTitle:'فوز على عصابات كاملة',achievementText:'حققت NWA حتى الآن 7 انتصارات على عصابات كاملة.',heroImage:''
 };
 async function loadContent(){
  status('جارٍ تحميل بيانات الموقع...');
  const {data,error}=await db.from('nwa_content').select('content').eq('id',1).maybeSingle();
  if(error)throw error;
- content={...defaults,...(data?.content||{})};
+ const saved=data?.content||{};
+ content={...defaults,...saved,
+  stories:defaults.stories.map((v,i)=>({...v,...(saved.stories?.[i]||{})})),
+  leaders:defaults.leaders.map((v,i)=>({...v,...(saved.leaders?.[i]||{})}))
+ };
+ content.stories.forEach((v,i)=>{if(!v.text||v.text.startsWith('أضف تفاصيل'))v.text=defaults.stories[i].text;});
  fill(content);$('nwa-edit-login').hidden=true;$('nwa-edit-form').hidden=false;
  status(data?.content?'تم تحميل بيانات الموقع. عدّل البيانات ثم احفظ.':'لم يوجد سجل بعد؛ ظهرت البيانات الافتراضية. اضغط حفظ التعديلات لإنشاء السجل الأول.');
 }
