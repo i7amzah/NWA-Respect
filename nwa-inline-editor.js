@@ -10,7 +10,7 @@ style.textContent = `
 .nav-category-edit-pencil{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:4px;margin-right:8px;background:#252b30;color:#cbd2d8;border:1px solid #59636c;border-radius:6px;cursor:pointer;vertical-align:middle}
 .nav-category-edit-pencil:hover{background:#3a4249;color:#fff}
 .nav-category-edit-pencil svg{width:14px;height:14px}
-.nav-category-edit-pencil{flex:0 0 auto}.nav-group-title,.nav-sub-link{display:inline-flex;align-items:center;gap:5px}
+.nav-category-edit-pencil{position:absolute;left:-31px;top:50%;transform:translateY(-50%);z-index:2;flex:0 0 auto}.nav-group-title,.nav-sub-link{display:inline-flex;align-items:center;gap:5px}
 #nwa-edit-launch{position:fixed;left:18px;bottom:18px;z-index:9999;background:#c5cbd1;color:#08090a;border:0;border-radius:8px;padding:12px 18px;font:700 14px Cairo,Arial;cursor:pointer;box-shadow:0 8px 28px #0009}
 #nwa-edit-panel{position:fixed;inset:0;z-index:10000;background:#000c;display:none;align-items:center;justify-content:center;padding:14px}
 #nwa-edit-panel.open{display:flex}
@@ -147,7 +147,7 @@ function addNavPencil(target,handler){
  pencil.setAttribute('aria-label','تعديل اسم القسم');pencil.title='تعديل اسم القسم';
  pencil.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z"/></svg>';
  pencil.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();handler(pencil);});
- target.append(pencil);
+ target.style.position='relative';target.insertAdjacentElement('afterend',pencil);
 }
 function renderCategoryPencils(){
  const groups=getNavCategoryElements();
