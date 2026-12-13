@@ -12,6 +12,7 @@ style.textContent = `
 .nav-category-edit-pencil svg{width:14px;height:14px}
 .nav-category-edit-pencil{position:static;display:inline-flex;align-items:center;justify-content:center;flex:0 0 24px;width:24px;height:24px;margin:0 8px;padding:4px;background:#252b30;color:#cbd2d8;border:1px solid #59636c;border-radius:6px;cursor:pointer;vertical-align:middle}.nav-group-title,.nav-sub-link{display:flex;align-items:center;gap:5px;width:100%}.nav-move-controls{display:inline-flex;gap:4px;margin-right:auto}.nav-move-controls button{width:23px;height:23px;padding:0;border:1px solid #59636c;border-radius:5px;background:#252b30;color:#dce1e5;cursor:pointer;line-height:1}.nav-move-controls button:hover{background:#3a4249;color:#fff}
 #nwa-edit-launch{position:fixed;left:18px;bottom:18px;z-index:9999;background:#c5cbd1;color:#08090a;border:0;border-radius:8px;padding:12px 18px;font:700 14px Cairo,Arial;cursor:pointer;box-shadow:0 8px 28px #0009}
+#nwa-archive-edit-launch{position:fixed;left:18px;bottom:72px;z-index:9999;background:#252b30;color:#f1f3f5;border:1px solid #8e99a3;border-radius:8px;padding:10px 15px;font:700 13px Cairo,Arial;cursor:pointer;box-shadow:0 8px 28px #0009}#nwa-archive-edit-launch:hover{background:#3a4249}
 #nwa-edit-panel{position:fixed;inset:0;z-index:10000;background:#000c;display:none;align-items:center;justify-content:center;padding:14px}
 #nwa-edit-panel.open{display:flex}
 #nwa-edit-box{width:min(760px,100%);max-height:90vh;overflow:auto;background:#111416;border:1px solid #485058;border-radius:14px;padding:22px;color:#f3f4f5;font-family:Cairo,Arial}
@@ -38,6 +39,12 @@ document.head.append(style);
 const launch=document.createElement('button');
 launch.id='nwa-edit-launch';launch.textContent='تعديل الموقع';
 document.body.append(launch);
+const archiveLaunch=document.createElement('button');
+archiveLaunch.id='nwa-archive-edit-launch';
+archiveLaunch.type='button';
+archiveLaunch.textContent='تعديل صور الأرشيف';
+document.body.append(archiveLaunch);
+let pendingArchiveJump=false;
 const panel=document.createElement('div');
 panel.id='nwa-edit-panel';
 panel.innerHTML=`<div id="nwa-edit-box" dir="rtl">
@@ -69,7 +76,7 @@ panel.innerHTML=`<div id="nwa-edit-box" dir="rtl">
 <h3>أرشيف NWA — صورة الغلاف</h3>
 <p class="manage-hint">أضف صورة غلاف للأرشيف، أو أضف صورًا متعددة تظهر أسفل الخط الزمني. استخدم رابط صورة مباشر يبدأ بـ https://.</p>
 <label>رابط صورة غلاف الأرشيف</label><input id="e-archive-image" type="url" placeholder="https://...">
-<h3>صور أرشيف NWA</h3><div id="e-archive-photos" class="manage-list"></div><button class="secondary add-row" id="e-add-archive-photo" type="button">+ إضافة صورة للأرشيف</button>
+<h3 id="e-archive-photos-title">صور أرشيف NWA</h3><div id="e-archive-photos" class="manage-list"></div><button class="secondary add-row" id="e-add-archive-photo" type="button">+ إضافة صورة للأرشيف</button>
 <h3>معرض الذكريات — إدارة الصور</h3><p class="manage-hint">غيّر رابط الصورة أو عنوانها ووصفها، أو أضف صورة جديدة. استخدم رابط صورة مباشر يبدأ بـ https://.</p><div id="e-gallery" class="manage-list"></div><button class="secondary add-row" id="e-add-gallery" type="button">+ إضافة صورة للمعرض</button>
 <label>رابط صورة الواجهة (رابط مباشر)</label><input id="e-hero" type="url" placeholder="https://...">
 <div class="edit-actions"><button id="nwa-edit-save" type="submit">حفظ التعديلات</button><button class="secondary" id="nwa-edit-logout" type="button">تسجيل الخروج</button></div>
@@ -83,6 +90,14 @@ if(cfg) db=createClient(window.NWA_SUPABASE_URL,window.NWA_SUPABASE_PUBLISHABLE_
 else launch.disabled=true;
 
 launch.addEventListener('click',()=>{panel.classList.add('open');status(cfg?'أدخل حساب الإدارة للبدء.':'إعداد الاتصال غير مكتمل.');});
+archiveLaunch.addEventListener('click',()=>{
+ pendingArchiveJump=true;
+ panel.classList.add('open');
+ if(!$('nwa-edit-form').hidden){
+  pendingArchiveJump=false;
+  requestAnimationFrame(()=>$('e-archive-photos-title').scrollIntoView({behavior:'smooth',block:'start'}));
+ }else status(cfg?'سجّل دخول الإدارة، وبعدها بنفتح لك تعديل صور الأرشيف مباشرة.':'إعداد الاتصال غير مكتمل.');
+});
 $('nwa-edit-close').addEventListener('click',()=>panel.classList.remove('open'));
 panel.addEventListener('click',e=>{if(e.target===panel)panel.classList.remove('open');});
 
@@ -316,6 +331,7 @@ async function loadContent(){
  };
  content.stories.forEach((v,i)=>{if(!v.text||v.text.startsWith('أضف تفاصيل'))v.text=defaults.stories[i].text;});
  fill(content);$('nwa-edit-login').hidden=true;$('nwa-edit-form').hidden=false;
+ if(pendingArchiveJump){pendingArchiveJump=false;requestAnimationFrame(()=>{$('e-archive-photos-title').scrollIntoView({behavior:'smooth',block:'start'});});}
  status(data?.content?'تم تحميل بيانات الموقع. عدّل البيانات ثم احفظ.':'لم يوجد سجل بعد؛ ظهرت البيانات الافتراضية. اضغط حفظ التعديلات لإنشاء السجل الأول.');
 }
 
