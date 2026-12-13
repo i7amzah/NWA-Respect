@@ -268,6 +268,8 @@ footer{padding:38px 7%;background:#080a0b;border-top:1px solid #ffffff18}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NWA">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
+<script>if(new URLSearchParams(window.location.search).get('view')==='public'){document.documentElement.classList.add('nwa-public-view');}</script>
+<style>.nwa-public-view #nwa-edit-launch,.nwa-public-view #nwa-edit-panel{display:none!important}</style>
 </head>
 <body>
 <div id="nwa-intro" aria-label="NWA intro">
