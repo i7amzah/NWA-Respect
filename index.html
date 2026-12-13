@@ -551,7 +551,7 @@ if(url && key && !key.includes('PASTE_')) {
   }
 }
 </script>
-<script type="module" src="./nwa-inline-editor.js?v=20261213-20"></script>
+<script type="module" src="./nwa-inline-editor.js?v=20261213-21"></script>
 
 <script>
 document.body.classList.add('nwa-intro-open');
@@ -603,10 +603,25 @@ document.body.classList.add('nwa-intro-open');
  if(!nav)return;
  const controls=nav.querySelector('.nav-edge-jump');
  if(!controls)return;
- function targets(){return [...nav.querySelectorAll(':scope > a, :scope > .nav-group')];}
- function jump(which){const items=targets();const target=which==='first'?items[0]:items[items.length-1];if(target)target.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});}
- controls.querySelector('.nav-jump-first').addEventListener('click',()=>jump('first'));
- controls.querySelector('.nav-jump-last').addEventListener('click',()=>jump('last'));
+ function sectionFor(which){
+  const items=[...nav.querySelectorAll(':scope > a, :scope > .nav-group')];
+  const item=which==='first'?items[0]:items[items.length-1];
+  if(!item)return null;
+  const link=item.matches('a')?item:item.querySelector('.nav-sub-link');
+  const href=link?.getAttribute('href')||'';
+  return href.startsWith('#')?document.getElementById(href.slice(1)):null;
+ }
+ function jump(which,event){
+  event?.preventDefault();
+  event?.stopPropagation();
+  const section=sectionFor(which);
+  if(!section)return;
+  const top=window.scrollY+section.getBoundingClientRect().top-(document.querySelector('nav')?.offsetHeight||0)-12;
+  window.scrollTo({top:Math.max(0,top),behavior:'smooth'});
+  nav.classList.remove('open');
+ }
+ controls.querySelector('.nav-jump-first')?.addEventListener('click',e=>jump('first',e));
+ controls.querySelector('.nav-jump-last')?.addEventListener('click',e=>jump('last',e));
 })();
 </script>
 <script>
