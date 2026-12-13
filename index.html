@@ -194,8 +194,10 @@ document.body.classList.add('nwa-intro-open');
     window.setTimeout(function(){intro.remove();},800);
   }
   enter.addEventListener('click',openSite,{once:true});
-  // Fallback: reveal the site if a mobile browser fails to register the ENTER tap.
-  window.setTimeout(openSite,10000);
+  // Phones skip the intro; desktop and laptop users keep the ENTER screen.
+  if(window.matchMedia('(max-width: 760px), (pointer: coarse)').matches){
+    window.setTimeout(openSite,500);
+  }
 })();
 </script>
 
