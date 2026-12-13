@@ -31,7 +31,7 @@ footer{border-top:1px solid var(--line);padding:35px 7%;text-align:center;color:
 @media(max-width:480px){.grid,.features{grid-template-columns:1fr}.logo{width:min(250px,70vw)}}
 
 /* NWA intro screen */
-#nwa-intro{height:100vh;height:100dvh;position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(ellipse at center,#252a2e 0%,#0b0c0d 42%,#030303 100%);opacity:1;visibility:visible;transition:opacity .75s ease,visibility .75s ease}
+#nwa-intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(ellipse at center,#252a2e 0%,#0b0c0d 42%,#030303 100%);opacity:1;visibility:visible;transition:opacity .75s ease,visibility .75s ease}
 #nwa-intro.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
 .intro-content{text-align:center;padding:30px;animation:introRise 1s ease both}
 .intro-mark{font-family:Arial,sans-serif;font-size:clamp(76px,17vw,150px);font-weight:900;letter-spacing:9px;color:#f1f1f1;text-shadow:0 8px 35px #000;line-height:1}
@@ -45,22 +45,6 @@ body.nwa-site-ready nav,body.nwa-site-ready main,body.nwa-site-ready header,body
 @keyframes introRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @keyframes nwaPageIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#nwa-intro,body.nwa-site-ready nav,body.nwa-site-ready main,body.nwa-site-ready header,body.nwa-site-ready section,body.nwa-site-ready footer,.intro-content{animation:none;transition:none}}
-
-
-/* NWA gallery lightbox */
-.photo .visual{cursor:zoom-in}
-.photo .visual:focus-visible{outline:2px solid var(--silver);outline-offset:3px}
-#nwa-lightbox{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:24px;background:#000e;backdrop-filter:blur(9px)}
-#nwa-lightbox.open{display:flex;animation:lightboxFade .22s ease}
-#nwa-lightbox .lb-panel{position:relative;width:min(100%,1000px);max-height:92vh;display:flex;flex-direction:column;align-items:center;gap:13px}
-#nwa-lightbox .lb-image{max-width:100%;max-height:78vh;object-fit:contain;border:1px solid #7778;border-radius:5px;box-shadow:0 20px 80px #000}
-#nwa-lightbox .lb-caption{color:#e5e7e9;text-align:center;font:600 14px 'Cairo',Arial,sans-serif}
-#nwa-lightbox button{position:absolute;border:1px solid #858d94;background:#17191b;color:#f1f1f1;width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:23px;display:grid;place-items:center}
-#nwa-lightbox .lb-close{top:-12px;right:-12px;font-size:26px}
-#nwa-lightbox .lb-prev{left:10px;top:45%}
-#nwa-lightbox .lb-next{right:10px;top:45%}
-@keyframes lightboxFade{from{opacity:0}to{opacity:1}}
-@media(max-width:600px){#nwa-lightbox{padding:12px}#nwa-lightbox .lb-image{max-height:72vh}#nwa-lightbox .lb-close{top:-8px;right:0}#nwa-lightbox .lb-prev{left:3px}#nwa-lightbox .lb-next{right:3px}}
 
 </style>
 </head>
@@ -113,63 +97,7 @@ if(url && key && !key.includes('PASTE_')) {
     const leaders=[...document.querySelectorAll('#leaders .member')];
     (c.leaders||[]).forEach((v,i)=>{if(leaders[i]){const h=leaders[i].querySelector('h3'),p=leaders[i].querySelector('p'),visual=leaders[i].querySelector('.visual');if(h)h.textContent=v.name||'';if(p)p.textContent=v.role||'';if(visual&&v.image){visual.textContent='';visual.style.backgroundImage=`linear-gradient(#0004,#0008),url("${v.image.replace(/\"/g,'%22')}")`;visual.style.backgroundSize='cover';visual.style.backgroundPosition='center';}}});
     const enzoVisual=leaders[1]?.querySelector('.visual');
-    if(enzoVisual){enzoVisual.textContent='';enzoVisual.style.backgroundImage='linear-gradient(#0004,#0008),url("https://media.discordapp.net/attachment
-<div id="nwa-lightbox" aria-hidden="true">
-  <div class="lb-panel" role="dialog" aria-modal="true" aria-label="عرض صورة من معرض NWA">
-    <button class="lb-close" type="button" aria-label="إغلاق">×</button>
-    <button class="lb-prev" type="button" aria-label="الصورة السابقة">‹</button>
-    <img class="lb-image" alt="">
-    <button class="lb-next" type="button" aria-label="الصورة التالية">›</button>
-    <div class="lb-caption"></div>
-  </div>
-</div>
-<script>
-(function(){
-  const box=document.getElementById('nwa-lightbox');
-  if(!box)return;
-  const image=box.querySelector('.lb-image');
-  const caption=box.querySelector('.lb-caption');
-  let items=[],current=0;
-  function collect(){
-    return [...document.querySelectorAll('#gallery .photo')].map(card=>{
-      const visual=card.querySelector('.visual');
-      if(!visual)return null;
-      const img=visual.querySelector('img');
-      const src=img?.currentSrc||img?.src||((getComputedStyle(visual).backgroundImage.match(/url\(["']?(.*?)["']?\)/)||[])[1]);
-      return src?{src,title:card.querySelector('h3')?.textContent||'NWA',description:card.querySelector('p')?.textContent||''}:null;
-    }).filter(Boolean);
-  }
-  function show(index){
-    if(!items.length)return;
-    current=(index+items.length)%items.length;
-    image.src=items[current].src;
-    image.alt=items[current].title;
-    caption.textContent=items[current].description?items[current].title+' — '+items[current].description:items[current].title;
-    box.classList.add('open');box.setAttribute('aria-hidden','false');
-    document.body.style.overflow='hidden';
-  }
-  function close(){
-    box.classList.remove('open');box.setAttribute('aria-hidden','true');
-    image.removeAttribute('src');document.body.style.overflow='';
-  }
-  document.addEventListener('click',e=>{
-    const visual=e.target.closest('#gallery .photo .visual');
-    if(visual){items=collect();const card=visual.closest('.photo');const idx=items.findIndex(x=>x.title===(card.querySelector('h3')?.textContent||'NWA')&&x.src);if(idx>=0)show(idx);}
-  });
-  box.querySelector('.lb-close').addEventListener('click',close);
-  box.querySelector('.lb-prev').addEventListener('click',()=>show(current-1));
-  box.querySelector('.lb-next').addEventListener('click',()=>show(current+1));
-  box.addEventListener('click',e=>{if(e.target===box)close();});
-  document.addEventListener('keydown',e=>{
-    if(!box.classList.contains('open'))return;
-    if(e.key==='Escape')close();
-    if(e.key==='ArrowLeft')show(current+1);
-    if(e.key==='ArrowRight')show(current-1);
-  });
-})();
-</script>
-
-s/1498790483512659978/1560464534139838484/C5C73BA7-1077-403C-A8F4-FEFA1429D070.png?ex=6b1e9d98&is=6b1d4c18&hm=3e591dfac7a27237736eda60e5fbd2169f3d57a89ad5bdd3b10edc478ca4f76f&format=webp&quality=lossless&width=1536&height=865")';enzoVisual.style.backgroundSize='cover';enzoVisual.style.backgroundPosition='center';}
+    if(enzoVisual){enzoVisual.textContent='';enzoVisual.style.backgroundImage='linear-gradient(#0004,#0008),url("https://media.discordapp.net/attachments/1498790483512659978/1560464534139838484/C5C73BA7-1077-403C-A8F4-FEFA1429D070.png?ex=6b1e9d98&is=6b1d4c18&hm=3e591dfac7a27237736eda60e5fbd2169f3d57a89ad5bdd3b10edc478ca4f76f&format=webp&quality=lossless&width=1536&height=865")';enzoVisual.style.backgroundSize='cover';enzoVisual.style.backgroundPosition='center';}
     const win=document.querySelector('#achievements .feature b'), title=document.querySelector('#achievements .feature h3'), desc=document.querySelector('#achievements .feature p');
     if(win && c.wins!==undefined)win.textContent=String(c.wins);if(title&&c.achievementTitle)title.textContent=c.achievementTitle;if(desc&&c.achievementText)desc.textContent=c.achievementText;
     const logo=document.querySelector('.hero .logo');if(logo&&c.heroImage)logo.src=c.heroImage;
@@ -194,7 +122,6 @@ document.body.classList.add('nwa-intro-open');
     window.setTimeout(function(){intro.remove();},800);
   }
   enter.addEventListener('click',openSite,{once:true});
-  // Phones skip the intro; desktop and laptop users keep the ENTER screen.
   if(window.matchMedia('(max-width: 760px), (pointer: coarse)').matches){
     window.setTimeout(openSite,500);
   }
