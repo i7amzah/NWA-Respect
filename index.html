@@ -315,7 +315,13 @@ document.body.classList.add('nwa-intro-open');
     window.setTimeout(function(){intro.remove();},800);
   }
   enter.addEventListener('click',openSite,{once:true});
-  if(window.matchMedia('(max-width: 760px), (pointer: coarse)').matches){
+  const isMobile=window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+  if(!isMobile){
+    document.addEventListener('keydown',function(event){
+      if(event.key==='Enter' && !opened){event.preventDefault();openSite();}
+    });
+  }
+  if(isMobile){
     const bar=document.getElementById('nwa-progress-bar');
     const label=document.getElementById('nwa-progress-text');
     const duration=1800;
