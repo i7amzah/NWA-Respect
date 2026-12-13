@@ -310,7 +310,7 @@ const defaults={
  about:'هنا تبدأ حكاية NWA. صفحة تجمع هوية العصابة وأبرز محطاتها داخل عالم الرول بلاي.',
  historyIntro:'محطات من تاريخ العصابة داخل Respect RP.',
  stories:[{"tag":"البداية","title":"بداية الحكاية","text":"بدأت الحكاية مع بداية السيزون حيث تعرفنا على بعضنا وبدأت علاقتنا تتطور مع مرور الأيام. ومع الوقت قررنا توحيد مظهرنا وارتدينا لباسا موحدا باللون الأخضر وأطلقنا على عصابتنا اسم البرازيليين. استمر هذا الاسم لفترة من الزمن حتى قررنا لاحقا تغيير هويتنا بالكامل حيث أصبح اسم العصابة NWA واعتمدنا اللونين الأسود والرصاصي ليكونا شعارا لهويتنا الجديدة وبداية مرحلة مختلفة في مسيرتنا."},{"tag":"مرحلة التطور","title":"تكوين الهوية","text":"مع انتقالنا إلى اسم NWA اعتمدنا اللونين الأسود والرصاصي في لباسنا ومظهرنا ليصبحا جزءا من هويتنا التي تميزنا داخل المدينة. ومن هنا بدأت NWA تأخذ طابعها الخاص وتبني اسمها وشخصيتها بين العصابات."},{"tag":"محطات لا تُنسى","title":"ذكريات من المدينة","text":"تواصل NWA كتابة حكايتها داخل المدينة من خلال المواقف والذكريات التي تجمع أفرادها. وتبقى كل محطة جديدة جزءا من مسيرة العصابة وتاريخها."}],
- leaders:[{"name":"كاسبر باتريونس","role":"البوس","image":""},{"name":"أبو محمد (بهلول عكاش)","role":"نائب مسؤول","image":""},{"name":"انزو سلفاتور","role":"كوبوس","image":""},{"name":"ايريك سلفاتور","role":"كوبوس","image":""},{"name":"باتريك كلارك","role":"كوبوس","image":""},{"name":"كارليتو سلفاتور","role":"كوبوس","image":""},{"name":"ولد مكه","role":"كوبوس","image":""},{"name":"ريان","role":"كوبوس","image":""},{"name":"حمدان (ستارك حمدان)","role":"كوبوس","image":""}],
+ leaders:[{"name":"كاسبر باتريونس","role":"البوس","image":""},{"name":"أبو محمد (بهلول عكاش)","role":"نائب مسؤول","image":""},{"name":"انزو سلفاتور","role":"كوبوس","image":""},{"name":"ايريك سلفاتور","role":"كوبوس","image":""},{"name":"باتريك كلارك","role":"كوبوس","image":""},{"name":"كارليتو سلفاتور","role":"كوبوس","image":""},{"name":"ولد مكه","role":"كوبوس","image":""},{"name":"ريان","role":"كوبوس","image":"https://media.discordapp.net/attachments/1581678681313509597/1581756720827600917/Screenshot_2026-11-24_181511.jpg?ex=6b20453d&is=6b1ef3bd&hm=e3b206cc98f689e776ad18c03f9c6c9b608aac0dfad37a99552e544f289585c3&format=webp"},{"name":"حمدان (ستارك حمدان)","role":"كوبوس","image":""}],
  archivePhotos:[{image:"https://media.discordapp.net/attachments/1581678681313509597/1581756720827600917/Screenshot_2026-11-24_181511.jpg?ex=6b20453d&is=6b1ef3bd&hm=e3b206cc98f689e776ad18c03f9c6c9b608aac0dfad37a99552e544f289585c3&format=webp",title:'ريان',description:'ريان المحدد بالخط الأحمر.'}],
  wins:7,achievementTitle:'فوز على عصابات كاملة',achievementText:'حققت NWA حتى الآن 7 انتصارات على عصابات كاملة.',heroImage:''
 };
@@ -332,7 +332,7 @@ async function loadContent(){
   archivePhotos:mergedArchivePhotos,
   members:mergedMembers,
   stories:defaults.stories.map((v,i)=>({...v,...(saved.stories?.[i]||{})})),
-  leaders:defaults.leaders.map(v=>({...v,...((Array.isArray(saved.leaders)?saved.leaders.find(s=>String(s?.name||'').trim()===v.name):null)||{})}))
+  leaders:defaults.leaders.map(v=>{const savedLeader=(Array.isArray(saved.leaders)?saved.leaders.find(s=>String(s?.name||'').trim()===v.name):null)||{};return {...v,...savedLeader,image:String(savedLeader.image||'').trim()||v.image||''};})
  };
  content.stories.forEach((v,i)=>{if(!v.text||v.text.startsWith('أضف تفاصيل'))v.text=defaults.stories[i].text;});
  fill(content);$('nwa-edit-login').hidden=true;$('nwa-edit-form').hidden=false;
