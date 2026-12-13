@@ -388,7 +388,7 @@ footer{padding:38px 7%;background:#080a0b;border-top:1px solid #ffffff18}
     <div class="intro-line"></div>
     <p>NWA</p>
     <div class="intro-loading" aria-label="Loading NWA"><div class="intro-progress"><span id="nwa-progress-bar"></span></div><span class="intro-percent" id="nwa-progress-text">0%</span></div>
-    <button id="nwa-enter" type="button">للدخول إلى الموقع اضغط Enter</button>
+    <button id="nwa-enter" type="button">للدخول إلى الموقع اضغط Space</button>
   </div>
 </div>
 
@@ -653,7 +653,7 @@ if(url && key && !key.includes('PASTE_')) {
   }
 }
 </script>
-<script type="module" src="./nwa-inline-editor.js?v=20261213-25"></script>
+<script type="module" src="./nwa-inline-editor.js?v=20261213-26"></script>
 
 <script>
 document.body.classList.add('nwa-intro-open');
@@ -671,10 +671,10 @@ document.body.classList.add('nwa-intro-open');
     window.setTimeout(function(){intro.remove();},800);
   }
   enter.addEventListener('click',openSite,{once:true});
-  // Desktop keyboard shortcut: Enter opens the intro on non-phone layouts.
+  // Desktop keyboard shortcut: Space opens the intro on non-phone layouts.
   if(!window.matchMedia('(max-width: 760px)').matches){
     window.addEventListener('keydown',function(event){
-      if((event.key==='Enter'||event.code==='NumpadEnter') && !opened){
+      if((event.code==='Space'||event.key===' ') && !opened){
         event.preventDefault();
         openSite();
       }
