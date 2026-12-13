@@ -9,6 +9,8 @@ create table if not exists public.nwa_event_config (
   updated_at timestamptz not null default now()
 );
 
+alter table public.nwa_event_config add column if not exists run_id uuid not null default gen_random_uuid();
+
 create table if not exists public.nwa_event_secret (
   id integer primary key default 1 check (id = 1),
   answer_keys jsonb not null default '[]'::jsonb
@@ -131,8 +133,16 @@ grant select, insert, update, delete on public.nwa_event_config, public.nwa_even
 grant select, delete on public.nwa_event_answers to authenticated;
 grant delete, update on public.nwa_event_players to authenticated;
 
-insert into public.nwa_event_config(id) values (1) on conflict (id) do nothing;
-insert into public.nwa_event_secret(id) values (1) on conflict (id) do nothing;
+insert into public.nwa_event_config(id, title, questions) values
+(1, 'تحدي ذكريات NWA', '[
+ {"text":"شو كان اسم المجموعة قبل تغيير الاسم إلى NWA؟","options":["البرازيليين","الفرسان","Respect","اسم آخر"]},
+ {"text":"شو كان لون اللباس الموحد في فترة البرازيليين؟","options":["الأسود والرصاصي","الأخضر","الأزرق","الأحمر"]},
+ {"text":"أي ألوان اعتمدتها NWA بعد تغيير الاسم؟","options":["الأحمر والأبيض","الأزرق والأسود","الأسود والرصاصي","الأخضر والأصفر"]},
+ {"text":"شو اسم المجموعة الحالي؟","options":["NWA","البرازيليين","Respect","S2S"]}
+]'::jsonb)
+on conflict (id) do nothing;
+insert into public.nwa_event_secret(id, answer_keys) values (1, '[0,1,2,0]'::jsonb)
+on conflict (id) do nothing;
 
 do $$
 begin
