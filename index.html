@@ -61,6 +61,12 @@ body.nwa-site-ready nav,body.nwa-site-ready main,body.nwa-site-ready header,body
 @media(prefers-reduced-motion:reduce){#nwa-intro,body.nwa-site-ready nav,body.nwa-site-ready main,body.nwa-site-ready header,body.nwa-site-ready section,body.nwa-site-ready footer,.intro-content{animation:none;transition:none}}
 
 </style>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#050505">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NWA">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 </head>
 <body>
 <div id="nwa-intro" aria-label="NWA intro">
@@ -155,4 +161,13 @@ document.body.classList.add('nwa-intro-open');
 })();
 </script>
 
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./service-worker.js").catch(function (error) {
+      console.warn("NWA app setup:", error);
+    });
+  });
+}
+</script>
 </body></html>
