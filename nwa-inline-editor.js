@@ -75,12 +75,20 @@ function collect(){
  d.leaders=(content.leaders||[]).map((m,i)=>({name:$('e-leaders').querySelector(`[data-leader="${i}"][data-key="name"]`)?.value||'',role:$('e-leaders').querySelector(`[data-leader="${i}"][data-key="role"]`)?.value||'',image:$('e-leaders').querySelector(`[data-leader="${i}"][data-key="image"]`)?.value||''}));
  return d;
 }
+const defaults={
+ about:'هنا تبدأ حكاية NWA. صفحة تجمع هوية العصابة وأبرز محطاتها داخل عالم الرول بلاي.',
+ historyIntro:'محطات من تاريخ العصابة داخل Respect RP.',
+ stories:[{tag:'البداية',title:'بداية الحكاية',text:'أضف تفاصيل بداية NWA.'},{tag:'مرحلة التطور',title:'تكوين الهوية',text:'أضف تفاصيل تطور العصابة.'},{tag:'محطات لا تُنسى',title:'ذكريات من المدينة',text:'أضف أبرز الذكريات.'}],
+ leaders:[{name:'كاسبر باتريونس',role:'البوس',image:''},{name:'انزو سلفاتور',role:'كوبوس',image:''},{name:'ايريك سلفاتور',role:'كوبوس',image:''},{name:'باتريك كلارك',role:'كوبوس',image:''}],
+ wins:7,achievementTitle:'فوز على عصابات كاملة',achievementText:'حققت NWA حتى الآن 7 انتصارات على عصابات كاملة.',heroImage:''
+};
 async function loadContent(){
  status('جارٍ تحميل بيانات الموقع...');
  const {data,error}=await db.from('nwa_content').select('content').eq('id',1).maybeSingle();
  if(error)throw error;
- if(!data?.content)throw new Error('لم يتم العثور على بيانات الموقع في قاعدة البيانات.');
- fill(data.content);$('nwa-edit-login').hidden=true;$('nwa-edit-form').hidden=false;status('تم تسجيل الدخول. عدّل البيانات ثم احفظ.');
+ content={...defaults,...(data?.content||{})};
+ fill(content);$('nwa-edit-login').hidden=true;$('nwa-edit-form').hidden=false;
+ status(data?.content?'تم تحميل بيانات الموقع. عدّل البيانات ثم احفظ.':'لم يوجد سجل بعد؛ ظهرت البيانات الافتراضية. اضغط حفظ التعديلات لإنشاء السجل الأول.');
 }
 $('nwa-edit-login-btn').addEventListener('click',async()=>{
  const b=$('nwa-edit-login-btn');b.disabled=true;status('جارٍ تسجيل الدخول...');
