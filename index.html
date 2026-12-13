@@ -529,6 +529,25 @@ if(url && key && !key.includes('PASTE_')) {
       archiveImg.src=c.archiveImage;archiveImg.alt='صورة من أرشيف NWA';archiveImg.loading='lazy';archiveImg.decoding='async';
       archiveCover.replaceChildren(archiveImg);archiveCover.hidden=false;
     }
+    const archivePhotos=Array.isArray(c.archivePhotos)?c.archivePhotos.filter(v=>v&&v.image):[];
+    if(archivePhotos.length){
+      const timeline=document.querySelector('#timeline .nwa-timeline');
+      if(timeline){
+        const wrap=document.createElement('div');wrap.className='nwa-archive-photo-grid';
+        wrap.innerHTML=archivePhotos.map(v=>'<article class="photo"><div class="visual"></div><div class="photo-info"><h3></h3><p></p></div></article>').join('');
+        archivePhotos.forEach((v,i)=>{
+          const card=wrap.children[i],visual=card.querySelector('.visual');
+          visual.style.backgroundImage='linear-gradient(#0002,#0002),url("'+String(v.image).replace(/["\\]/g,'%22')+'")';
+          visual.style.backgroundSize='cover';visual.style.backgroundPosition='center';
+          card.querySelector('h3').textContent=v.title||'ذكرى من الأرشيف';
+          card.querySelector('p').textContent=v.description||'';
+        });
+        timeline.insertAdjacentElement('afterend',wrap);
+        const css=document.createElement('style');
+        css.textContent='.nwa-archive-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:22px}.nwa-archive-photo-grid .visual{height:230px}@media(max-width:760px){.nwa-archive-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.nwa-archive-photo-grid{grid-template-columns:1fr}}';
+        document.head.append(css);
+      }
+    }
     const stories=[...document.querySelectorAll('#history .story')];
     (c.stories||[]).forEach((v,i)=>{if(stories[i]){const small=stories[i].querySelector('small'),h=stories[i].querySelector('h3'),p=stories[i].querySelector('p');if(small)small.textContent=v.tag||'';if(h)h.textContent=v.title||'';if(p)p.textContent=v.text||'';}});
     const leaders=[...document.querySelectorAll('#leaders .member')];
