@@ -289,15 +289,13 @@ footer{padding:38px 7%;background:#080a0b;border-top:1px solid #ffffff18}
 .nwa-timeline:before{content:"";position:absolute;right:18px;left:18px;top:17px;height:2px;background:linear-gradient(90deg,#596168,#d2d8dd 50%,#596168)}
 .nwa-timeline-event{position:relative;flex:0 0 270px;align-self:stretch;margin:0;border:1px solid #c2c8ce25;border-radius:12px;background:linear-gradient(145deg,#171c20,#0c0f11);box-shadow:0 12px 34px #0004;overflow:visible;scroll-snap-align:start;transition:border-color .2s,background .2s,transform .2s}
 .nwa-timeline-event:before{content:"";position:absolute;right:22px;top:-29px;width:12px;height:12px;border:3px solid #0c0f11;border-radius:50%;background:#cbd2d8;box-shadow:0 0 0 1px #c2c8ce88,0 0 14px #c2c8ce55}
-.nwa-timeline-event[open]{border-color:#c2c8ce66;background:linear-gradient(145deg,#1c2227,#0d1012);transform:translateY(-3px)}
-.nwa-timeline-event summary{position:relative;z-index:1;display:flex;align-items:center;gap:12px;min-height:92px;padding:16px 14px;cursor:pointer;list-style:none}
-.nwa-timeline-event summary::-webkit-details-marker{display:none}
+.nwa-timeline-event{border-color:#c2c8ce55;background:linear-gradient(145deg,#1c2227,#0d1012)}
+.nwa-timeline-event .timeline-card-head{position:relative;z-index:1;display:flex;align-items:center;gap:12px;min-height:92px;padding:16px 14px;cursor:default;list-style:none}
 .timeline-number{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:1px solid #c2c8ce55;border-radius:9px;background:#22282d;color:#e4e8eb;font:900 12px Arial,sans-serif}
 .timeline-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
 .timeline-main strong{font-size:14px;line-height:1.6;color:#f0f2f4}
 .timeline-main time{font-size:11px;color:#aeb7bf}
 .timeline-toggle{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;border:1px solid #c2c8ce35;border-radius:50%;color:#dce1e5;font:700 17px Arial,sans-serif;transition:transform .2s,background .2s}
-.nwa-timeline-event[open] .timeline-toggle{transform:rotate(45deg);background:#c2c8ce;color:#080a0c}
 .timeline-detail{padding:0 16px 17px;margin:0 14px;border-top:1px solid #c2c8ce20}
 .timeline-detail p{margin:12px 0 0;color:#b5bdc4;font-size:12px;line-height:1.9}
 .timeline-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
@@ -435,49 +433,49 @@ footer{padding:38px 7%;background:#080a0b;border-top:1px solid #ffffff18}
   <div class="section-head">
     <div class="eyebrow">07 / NWA ARCHIVE</div>
     <h2 class="archive-heading"><svg class="nwa-archive-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h16v4H4zM5.5 8.5v11h13v-11M9 12h6m-6 3h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>أرشيف NWA</h2>
-    <p>سجل يوثق أبرز محطات NWA وذكرياتها وإنجازاتها. اضغط على أي محطة لعرض تفاصيلها.</p>
+    <p>سجل يوثق أبرز محطات NWA وذكرياتها وإنجازاتها، وجميع تفاصيل كل محطة ظاهرة أمامك مباشرة.</p>
   </div>
   <div class="nwa-timeline" aria-label="أرشيف NWA">
-    <details class="nwa-timeline-event" open>
-      <summary><span class="timeline-number">01</span><span class="timeline-main"><strong>تأسيس البرازيل</strong><time datetime="2025-01-09">9 يناير 2025</time></span><span class="timeline-toggle">+</span></summary>
+    <article class="nwa-timeline-event">
+      <div class="timeline-card-head"><span class="timeline-number">01</span><span class="timeline-main"><strong>تأسيس البرازيل</strong><time datetime="2025-01-09">9 يناير 2025</time></span></div>
       <div class="timeline-detail"><p>بداية العصابة باسم البرازيل، باللون الأخضر، في منطقة الجنوب.</p><div class="timeline-tags"><span>الاسم: البرازيل</span><span>اللون: أخضر</span><span>المنطقة: الجنوب</span></div></div>
-    </details>
-    <details class="nwa-timeline-event">
-      <summary><span class="timeline-number">02</span><span class="timeline-main"><strong>الفوز على الروسيين</strong><time datetime="2025-08-23">23 أغسطس 2025</time></span><span class="timeline-toggle">+</span></summary>
+    </article>
+    <article class="nwa-timeline-event">
+      <div class="timeline-card-head"><span class="timeline-number">02</span><span class="timeline-main"><strong>الفوز على الروسيين</strong><time datetime="2025-08-23">23 أغسطس 2025</time></span></div>
       <div class="timeline-detail"><p>تحقيق الفوز على عصابة الروسيين.</p></div>
-    </details>
-    <details class="nwa-timeline-event">
-      <summary><span class="timeline-number">03</span><span class="timeline-main"><strong>الفوز على 99Street</strong><time datetime="2025-10-10">10 أكتوبر 2025</time></span><span class="timeline-toggle">+</span></summary>
+    </article>
+    <article class="nwa-timeline-event">
+      <div class="timeline-card-head"><span class="timeline-number">03</span><span class="timeline-main"><strong>الفوز على 99Street</strong><time datetime="2025-10-10">10 أكتوبر 2025</time></span></div>
       <div class="timeline-detail"><p>تحقيق الفوز على عصابة 99Street.</p></div>
-    </details>
-    <details class="nwa-timeline-event">
-      <summary><span class="timeline-number">04</span><span class="timeline-main"><strong>تحقيق أول بطولة عصابات 🏆</strong><time datetime="2025-11-30">30 نوفمبر 2025</time></span><span class="timeline-toggle">+</span></summary>
+    </article>
+    <article class="nwa-timeline-event">
+      <div class="timeline-card-head"><span class="timeline-number">04</span><span class="timeline-main"><strong>تحقيق أول بطولة عصابات 🏆</strong><time datetime="2025-11-30">30 نوفمبر 2025</time></span></div>
       <div class="timeline-detail"><p>تحقيق أول بطولة عصابات في تاريخ الفريق.</p></div>
-    </details>
-    <details class="nwa-timeline-event">
-      <summary><span class="timeline-number">05</span><span class="timeline-main"><strong>بداية NWA</strong><time datetime="2025-12-16">16 ديسمبر 2025</time></span><span class="timeline-toggle">+</span></summary>
+    </article>
+    <article class="nwa-timeline-event">
+      <div class="timeline-card-head"><span class="timeline-number">05</span><span class="timeline-main"><strong>بداية NWA</strong><time datetime="2025-12-16">16 ديسمبر 2025</time></span></div>
       <div class="timeline-detail"><p>انتهاء مرحلة البرازيل والانتقال إلى الاسم الجديد NWA، مع اعتماد اللونين الأسود والرصاصي.</p><div class="timeline-tags"><span>الاسم الجديد: NWA</span><span>الألوان: أسود ورصاصي</span></div></div>
-    </details>
-    <details class="nwa-timeline-event">
-      <summary><span class="timeline-number">06</span><span class="timeline-main"><strong>الفوز على عصابة الشرق</strong><time datetime="2026-04-04">4 أبريل 2026</time></span><span class="timeline-toggle">+</span></summary>
+    </article>
+    <article class="nwa-timeline-event">
+      <div class="timeline-card-head"><span class="timeline-number">06</span><span class="timeline-main"><strong>الفوز على عصابة الشرق</strong><time datetime="2026-04-04">4 أبريل 2026</time></span></div>
       <div class="timeline-detail"><p>تحقيق الفوز على عصابة الشرق.</p></div>
-    </details>
-    <details class="nwa-timeline-event">
-      <summary><span class="timeline-number">07</span><span class="timeline-main"><strong>الفوز على الكارتيل</strong><time datetime="2026-04-10">10 أبريل 2026</time></span><span class="timeline-toggle">+</span></summary>
+    </article>
+    <article class="nwa-timeline-event">
+      <div class="timeline-card-head"><span class="timeline-number">07</span><span class="timeline-main"><strong>الفوز على الكارتيل</strong><time datetime="2026-04-10">10 أبريل 2026</time></span></div>
       <div class="timeline-detail"><p>تحقيق الفوز على عصابة الكارتيل.</p></div>
-    </details>
-    <details class="nwa-timeline-event">
-      <summary><span class="timeline-number">08</span><span class="timeline-main"><strong>تحقيق ثاني بطولة عصابات 🏆</strong><time datetime="2026-06-09">9 يونيو 2026</time></span><span class="timeline-toggle">+</span></summary>
+    </article>
+    <article class="nwa-timeline-event">
+      <div class="timeline-card-head"><span class="timeline-number">08</span><span class="timeline-main"><strong>تحقيق ثاني بطولة عصابات 🏆</strong><time datetime="2026-06-09">9 يونيو 2026</time></span></div>
       <div class="timeline-detail"><p>تحقيق ثاني بطولة عصابات.</p></div>
-    </details>
-    <details class="nwa-timeline-event">
-      <summary><span class="timeline-number">09</span><span class="timeline-main"><strong>الفوز على عصابة القلق</strong><time datetime="2026-09-18">18 سبتمبر 2026</time></span><span class="timeline-toggle">+</span></summary>
+    </article>
+    <article class="nwa-timeline-event">
+      <div class="timeline-card-head"><span class="timeline-number">09</span><span class="timeline-main"><strong>الفوز على عصابة القلق</strong><time datetime="2026-09-18">18 سبتمبر 2026</time></span></div>
       <div class="timeline-detail"><p>تحقيق الفوز على عصابة القلق.</p></div>
-    </details>
-    <details class="nwa-timeline-event">
-      <summary><span class="timeline-number">10</span><span class="timeline-main"><strong>الفوز على عصابة الـ21</strong><time datetime="2026-12-04">4 ديسمبر 2026</time></span><span class="timeline-toggle">+</span></summary>
+    </article>
+    <article class="nwa-timeline-event">
+      <div class="timeline-card-head"><span class="timeline-number">10</span><span class="timeline-main"><strong>الفوز على عصابة الـ21</strong><time datetime="2026-12-04">4 ديسمبر 2026</time></span></div>
       <div class="timeline-detail"><p>تحقيق الفوز على عصابة الـ21.</p></div>
-    </details>
+    </article>
   </div>
 </section>
 
