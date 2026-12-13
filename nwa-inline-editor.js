@@ -15,6 +15,13 @@ style.textContent = `
 #nwa-edit-box button{border:0;border-radius:7px;padding:10px 16px;font-weight:700;cursor:pointer;background:#dce1e5;color:#080a0b}
 #nwa-edit-box button.secondary{background:#292f34;color:#f3f4f5;border:1px solid #485058}
 #nwa-edit-status{min-height:24px;color:#c6d0d7;margin-top:10px}
+#nwa-edit-box .manage-list{border:1px solid #343c42;border-radius:9px;padding:12px;margin:12px 0;background:#0b0e10}
+#nwa-edit-box .manage-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,.7fr) auto;gap:8px;align-items:center;margin:8px 0}
+#nwa-edit-box .manage-row.kick-row{grid-template-columns:minmax(0,1fr) auto}
+#nwa-edit-box .manage-row button{padding:8px 11px;background:#392729;color:#f4dede;border:1px solid #684448}
+#nwa-edit-box .add-row{margin-top:10px}
+#nwa-edit-box .manage-hint{font-size:12px;color:#9da7af;margin:4px 0 10px}
+@media(max-width:560px){#nwa-edit-box .manage-row{grid-template-columns:1fr auto}#nwa-edit-box .manage-row input[data-key="role"]{grid-column:1/-1;grid-row:2}}
 @media(max-width:560px){#nwa-edit-box .edit-grid{grid-template-columns:1fr}}
 `;
 document.head.append(style);
@@ -37,6 +44,14 @@ panel.innerHTML=`<div id="nwa-edit-box" dir="rtl">
 <label>مقدمة الحكاية</label><textarea id="e-history"></textarea>
 <h3>محطات الحكاية</h3><div id="e-stories"></div>
 <h3>قيادة NWA</h3><div id="e-leaders"></div>
+<h3>إدارة الأعضاء</h3>
+<p class="manage-hint">أضف عضوًا جديدًا أو احذف اسم عضو خرج من NWA. تقدر تعدّل الرتبة أيضًا.</p>
+<div id="e-members" class="manage-list"></div>
+<button class="secondary add-row" id="e-add-member" type="button">+ إضافة عضو</button>
+<h3>إدارة قنوات Kick</h3>
+<p class="manage-hint">اكتب اسم القناة فقط، بدون رابط kick.com.</p>
+<div id="e-kicks" class="manage-list"></div>
+<button class="secondary add-row" id="e-add-kick" type="button">+ إضافة قناة</button>
 <h3>الإنجازات</h3><div class="edit-grid"><div><label>عدد الانتصارات</label><input id="e-wins" type="number" min="0"></div><div><label>عنوان الإنجاز</label><input id="e-ach-title"></div></div>
 <label>وصف الإنجاز</label><textarea id="e-ach-text"></textarea>
 <label>رابط صورة الواجهة (رابط مباشر)</label><input id="e-hero" type="url" placeholder="https://...">
@@ -68,14 +83,35 @@ function fill(d){
  const leaders=content.leaders||[];
  $('e-leaders').innerHTML=leaders.map((m,i)=>`<div class="edit-grid"><div><label>اسم القائد ${i+1}</label><input data-leader="${i}" data-key="name"></div><div><label>الرتبة</label><input data-leader="${i}" data-key="role"></div><div style="grid-column:1/-1"><label>رابط صورة القائد (رابط مباشر)</label><input data-leader="${i}" data-key="image" type="url" placeholder="https://..."></div></div>`).join('');
  $('e-leaders').querySelectorAll('[data-leader]').forEach(el=>el.value=leaders[+el.dataset.leader]?.[el.dataset.key]||'');
+ renderMembers();renderKicks();
+}
+
+function safe(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function renderMembers(){
+ const list=content.members||[];
+ $('e-members').innerHTML=list.map((m,i)=>'<div class="manage-row"><input data-member="'+i+'" data-key="name" aria-label="اسم العضو" placeholder="اسم العضو" value="'+safe(m.name)+'"><input data-member="'+i+'" data-key="role" aria-label="الرتبة" placeholder="الرتبة" value="'+safe(m.role||'عضو')+'"><button type="button" data-remove-member="'+i+'">حذف</button></div>').join('');
+}
+function renderKicks(){
+ const list=content.kickChannels||[];
+ $('e-kicks').innerHTML=list.map((v,i)=>'<div class="manage-row kick-row"><input data-kick="'+i+'" aria-label="اسم قناة Kick" placeholder="اسم القناة" value="'+safe(v)+'"><button type="button" data-remove-kick="'+i+'">حذف</button></div>').join('');
+}
+function readManageLists(){
+ content.members=[...$('e-members').querySelectorAll('[data-member][data-key="name"]')].map((el,i)=>({
+  name:el.value.trim(),
+  role:$('e-members').querySelector('[data-member="'+i+'"][data-key="role"]')?.value.trim()||'عضو'
+ })).filter(m=>m.name);
+ content.kickChannels=[...$('e-kicks').querySelectorAll('[data-kick]')].map(el=>el.value.trim().replace(/^@/,'')).filter(Boolean);
 }
 function collect(){
+ readManageLists();
  const d={...content,about:$('e-about').value,historyIntro:$('e-history').value,wins:Number($('e-wins').value)||0,achievementTitle:$('e-ach-title').value,achievementText:$('e-ach-text').value,heroImage:$('e-hero').value};
  d.stories=(content.stories||[]).map((s,i)=>({tag:$('e-stories').querySelector(`[data-story="${i}"][data-key="tag"]`)?.value||'',title:$('e-stories').querySelector(`[data-story="${i}"][data-key="title"]`)?.value||'',text:$('e-stories').querySelector(`[data-story="${i}"][data-key="text"]`)?.value||''}));
  d.leaders=(content.leaders||[]).map((m,i)=>({name:$('e-leaders').querySelector(`[data-leader="${i}"][data-key="name"]`)?.value||'',role:$('e-leaders').querySelector(`[data-leader="${i}"][data-key="role"]`)?.value||'',image:$('e-leaders').querySelector(`[data-leader="${i}"][data-key="image"]`)?.value||''}));
  return d;
 }
 const defaults={
+ members:[["كاسبر باتريونس","البوس"],["انزو سلفاتور","كوبوس"],["ايريك سلفاتور","كوبوس"],["باتريك كلارك","كوبوس"],["كارليتو سلفاتور","كوبوس"],["ولد مكه","كوبوس"],["ستارك","عضو"],["باسل","عضو"],["ابو عتب","عضو"],["معاذ","عضو"],["أسد","عضو"],["حودا","عضو"],["نيكست","عضو"],["احمد","عضو"],["فالكون","عضو"],["ايفونو","عضو"],["هيسوكا","عضو"],["رايز","عضو"],["ابو فهد","عضو"],["حسني","عضو"],["نرد","عضو"],["زعيتر","عضو"],["فياض","عضو"],["محمود","عضو"],["ابو علي","عضو"],["نايف","عضو"],["ريان","عضو"],["عمر","عضو"],["اوزيكس","عضو"],["ابو زهره","عضو"],["عجمي","عضو"],["بوليت","عضو"],["طبرجل","عضو"],["ستارك-حمدان","عضو"],["ناصر","عضو"],["كريم","عضو"]],
+ kickChannels:["mousache","klash","ZAiKRx","T_HR","ABO_ZHRHx","iiAz77","7OUDA_11","OGxHusni","Wj7x","xmo3az","IRYAN1","ABU2LI","Falcon212c","iZ3ETR","OGzSTARK","PrimeBasil","AboBander_1","F2_RT","OGsBuLLet","NSR_Rt","3jmiRT","Abu3tb12","NEXT_3","0NrD","ALAWER","xASAD","OH2_3","IK4REM","Fyad_rt"],
  about:'هنا تبدأ حكاية NWA. صفحة تجمع هوية العصابة وأبرز محطاتها داخل عالم الرول بلاي.',
  historyIntro:'محطات من تاريخ العصابة داخل Respect RP.',
  stories:[{tag:'البداية',title:'بداية الحكاية',text:'أضف تفاصيل بداية NWA.'},{tag:'مرحلة التطور',title:'تكوين الهوية',text:'أضف تفاصيل تطور العصابة.'},{tag:'محطات لا تُنسى',title:'ذكريات من المدينة',text:'أضف أبرز الذكريات.'}],
@@ -90,6 +126,11 @@ async function loadContent(){
  fill(content);$('nwa-edit-login').hidden=true;$('nwa-edit-form').hidden=false;
  status(data?.content?'تم تحميل بيانات الموقع. عدّل البيانات ثم احفظ.':'لم يوجد سجل بعد؛ ظهرت البيانات الافتراضية. اضغط حفظ التعديلات لإنشاء السجل الأول.');
 }
+
+$('e-add-member').addEventListener('click',()=>{readManageLists();content.members.push({name:'',role:'عضو'});renderMembers();});
+$('e-add-kick').addEventListener('click',()=>{readManageLists();content.kickChannels.push('');renderKicks();});
+$('e-members').addEventListener('click',e=>{const b=e.target.closest('[data-remove-member]');if(!b)return;readManageLists();content.members.splice(Number(b.dataset.removeMember),1);renderMembers();});
+$('e-kicks').addEventListener('click',e=>{const b=e.target.closest('[data-remove-kick]');if(!b)return;readManageLists();content.kickChannels.splice(Number(b.dataset.removeKick),1);renderKicks();});
 $('nwa-edit-login-btn').addEventListener('click',async()=>{
  const b=$('nwa-edit-login-btn');b.disabled=true;status('جارٍ تسجيل الدخول...');
  try{
