@@ -279,8 +279,6 @@ footer{padding:38px 7%;background:#080a0b;border-top:1px solid #ffffff18}
   .member:hover,.photo:hover,.feature:hover,.story:hover,.about-card:hover{transform:none!important;box-shadow:none!important}
   .intro-logo{filter:none!important;animation:none!important}
   .hero:before,.hero:after{opacity:.35}
-  section:not(#about){content-visibility:auto;contain-intrinsic-size:auto 850px}
-  img{content-visibility:auto}
 }
 </style>
 </head>
@@ -445,6 +443,7 @@ document.body.classList.add('nwa-intro-open');
       }
     },true);
   }
+  const isMobile=window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
   if(isMobile){
     const bar=document.getElementById('nwa-progress-bar');
     const label=document.getElementById('nwa-progress-text');
