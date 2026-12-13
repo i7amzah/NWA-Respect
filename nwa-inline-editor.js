@@ -119,7 +119,7 @@ function renderKicks(){
  const list=content.kickChannels||[];
  $('e-kicks').innerHTML=list.map((v,i)=>'<div class="manage-row kick-row"><input data-kick="'+i+'" aria-label="اسم قناة Kick" placeholder="اسم القناة" value="'+safe(v)+'"><button type="button" data-remove-kick="'+i+'">حذف</button></div>').join('');
 }
-function getNavCategoryElements(){return [...document.querySelectorAll('nav .links .nav-group')];}
+function getNavCategoryElements(){return [...document.querySelectorAll('nav .links .nav-group')].map((group,i)=>{if(group.dataset.navCategoryIndex===undefined)group.dataset.navCategoryIndex=String(i);return group;});}
 function setNavTextNode(element,value){
  let node=[...element.childNodes].find(n=>n.nodeType===Node.TEXT_NODE);
  if(!node){node=document.createTextNode('');element.append(node);}
@@ -182,7 +182,8 @@ async function saveNavLabels(next,control,apply,message='تم حفظ تعديل 
 }
 function renderCategoryPencils(){
  const groups=getNavCategoryElements();
- groups.forEach((group,i)=>{
+ groups.forEach(group=>{
+  const i=Number(group.dataset.navCategoryIndex);
   const title=group.querySelector('.nav-group-title'),sub=group.querySelector('.nav-sub-link');
   if(title){
    addNavPencil(title,async pencil=>{
