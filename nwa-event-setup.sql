@@ -4,6 +4,7 @@ create table if not exists public.nwa_event_config (
   title text not null default 'تحدي ذكريات NWA',
   active boolean not null default false,
   current_question integer not null default 0,
+  run_id uuid not null default gen_random_uuid(),
   questions jsonb not null default '[]'::jsonb,
   updated_at timestamptz not null default now()
 );
@@ -57,6 +58,9 @@ for insert to anon, authenticated with check (
 drop policy if exists "event players admin delete" on public.nwa_event_players;
 create policy "event players admin delete" on public.nwa_event_players
 for delete to authenticated using (auth.uid() is not null);
+drop policy if exists "event players admin update" on public.nwa_event_players;
+create policy "event players admin update" on public.nwa_event_players
+for update to authenticated using (auth.uid() is not null) with check (auth.uid() is not null);
 
 drop policy if exists "event answers admin read" on public.nwa_event_answers;
 create policy "event answers admin read" on public.nwa_event_answers
@@ -125,7 +129,7 @@ grant select on public.nwa_event_config, public.nwa_event_players to anon, authe
 grant insert on public.nwa_event_players to anon, authenticated;
 grant select, insert, update, delete on public.nwa_event_config, public.nwa_event_secret to authenticated;
 grant select, delete on public.nwa_event_answers to authenticated;
-grant delete on public.nwa_event_players to authenticated;
+grant delete, update on public.nwa_event_players to authenticated;
 
 insert into public.nwa_event_config(id) values (1) on conflict (id) do nothing;
 insert into public.nwa_event_secret(id) values (1) on conflict (id) do nothing;
