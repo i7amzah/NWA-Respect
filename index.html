@@ -535,15 +535,49 @@ if(url && key && !key.includes('PASTE_')) {
       const card=leaders.find(el=>el.querySelector('h3')?.textContent.trim()===String(v.name||'').trim());
       if(card){const h=card.querySelector('h3'),role=card.querySelector('p'),visual=card.querySelector('.visual');if(h)h.textContent=v.name||'';if(role)role.textContent=v.role||'';if(visual&&v.image){visual.textContent='';visual.style.backgroundImage=`linear-gradient(#0004,#0008),url("${v.image.replace(/"/g,'%22')}")`;visual.style.backgroundSize='cover';visual.style.backgroundPosition='center';}}
     });
-    const enzoCard=leaders.find(el=>el.querySelector('h3')?.textContent.trim()==='انزو سلفاتور');
+    const requiredLeaders=[
+      {name:'أبو محمد (بهلول عكاش)',role:'نائب مسؤول'},
+      {name:'ريان',role:'كوبوس'},
+      {name:'حمدان (ستارك حمدان)',role:'كوبوس'}
+    ];
+    const leaderGrid=document.querySelector('#leaders .grid');
+    requiredLeaders.forEach(person=>{
+      let card=[...document.querySelectorAll('#leaders .member')].find(el=>{
+        const name=el.querySelector('h3')?.textContent.trim()||'';
+        return name===person.name || (person.name==='حمدان (ستارك حمدان)' && /ستارك.?حمدان|حمدان/.test(name)) || (person.name==='أبو محمد (بهلول عكاش)' && name.includes('أبو محمد'));
+      });
+      if(!card && leaderGrid){
+        card=document.createElement('article');card.className='member';
+        const visual=document.createElement('div');visual.className='visual';visual.textContent='LEADER PHOTO';
+        const info=document.createElement('div');info.className='member-info';
+        const heading=document.createElement('h3');const role=document.createElement('p');
+        info.append(heading,role);card.append(visual,info);leaderGrid.append(card);
+      }
+      if(card){const heading=card.querySelector('h3'),role=card.querySelector('p');if(heading)heading.textContent=person.name;if(role)role.textContent=person.role;}
+    });
+    const enzoCard=[...document.querySelectorAll('#leaders .member')].find(el=>el.querySelector('h3')?.textContent.trim()==='انزو سلفاتور');
     const enzoVisual=enzoCard?.querySelector('.visual');
     if(enzoVisual){enzoVisual.textContent='';enzoVisual.style.backgroundImage='linear-gradient(#0004,#0008),url("./enzo.webp.png")';enzoVisual.style.backgroundSize='cover';enzoVisual.style.backgroundPosition='center';}
 
     if(c.siteTexts){Object.entries(c.siteTexts).forEach(([selector,value])=>{const node=document.querySelector(selector);if(node&&typeof value==='string')node.textContent=value;});}
     if(Array.isArray(c.members) && c.members.filter(m=>String(m?.name||'').trim()).length>1){
       const wrap=document.querySelector('#members .member-directory');
-      if(wrap){wrap.replaceChildren();[...c.members,{name:'أبو محمد (بهلول عكاش)',role:'نائب مسؤول'},{name:'ريان',role:'كوبوس'},{name:'حمدان (ستارك حمدان)',role:'كوبوس'}].filter((m,i,a)=>a.findIndex(x=>String(x?.name||'').trim()===String(m?.name||'').trim())===i).forEach(m=>{
-        const name=String(m.name||'').trim(),role=String(m.role||'عضو').trim();if(!name)return;
+      if(wrap){
+        wrap.replaceChildren();
+        const allMembers=[...c.members];
+        const requiredMembers=[
+          {name:'أبو محمد (بهلول عكاش)',role:'نائب مسؤول',matches:n=>n.includes('أبو محمد')},
+          {name:'ريان',role:'كوبوس',matches:n=>n==='ريان'},
+          {name:'حمدان (ستارك حمدان)',role:'كوبوس',matches:n=>n.includes('حمدان')}
+        ];
+        requiredMembers.forEach(person=>{
+          const i=allMembers.findIndex(m=>person.matches(String(m?.name||'').trim()));
+          if(i>=0)allMembers[i]={...allMembers[i],name:person.name,role:person.role};
+          else allMembers.push({name:person.name,role:person.role});
+        });
+        const seen=new Set();
+        allMembers.forEach(m=>{
+        const name=String(m.name||'').trim(),role=String(m.role||'عضو').trim();if(!name||seen.has(name))return;seen.add(name);
         const card=document.createElement('details');card.className='member-id';
         const summary=document.createElement('summary');
         const mark=document.createElement('span');mark.className='member-id-mark';mark.textContent='NWA';
