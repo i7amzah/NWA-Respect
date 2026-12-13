@@ -128,7 +128,7 @@ function setNavTextNode(element,value){
 function applyNavCategories(){
  const groups=getNavCategoryElements(), saved=content.navCategories||[];
  groups.forEach((group,i)=>{
-  const item=saved[i];if(!item)return;
+  const index=Number(group.dataset.navCategoryIndex??i),item=saved[index];if(!item)return;
   const title=group.querySelector('.nav-group-title'),sub=group.querySelector('.nav-sub-link');
   if(title&&item.title)setNavTextNode(title,item.title);
   if(sub&&item.link)sub.textContent=item.link;
@@ -151,6 +151,11 @@ function navItemKey(el){
 }
 function applyNavOrder(){
  const links=document.querySelector('nav .links');if(!links)return;
+ const defaultOrder=['group:الرئيسية','group:من نحن','group:الحكاية','group:القيادة','group:قائمة الأعضاء','group:قنوات Kick','group:archive','group:معرض الذكريات','group:events','group:الإنجازات','group:platforms'];
+ if(content.navOrderVersion!==2){
+  content.navOrder=defaultOrder.slice();content.navOrderVersion=2;
+  if(db)db.from('nwa_content').upsert({id:1,content},{onConflict:'id'}).then(({error})=>{if(error)console.warn('NWA navigation order:',error);});
+ }
  const items=navItems(),saved=content.navOrder||[];
  if(!saved.length)return;
  const byKey=new Map(items.map(el=>[navItemKey(el),el]));
