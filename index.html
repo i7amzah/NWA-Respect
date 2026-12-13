@@ -564,7 +564,7 @@ if(url && key && !key.includes('PASTE_')) {
     const leaders=[...document.querySelectorAll('#leaders .member')];
     (c.leaders||[]).forEach(v=>{
       const card=leaders.find(el=>el.querySelector('h3')?.textContent.trim()===String(v.name||'').trim());
-      const leaderImage=String(v.image||'').trim()||(String(v.name||'').trim()==='ريان'?'https://media.discordapp.net/attachments/1581678681313509597/1581756720827600917/Screenshot_2026-11-24_181511.jpg?ex=6b20453d&is=6b1ef3bd&hm=e3b206cc98f689e776ad18c03f9c6c9b608aac0dfad37a99552e544f289585c3&format=webp':'');
+      const leaderImage=String(v.name||'').trim()==='ريان'?'https://raw.githubusercontent.com/i7amzah/NWA-Respect/main/RYAN.png':String(v.image||'').trim();
       if(card){const h=card.querySelector('h3'),role=card.querySelector('p'),visual=card.querySelector('.visual');if(h)h.textContent=v.name||'';if(role)role.textContent=v.role||'';if(visual&&leaderImage){visual.textContent='';visual.style.backgroundImage=`linear-gradient(#0004,#0008),url("${leaderImage.replace(/"/g,'%22')}")`;visual.style.backgroundSize='cover';visual.style.backgroundPosition='center';}}
     });
     const requiredLeaders=[
@@ -663,7 +663,7 @@ if(url && key && !key.includes('PASTE_')) {
   }
 }
 </script>
-<script type="module" src="./nwa-inline-editor.js?v=20261214-32"></script>
+<script type="module" src="./nwa-inline-editor.js?v=20261214-33"></script>
 
 <script>
 document.body.classList.add('nwa-intro-open');
