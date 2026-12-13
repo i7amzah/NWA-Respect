@@ -471,11 +471,11 @@ footer{padding:38px 7%;background:#080a0b;border-top:1px solid #ffffff18}
     </article>
     <article class="nwa-timeline-event">
       <div class="timeline-card-head"><span class="timeline-number">02</span><span class="timeline-main"><strong>الفوز على الروسيين</strong><time datetime="2025-08-23">23 أغسطس 2025</time></span></div>
-      <div class="timeline-detail"><p>تحقيق الفوز على عصابة الروسيين.</p><img src="https://pbs.twimg.com/media/Gy_QVu-WUAAoaPl?format=jpg&amp;name=large" alt="صورة الفوز على عصابة الروسيين" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;max-height:240px;object-fit:cover;border-radius:9px;margin-top:12px;border:1px solid #c2c8ce33"></div>
+      <div class="timeline-detail"><p>تحقيق الفوز على عصابة الروسيين.</p><img data-timeline-image-view="1" src="https://pbs.twimg.com/media/Gy_QVu-WUAAoaPl?format=jpg&amp;name=large" alt="صورة الفوز على عصابة الروسيين" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;max-height:240px;object-fit:cover;border-radius:9px;margin-top:12px;border:1px solid #c2c8ce33"></div>
     </article>
     <article class="nwa-timeline-event">
       <div class="timeline-card-head"><span class="timeline-number">03</span><span class="timeline-main"><strong>الفوز على 99Street</strong><time datetime="2025-10-10">10 أكتوبر 2025</time></span></div>
-      <div class="timeline-detail"><p>تحقيق الفوز على عصابة 99Street.</p><img src="https://media.discordapp.net/attachments/1498790483512659978/1544000124886450226/0217C8C0-B458-4EBE-B718-36E5C2D81AAB.png?ex=6b1eb42b&amp;is=6b1d62ab&amp;hm=35fb792e2c417978db45ec87619f24b833afb593da44512fbc31e87cc580e643&amp;format=webp&amp;quality=lossless" alt="صورة الفوز على عصابة 99Street" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;max-height:240px;object-fit:cover;border-radius:9px;margin-top:12px;border:1px solid #c2c8ce33"></div>
+      <div class="timeline-detail"><p>تحقيق الفوز على عصابة 99Street.</p><img src="https://media.discordapp.net/attachments/1498790483512659978/1544000124886450226/0217C8C0-B458-4EBE-B718-36E5C2D81AAB.png?ex=6b1eb42b&amp;is=6b1d62ab&amp;hm=35fb792e2c417978db45ec87619f24b833afb593da44512fbc31e87cc580e643&amp;format=webp&amp;quality=lossless" data-timeline-image-view="2" alt="صورة الفوز على عصابة 99Street" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;max-height:240px;object-fit:cover;border-radius:9px;margin-top:12px;border:1px solid #c2c8ce33"></div>
     </article>
     <article class="nwa-timeline-event">
       <div class="timeline-card-head"><span class="timeline-number">04</span><span class="timeline-main"><strong>تحقيق أول بطولة عصابات 🏆</strong><time datetime="2025-11-30">30 نوفمبر 2025</time></span></div>
@@ -531,6 +531,15 @@ if(url && key && !key.includes('PASTE_')) {
       archiveImg.src=c.archiveImage;archiveImg.alt='صورة من أرشيف NWA';archiveImg.loading='lazy';archiveImg.decoding='async';
       archiveCover.replaceChildren(archiveImg);archiveCover.hidden=false;
     }
+    const timelineCards=[...document.querySelectorAll('#timeline .nwa-timeline-event')];
+    (Array.isArray(c.timelineImages)?c.timelineImages:[]).forEach((v,i)=>{
+      const card=timelineCards[i],detail=card?.querySelector('.timeline-detail');
+      if(!detail)return;
+      let img=detail.querySelector('img[data-timeline-image-view]');
+      if(!v?.image){if(img)img.remove();return;}
+      if(!img){img=document.createElement('img');img.dataset.timelineImageView=String(i);img.loading='lazy';img.decoding='async';img.style.cssText='display:block;width:100%;height:auto;max-height:240px;object-fit:cover;border-radius:9px;margin-top:12px;border:1px solid #c2c8ce33';detail.append(img);}
+      img.src=v.image;img.alt='صورة '+(v.title||'محطة من أرشيف NWA');
+    });
     const archivePhotos=Array.isArray(c.archivePhotos)?c.archivePhotos.filter(v=>v&&v.image):[];
     if(archivePhotos.length){
       const timeline=document.querySelector('#timeline .nwa-timeline');
@@ -654,7 +663,7 @@ if(url && key && !key.includes('PASTE_')) {
   }
 }
 </script>
-<script type="module" src="./nwa-inline-editor.js?v=20261213-31"></script>
+<script type="module" src="./nwa-inline-editor.js?v=20261214-32"></script>
 
 <script>
 document.body.classList.add('nwa-intro-open');
