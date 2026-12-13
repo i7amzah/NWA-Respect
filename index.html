@@ -387,6 +387,20 @@ footer{padding:38px 7%;background:#080a0b;border-top:1px solid #ffffff18}
 @media(hover:none){#discord .feature:active::before{opacity:.58}}
 @media(prefers-reduced-motion:reduce){#discord .feature::before{transition:none}}
 </style>
+
+<style id="nwa-timeline-arrow-controls">
+#timeline .nwa-timeline-shell{position:relative;max-width:100%;}
+#timeline .nwa-timeline{padding-inline:48px;scrollbar-width:none;}
+#timeline .nwa-timeline::-webkit-scrollbar{display:none}
+#timeline .nwa-timeline-arrows{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:space-between;pointer-events:none;direction:ltr}
+#timeline .nwa-timeline-arrow{pointer-events:auto;width:42px;height:42px;display:grid;place-items:center;border:1px solid #c2c8ce70;border-radius:50%;background:linear-gradient(145deg,#252b30f2,#0b0e10f2);color:#e3e8ec;box-shadow:0 5px 18px #0008;cursor:pointer;transition:background .2s,border-color .2s,opacity .2s,transform .2s}
+#timeline .nwa-timeline-arrow:hover:not(:disabled){background:#c2c8ce;color:#090b0d;border-color:#e5e9ec;transform:scale(1.06)}
+#timeline .nwa-timeline-arrow:disabled{opacity:.28;cursor:default;box-shadow:none}
+#timeline .nwa-timeline-arrow svg{width:17px;height:17px;display:block}
+#timeline .nwa-timeline-arrow:focus-visible{outline:2px solid #e3e8ec;outline-offset:3px}
+@media(max-width:760px){#timeline .nwa-timeline{padding-inline:39px}#timeline .nwa-timeline-arrow{width:34px;height:34px}}
+@media(prefers-reduced-motion:reduce){#timeline .nwa-timeline-arrow{transition:none}}
+</style>
 </head>
 <body>
 <div id="nwa-intro" aria-label="NWA intro">
@@ -472,7 +486,7 @@ footer{padding:38px 7%;background:#080a0b;border-top:1px solid #ffffff18}
     <p>سجل يوثق أبرز محطات NWA وذكرياتها وإنجازاتها، وجميع تفاصيل كل محطة ظاهرة أمامك مباشرة.</p>
     <div id="nwa-archive-cover" class="nwa-archive-cover" hidden></div>
   </div>
-  <div class="nwa-timeline" aria-label="أرشيف NWA">
+  <div class="nwa-timeline-shell"><div class="nwa-timeline-arrows" aria-label="التنقل في الأرشيف"><button class="nwa-timeline-arrow" type="button" data-timeline-direction="previous" aria-label="الحدث السابق" title="السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="nwa-timeline-arrow" type="button" data-timeline-direction="next" aria-label="الحدث التالي" title="التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="nwa-timeline" aria-label="أرشيف NWA">
     <article class="nwa-timeline-event">
       <div class="timeline-card-head"><span class="timeline-number">01</span><span class="timeline-main"><strong>تأسيس البرازيل</strong><time datetime="2025-01-09">9 يناير 2025</time></span></div>
       <div class="timeline-detail"><p>بداية العصابة باسم البرازيل، باللون الأخضر، في منطقة الجنوب.</p><div class="timeline-tags"><span>الاسم: البرازيل</span><span>اللون: أخضر</span><span>المنطقة: الجنوب</span></div></div>
@@ -671,7 +685,7 @@ if(url && key && !key.includes('PASTE_')) {
   }
 }
 </script>
-<script type="module" src="./nwa-inline-editor.js?v=20261214-38"></script>
+<script type="module" src="./nwa-inline-editor.js?v=20261214-39"></script>
 
 <script>
 document.body.classList.add('nwa-intro-open');
