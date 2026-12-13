@@ -295,7 +295,7 @@ const defaults={
  about:'هنا تبدأ حكاية NWA. صفحة تجمع هوية العصابة وأبرز محطاتها داخل عالم الرول بلاي.',
  historyIntro:'محطات من تاريخ العصابة داخل Respect RP.',
  stories:[{"tag":"البداية","title":"بداية الحكاية","text":"بدأت الحكاية مع بداية السيزون حيث تعرفنا على بعضنا وبدأت علاقتنا تتطور مع مرور الأيام. ومع الوقت قررنا توحيد مظهرنا وارتدينا لباسا موحدا باللون الأخضر وأطلقنا على عصابتنا اسم البرازيليين. استمر هذا الاسم لفترة من الزمن حتى قررنا لاحقا تغيير هويتنا بالكامل حيث أصبح اسم العصابة NWA واعتمدنا اللونين الأسود والرصاصي ليكونا شعارا لهويتنا الجديدة وبداية مرحلة مختلفة في مسيرتنا."},{"tag":"مرحلة التطور","title":"تكوين الهوية","text":"مع انتقالنا إلى اسم NWA اعتمدنا اللونين الأسود والرصاصي في لباسنا ومظهرنا ليصبحا جزءا من هويتنا التي تميزنا داخل المدينة. ومن هنا بدأت NWA تأخذ طابعها الخاص وتبني اسمها وشخصيتها بين العصابات."},{"tag":"محطات لا تُنسى","title":"ذكريات من المدينة","text":"تواصل NWA كتابة حكايتها داخل المدينة من خلال المواقف والذكريات التي تجمع أفرادها. وتبقى كل محطة جديدة جزءا من مسيرة العصابة وتاريخها."}],
- leaders:[{"name":"كاسبر باتريونس","role":"البوس","image":""},{"name":"انزو سلفاتور","role":"كوبوس","image":""},{"name":"ايريك سلفاتور","role":"كوبوس","image":""},{"name":"باتريك كلارك","role":"كوبوس","image":""},{"name":"كارليتو سلفاتور","role":"كوبوس","image":""},{"name":"ولد مكه","role":"كوبوس","image":""}],
+ leaders:[{"name":"كاسبر باتريونس","role":"البوس","image":""},{"name":"أبو محمد (بهلول عكاش)","role":"نائب مسؤول","image":""},{"name":"انزو سلفاتور","role":"كوبوس","image":""},{"name":"ايريك سلفاتور","role":"كوبوس","image":""},{"name":"باتريك كلارك","role":"كوبوس","image":""},{"name":"كارليتو سلفاتور","role":"كوبوس","image":""},{"name":"ولد مكه","role":"كوبوس","image":""},{"name":"ريان","role":"كوبوس","image":""},{"name":"حمدان (ستارك حمدان)","role":"كوبوس","image":""}],
  wins:7,achievementTitle:'فوز على عصابات كاملة',achievementText:'حققت NWA حتى الآن 7 انتصارات على عصابات كاملة.',heroImage:''
 };
 async function loadContent(){
@@ -312,7 +312,7 @@ async function loadContent(){
  content={...defaults,...saved,
   members:mergedMembers,
   stories:defaults.stories.map((v,i)=>({...v,...(saved.stories?.[i]||{})})),
-  leaders:defaults.leaders.map((v,i)=>({...v,...(saved.leaders?.[i]||{})}))
+  leaders:defaults.leaders.map(v=>({...v,...((Array.isArray(saved.leaders)?saved.leaders.find(s=>String(s?.name||'').trim()===v.name):null)||{})}))
  };
  content.stories.forEach((v,i)=>{if(!v.text||v.text.startsWith('أضف تفاصيل'))v.text=defaults.stories[i].text;});
  fill(content);$('nwa-edit-login').hidden=true;$('nwa-edit-form').hidden=false;
