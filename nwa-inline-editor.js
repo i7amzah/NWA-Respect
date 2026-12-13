@@ -66,9 +66,10 @@ panel.innerHTML=`<div id="nwa-edit-box" dir="rtl">
 <button class="secondary add-row" id="e-add-kick" type="button">+ إضافة قناة</button>
 <h3>الإنجازات</h3><div class="edit-grid"><div><label>عدد الانتصارات</label><input id="e-wins" type="number" min="0"></div><div><label>عنوان الإنجاز</label><input id="e-ach-title"></div></div>
 <label>وصف الإنجاز</label><textarea id="e-ach-text"></textarea>
-<h3>أرشيف NWA — صورة الأرشيف</h3>
-<p class="manage-hint">أضف صورة تمثل أرشيف NWA. ضع رابط صورة مباشر يبدأ بـ https://، واتركه فارغًا لإخفاء الصورة.</p>
-<label>رابط صورة الأرشيف</label><input id="e-archive-image" type="url" placeholder="https://...">
+<h3>أرشيف NWA — صورة الغلاف</h3>
+<p class="manage-hint">أضف صورة غلاف للأرشيف، أو أضف صورًا متعددة تظهر أسفل الخط الزمني. استخدم رابط صورة مباشر يبدأ بـ https://.</p>
+<label>رابط صورة غلاف الأرشيف</label><input id="e-archive-image" type="url" placeholder="https://...">
+<h3>صور أرشيف NWA</h3><div id="e-archive-photos" class="manage-list"></div><button class="secondary add-row" id="e-add-archive-photo" type="button">+ إضافة صورة للأرشيف</button>
 <h3>معرض الذكريات — إدارة الصور</h3><p class="manage-hint">غيّر رابط الصورة أو عنوانها ووصفها، أو أضف صورة جديدة. استخدم رابط صورة مباشر يبدأ بـ https://.</p><div id="e-gallery" class="manage-list"></div><button class="secondary add-row" id="e-add-gallery" type="button">+ إضافة صورة للمعرض</button>
 <label>رابط صورة الواجهة (رابط مباشر)</label><input id="e-hero" type="url" placeholder="https://...">
 <div class="edit-actions"><button id="nwa-edit-save" type="submit">حفظ التعديلات</button><button class="secondary" id="nwa-edit-logout" type="button">تسجيل الخروج</button></div>
@@ -100,7 +101,7 @@ function fill(d){
  const leaders=content.leaders||[];
  $('e-leaders').innerHTML=leaders.map((m,i)=>`<div class="edit-grid"><div><label>اسم القائد ${i+1}</label><input data-leader="${i}" data-key="name"></div><div><label>الرتبة</label><input data-leader="${i}" data-key="role"></div><div style="grid-column:1/-1"><label>رابط صورة القائد (رابط مباشر)</label><input data-leader="${i}" data-key="image" type="url" placeholder="https://..."></div></div>`).join('');
  $('e-leaders').querySelectorAll('[data-leader]').forEach(el=>el.value=leaders[+el.dataset.leader]?.[el.dataset.key]||'');
- renderSiteTexts();renderMembers();renderKicks();renderGallery();applyNavCategories();applyNavOrder();applyNavLinkLabels();renderCategoryPencils();
+ renderSiteTexts();renderMembers();renderKicks();renderGallery();renderArchivePhotos();applyNavCategories();applyNavOrder();applyNavLinkLabels();renderCategoryPencils();
 }
 
 
@@ -249,6 +250,10 @@ function renderGallery(){
  const list=content.galleryImages||[];
  $('e-gallery').innerHTML=list.map((v,i)=>'<div class="manage-row gallery-row" style="grid-template-columns:1fr auto"><div><label>رابط الصورة '+(i+1)+'</label><input data-gallery="'+i+'" data-key="image" type="url" placeholder="https://..." value="'+safe(v.image||'')+'"><label>عنوان الذكرى</label><input data-gallery="'+i+'" data-key="title" placeholder="عنوان الذكرى" value="'+safe(v.title||'')+'"><label>وصف الذكرى</label><textarea data-gallery="'+i+'" data-key="description" placeholder="وصف مختصر">'+safe(v.description||'')+'</textarea></div><button type="button" data-remove-gallery="'+i+'">حذف</button></div>').join('');
 }
+function renderArchivePhotos(){
+ const list=content.archivePhotos||[];
+ $('e-archive-photos').innerHTML=list.map((v,i)=>'<div class="manage-row gallery-row" style="grid-template-columns:1fr auto"><div><label>رابط صورة الأرشيف '+(i+1)+'</label><input data-archive-photo="'+i+'" data-key="image" type="url" placeholder="https://..." value="'+safe(v.image||'')+'"><label>عنوان الصورة</label><input data-archive-photo="'+i+'" data-key="title" placeholder="عنوان الصورة" value="'+safe(v.title||'')+'"><label>وصف الصورة</label><textarea data-archive-photo="'+i+'" data-key="description" placeholder="وصف مختصر">'+safe(v.description||'')+'</textarea></div><button type="button" data-remove-archive-photo="'+i+'">حذف</button></div>').join('');
+}
 function readManageLists(){
  content.members=[...$('e-members').querySelectorAll('[data-member][data-key="name"]')].map((el,i)=>({
   name:el.value.trim(),
@@ -256,6 +261,7 @@ function readManageLists(){
  })).filter(m=>m.name);
  content.kickChannels=[...$('e-kicks').querySelectorAll('[data-kick]')].map(el=>el.value.trim().replace(/^@/,'')).filter(Boolean);
  content.galleryImages=[...$('e-gallery').querySelectorAll('[data-gallery][data-key="image"]')].map((el,i)=>({image:el.value.trim(),title:$('e-gallery').querySelector('[data-gallery="'+i+'"][data-key="title"]')?.value.trim()||'',description:$('e-gallery').querySelector('[data-gallery="'+i+'"][data-key="description"]')?.value.trim()||''}));
+ content.archivePhotos=[...$('e-archive-photos').querySelectorAll('[data-archive-photo][data-key="image"]')].map((el,i)=>({image:el.value.trim(),title:$('e-archive-photos').querySelector('[data-archive-photo="'+i+'"][data-key="title"]')?.value.trim()||'',description:$('e-archive-photos').querySelector('[data-archive-photo="'+i+'"][data-key="description"]')?.value.trim()||''})).filter(v=>v.image);
 }
 function collect(){
  readManageLists();
@@ -300,6 +306,8 @@ async function loadContent(){
 $('e-add-member').addEventListener('click',()=>{readManageLists();content.members.push({name:'',role:'عضو'});renderMembers();});
 $('e-add-kick').addEventListener('click',()=>{readManageLists();content.kickChannels.push('');renderKicks();});
 $('e-add-gallery').addEventListener('click',()=>{readManageLists();content.galleryImages.push({image:'',title:'',description:''});renderGallery();});
+$('e-add-archive-photo').addEventListener('click',()=>{readManageLists();content.archivePhotos=content.archivePhotos||[];content.archivePhotos.push({image:'',title:'',description:''});renderArchivePhotos();});
+$('e-archive-photos').addEventListener('click',e=>{const b=e.target.closest('[data-remove-archive-photo]');if(!b)return;readManageLists();content.archivePhotos.splice(Number(b.dataset.removeArchivePhoto),1);renderArchivePhotos();});
 $('e-gallery').addEventListener('click',e=>{const b=e.target.closest('[data-remove-gallery]');if(!b)return;readManageLists();content.galleryImages.splice(Number(b.dataset.removeGallery),1);renderGallery();});
 $('e-members').addEventListener('click',e=>{const b=e.target.closest('[data-remove-member]');if(!b)return;readManageLists();content.members.splice(Number(b.dataset.removeMember),1);renderMembers();});
 $('e-kicks').addEventListener('click',e=>{const b=e.target.closest('[data-remove-kick]');if(!b)return;readManageLists();content.kickChannels.splice(Number(b.dataset.removeKick),1);renderKicks();});
