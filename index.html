@@ -315,11 +315,14 @@ document.body.classList.add('nwa-intro-open');
     window.setTimeout(function(){intro.remove();},800);
   }
   enter.addEventListener('click',openSite,{once:true});
-  const isMobile=window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
-  if(!isMobile){
-    document.addEventListener('keydown',function(event){
-      if(event.key==='Enter' && !opened){event.preventDefault();openSite();}
-    });
+  // Desktop keyboard shortcut: Enter opens the intro on non-phone layouts.
+  if(!window.matchMedia('(max-width: 760px)').matches){
+    window.addEventListener('keydown',function(event){
+      if((event.key==='Enter'||event.code==='NumpadEnter') && !opened){
+        event.preventDefault();
+        openSite();
+      }
+    },true);
   }
   if(isMobile){
     const bar=document.getElementById('nwa-progress-bar');
