@@ -331,7 +331,7 @@ const defaults={
  historyIntro:'محطات من تاريخ العصابة داخل Respect RP.',
  stories:[{"tag":"البداية","title":"بداية الحكاية","text":"بدأت الحكاية مع بداية السيزون حيث تعرفنا على بعضنا وبدأت علاقتنا تتطور مع مرور الأيام. ومع الوقت قررنا توحيد مظهرنا وارتدينا لباسا موحدا باللون الأخضر وأطلقنا على عصابتنا اسم البرازيليين. استمر هذا الاسم لفترة من الزمن حتى قررنا لاحقا تغيير هويتنا بالكامل حيث أصبح اسم العصابة NWA واعتمدنا اللونين الأسود والرصاصي ليكونا شعارا لهويتنا الجديدة وبداية مرحلة مختلفة في مسيرتنا."},{"tag":"مرحلة التطور","title":"تكوين الهوية","text":"مع انتقالنا إلى اسم NWA اعتمدنا اللونين الأسود والرصاصي في لباسنا ومظهرنا ليصبحا جزءا من هويتنا التي تميزنا داخل المدينة. ومن هنا بدأت NWA تأخذ طابعها الخاص وتبني اسمها وشخصيتها بين العصابات."},{"tag":"محطات لا تُنسى","title":"ذكريات من المدينة","text":"تواصل NWA كتابة حكايتها داخل المدينة من خلال المواقف والذكريات التي تجمع أفرادها. وتبقى كل محطة جديدة جزءا من مسيرة العصابة وتاريخها."}],
  leaders:[{"name":"كاسبر باتريونس","role":"البوس","image":""},{"name":"أبو محمد (بهلول عكاش)","role":"نائب مسؤول","image":""},{"name":"انزو سلفاتور","role":"كوبوس","image":""},{"name":"ايريك سلفاتور","role":"كوبوس","image":""},{"name":"باتريك كلارك","role":"كوبوس","image":""},{"name":"كارليتو سلفاتور","role":"كوبوس","image":""},{"name":"ولد مكه","role":"كوبوس","image":""},{"name":"ريان","role":"كوبوس","image":"https://raw.githubusercontent.com/i7amzah/NWA-Respect/main/RYAN.png"},{"name":"حمدان (ستارك حمدان)","role":"كوبوس","image":""}],
- archivePhotos:[{image:"https://raw.githubusercontent.com/i7amzah/NWA-Respect/main/RYAN.png",title:'ريان',description:'ريان المحدد بالخط الأحمر.'}],
+ archivePhotos:[],
  timelineImages:timelineImageDefaults,
  wins:7,achievementTitle:'فوز على عصابات كاملة',achievementText:'حققت NWA حتى الآن 7 انتصارات على عصابات كاملة.',heroImage:''
 };
@@ -349,8 +349,7 @@ async function loadContent(){
  const savedArchivePhotos=Array.isArray(saved.archivePhotos)?saved.archivePhotos:[];
  const savedTimelineImages=Array.isArray(saved.timelineImages)?saved.timelineImages:[];
  const mergedTimelineImages=timelineImageDefaults.map((v,i)=>({...v,...(savedTimelineImages[i]||{}),title:v.title,image:savedTimelineImages[i]?String(savedTimelineImages[i].image||'').trim():v.image}));
- const mergedArchivePhotos=[...savedArchivePhotos];
- if(!mergedArchivePhotos.some(p=>p&&p.image===defaults.archivePhotos[0].image)) mergedArchivePhotos.push(defaults.archivePhotos[0]);
+ const mergedArchivePhotos=savedArchivePhotos.filter(p=>!String(p?.image||'').includes('/RYAN.png'));
  content={...defaults,...saved,
   archivePhotos:mergedArchivePhotos,
   timelineImages:mergedTimelineImages,
