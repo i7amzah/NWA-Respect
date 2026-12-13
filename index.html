@@ -531,14 +531,18 @@ if(url && key && !key.includes('PASTE_')) {
     const stories=[...document.querySelectorAll('#history .story')];
     (c.stories||[]).forEach((v,i)=>{if(stories[i]){const small=stories[i].querySelector('small'),h=stories[i].querySelector('h3'),p=stories[i].querySelector('p');if(small)small.textContent=v.tag||'';if(h)h.textContent=v.title||'';if(p)p.textContent=v.text||'';}});
     const leaders=[...document.querySelectorAll('#leaders .member')];
-    (c.leaders||[]).forEach((v,i)=>{if(leaders[i]){const h=leaders[i].querySelector('h3'),p=leaders[i].querySelector('p'),visual=leaders[i].querySelector('.visual');if(h)h.textContent=v.name||'';if(p)p.textContent=v.role||'';if(visual&&v.image){visual.textContent='';visual.style.backgroundImage=`linear-gradient(#0004,#0008),url("${v.image.replace(/\"/g,'%22')}")`;visual.style.backgroundSize='cover';visual.style.backgroundPosition='center';}}});
-    const enzoVisual=leaders[1]?.querySelector('.visual');
+    (c.leaders||[]).forEach(v=>{
+      const card=leaders.find(el=>el.querySelector('h3')?.textContent.trim()===String(v.name||'').trim());
+      if(card){const h=card.querySelector('h3'),role=card.querySelector('p'),visual=card.querySelector('.visual');if(h)h.textContent=v.name||'';if(role)role.textContent=v.role||'';if(visual&&v.image){visual.textContent='';visual.style.backgroundImage=`linear-gradient(#0004,#0008),url("${v.image.replace(/"/g,'%22')}")`;visual.style.backgroundSize='cover';visual.style.backgroundPosition='center';}}
+    });
+    const enzoCard=leaders.find(el=>el.querySelector('h3')?.textContent.trim()==='انزو سلفاتور');
+    const enzoVisual=enzoCard?.querySelector('.visual');
     if(enzoVisual){enzoVisual.textContent='';enzoVisual.style.backgroundImage='linear-gradient(#0004,#0008),url("./enzo.webp.png")';enzoVisual.style.backgroundSize='cover';enzoVisual.style.backgroundPosition='center';}
 
     if(c.siteTexts){Object.entries(c.siteTexts).forEach(([selector,value])=>{const node=document.querySelector(selector);if(node&&typeof value==='string')node.textContent=value;});}
     if(Array.isArray(c.members) && c.members.filter(m=>String(m?.name||'').trim()).length>1){
       const wrap=document.querySelector('#members .member-directory');
-      if(wrap){wrap.replaceChildren();c.members.forEach(m=>{
+      if(wrap){wrap.replaceChildren();[...c.members,{name:'أبو محمد (بهلول عكاش)',role:'نائب مسؤول'},{name:'ريان',role:'كوبوس'},{name:'حمدان (ستارك حمدان)',role:'كوبوس'}].filter((m,i,a)=>a.findIndex(x=>String(x?.name||'').trim()===String(m?.name||'').trim())===i).forEach(m=>{
         const name=String(m.name||'').trim(),role=String(m.role||'عضو').trim();if(!name)return;
         const card=document.createElement('details');card.className='member-id';
         const summary=document.createElement('summary');
