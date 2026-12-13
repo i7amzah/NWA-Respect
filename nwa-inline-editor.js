@@ -164,12 +164,16 @@ function applyNavLinkLabels(){
  });
 }
 function addNavPencil(target,handler){
- if(target.querySelector(':scope > .nav-category-edit-pencil'))return;
- const pencil=document.createElement('button');pencil.type='button';pencil.className='nav-category-edit-pencil';
- pencil.setAttribute('aria-label','تعديل اسم القسم');pencil.title='تعديل اسم القسم';
- pencil.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z"/></svg>';
+ if([...target.children].some(el=>el.classList?.contains('nav-category-edit-pencil')))return;
+ const pencil=document.createElement('button');
+ pencil.type='button';
+ pencil.className='nav-category-edit-pencil';
+ pencil.textContent='✎';
+ pencil.setAttribute('aria-label','تعديل اسم القسم');
+ pencil.title='تعديل اسم القسم';
+ pencil.style.cssText='display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;justify-content:center!important;flex:0 0 28px!important;width:28px!important;height:28px!important;min-width:28px!important;margin:0 8px!important;padding:0!important;border:1px solid #aeb7bf!important;border-radius:6px!important;background:#20262b!important;color:#fff!important;font-size:19px!important;line-height:1!important;cursor:pointer!important;position:relative!important;z-index:50!important;pointer-events:auto!important;';
  pencil.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();handler(pencil);});
- target.append(pencil);
+ target.appendChild(pencil);
 }
 async function saveNavLabels(next,control,apply,message='تم حفظ تعديل القسم بنجاح.'){
  control.disabled=true;
@@ -181,7 +185,7 @@ async function saveNavLabels(next,control,apply,message='تم حفظ تعديل 
  finally{control.disabled=false;}
 }
 function renderCategoryPencils(){
- const groups=getNavCategoryElements();
+ const groups=[...document.querySelectorAll('.links .nav-group')];
  groups.forEach(group=>{
   const i=Number(group.dataset.navCategoryIndex);
   const title=group.querySelector('.nav-group-title'),sub=group.querySelector('.nav-sub-link');
@@ -222,7 +226,7 @@ function renderCategoryPencils(){
    await saveNavLabels({...content,navLinkLabels},pencil,()=>{sub.childNodes.forEach(n=>{if(n.nodeType===Node.TEXT_NODE)n.textContent=clean;});});
   });
  });
- document.querySelectorAll('nav .links > a').forEach(link=>{
+ document.querySelectorAll('.links > a').forEach(link=>{
   addNavPencil(link,async pencil=>{
    const key=link.getAttribute('href'),current=content.navLinkLabels?.[key]||[...link.childNodes].find(n=>n.nodeType===Node.TEXT_NODE)?.textContent?.trim()||link.textContent.trim();
    const next=window.prompt('اكتب اسم القسم:',current);if(next===null)return;
