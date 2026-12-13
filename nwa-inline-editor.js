@@ -1,5 +1,8 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
+// Public share view: hide the editing controls when ?view=public is present.
+if (new URLSearchParams(window.location.search).get('view') !== 'public') {
+
 const style = document.createElement('style');
 style.textContent = `
 #nwa-edit-launch{position:fixed;left:18px;bottom:18px;z-index:9999;background:#c5cbd1;color:#08090a;border:0;border-radius:8px;padding:12px 18px;font:700 14px Cairo,Arial;cursor:pointer;box-shadow:0 8px 28px #0009}
@@ -179,4 +182,6 @@ $('nwa-edit-logout').addEventListener('click',async()=>{await db.auth.signOut();
 if(db){
  const {data}=await db.auth.getSession();
  if(data.session){try{await loadContent();}catch(e){status('تعذّر تحميل البيانات: '+e.message);}}
+}
+
 }
