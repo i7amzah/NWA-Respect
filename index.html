@@ -29,9 +29,35 @@ section{padding:95px 7%;max-width:1300px;margin:auto}.section-head{margin-bottom
 footer{border-top:1px solid var(--line);padding:35px 7%;text-align:center;color:#777;font-size:12px}footer strong{display:block;color:#c4cbd1;font-size:20px;letter-spacing:4px}
 @media(max-width:760px){.links{display:none;position:absolute;top:58px;right:0;left:0;background:#0b0d0e;padding:20px;flex-direction:column;border-bottom:1px solid var(--line)}.links.open{display:flex}.menu{display:block}.about-grid{grid-template-columns:1fr}.grid,.features{grid-template-columns:1fr 1fr}.hero{min-height:90vh}section{padding:70px 6%}}
 @media(max-width:480px){.grid,.features{grid-template-columns:1fr}.logo{width:min(250px,70vw)}}
+
+/* NWA intro screen */
+#nwa-intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(ellipse at center,#252a2e 0%,#0b0c0d 42%,#030303 100%);opacity:1;visibility:visible;transition:opacity .75s ease,visibility .75s ease}
+#nwa-intro.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.intro-content{text-align:center;padding:30px;animation:introRise 1s ease both}
+.intro-mark{font-family:Arial,sans-serif;font-size:clamp(76px,17vw,150px);font-weight:900;letter-spacing:9px;color:#f1f1f1;text-shadow:0 8px 35px #000;line-height:1}
+.intro-mark span{color:#aeb4ba}
+.intro-line{width:100px;height:2px;margin:22px auto;background:linear-gradient(90deg,transparent,#aeb4ba,transparent)}
+.intro-content p{margin:0 0 30px;color:#aeb4ba;font:600 11px Arial,sans-serif;letter-spacing:5px}
+#nwa-enter{min-width:150px;padding:13px 32px;border:1px solid #858d94;border-radius:3px;background:#aeb4ba;color:#080808;font:900 13px Arial,sans-serif;letter-spacing:3px;cursor:pointer;transition:background .2s ease,color .2s ease,transform .2s ease}
+#nwa-enter:hover{background:#f1f1f1;transform:translateY(-2px)}
+body.nwa-intro-open{overflow:hidden}
+body.nwa-site-ready nav,body.nwa-site-ready main,body.nwa-site-ready header,body.nwa-site-ready section,body.nwa-site-ready footer{animation:nwaPageIn .65s ease both}
+@keyframes introRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes nwaPageIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#nwa-intro,body.nwa-site-ready nav,body.nwa-site-ready main,body.nwa-site-ready header,body.nwa-site-ready section,body.nwa-site-ready footer,.intro-content{animation:none;transition:none}}
+
 </style>
 </head>
 <body>
+<div id="nwa-intro" aria-label="NWA intro">
+  <div class="intro-content">
+    <div class="intro-mark">NWA<span>.</span></div>
+    <div class="intro-line"></div>
+    <p>RESPECT ROLEPLAY</p>
+    <button id="nwa-enter" type="button">ENTER</button>
+  </div>
+</div>
+
 <nav><div class="brand">NWA<span>.</span></div><button class="menu" onclick="document.querySelector('.links').classList.toggle('open')">القائمة</button>
 <div class="links"><a href="#home">الرئيسية</a><a href="#about">من نحن</a><a href="#history">الحكاية</a><a href="#leaders">القيادة</a><a href="#gallery">المعرض</a><a href="#achievements">الإنجازات</a></div></nav>
 <header class="hero" id="home"><div class="hero-inner">
@@ -79,4 +105,20 @@ if(url && key && !key.includes('PASTE_')) {
 }
 </script>
 <script type="module" src="./nwa-inline-editor.js?v=20261213-2"></script>
+
+<script>
+document.body.classList.add('nwa-intro-open');
+(function(){
+  const intro=document.getElementById('nwa-intro');
+  const enter=document.getElementById('nwa-enter');
+  if(!intro||!enter)return;
+  enter.addEventListener('click',function(){
+    intro.classList.add('is-hidden');
+    document.body.classList.remove('nwa-intro-open');
+    document.body.classList.add('nwa-site-ready');
+    window.setTimeout(function(){intro.remove();},800);
+  },{once:true});
+})();
+</script>
+
 </body></html>
