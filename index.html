@@ -639,7 +639,7 @@ document.body.classList.add('nwa-intro-open');
  });
  nav.addEventListener('scroll',sync,{passive:true});
  window.addEventListener('resize',sync);
- new MutationObserver(sync).observe(nav,{childList:true,subtree:true});
+ new MutationObserver(sync).observe(nav,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
  sync();
  setTimeout(sync,250);
 })();
