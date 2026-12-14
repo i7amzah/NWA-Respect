@@ -535,7 +535,7 @@ footer{padding:38px 7%;background:#080a0b;border-top:1px solid #ffffff18}
   </div>
 </section>
 
-<section id="events"><div class="section-head"><div class="eyebrow">06 / EVENTS</div><h2>فعاليات NWA</h2><p>شاركنا فعاليات وتحديات NWA، واسترجع أجمل الذكريات مع الأعضاء.</p></div><div class="features"><article class="feature"><b style="font-size:25px">تحدي ذكريات NWA</b><h3>اختبر معلوماتك عن NWA</h3><p>ادخل التحدي وشارك بالإجابة عن الأسئلة وشاهد ترتيب المشاركين.</p><a class="btn" href="./event.html?v=20261213-3">دخول الفعالية</a></article></div></section>
+<section id="events"><div class="section-head"><div class="eyebrow">06 / EVENTS</div><h2>فعاليات NWA</h2><p>شاركنا فعاليات وتحديات NWA، واسترجع أجمل الذكريات مع الأعضاء.</p><p id="nwa-event-status" data-status="none" style="display:inline-block;margin:12px 0 0;padding:8px 14px;border:1px solid #77828c66;border-radius:7px;background:#ffffff08;color:#cbd2d8;font-weight:700">لا توجد فعالية الآن</p></div><div class="features"><article class="feature"><b style="font-size:25px">تحدي ذكريات NWA</b><h3>اختبر معلوماتك عن NWA</h3><p>ادخل التحدي وشارك بالإجابة عن الأسئلة وشاهد ترتيب المشاركين.</p><a class="btn" href="./event.html?v=20261213-3" hidden>دخول الفعالية</a></article></div></section>
 <section id="achievements"><div class="section-head"><div class="eyebrow">06 / HIGHLIGHTS</div><h2>الإنجازات</h2><p>إنجازات NWA داخل سيرفر Respect RP.</p></div><div class="features"><article class="feature"><b>7</b><h3>فوز على عصابات كاملة</h3><p>حققت NWA حتى الآن 7 انتصارات على عصابات كاملة.</p></article></div></section>
 <section id="discord"><div class="section-head"><div class="eyebrow">07 / COMMUNITY</div><h2>منصات NWA</h2><p>تابع حسابات NWA الرسمية وتواصل معنا عبر منصاتنا.</p></div><div class="features"><article class="feature"><h3>Discord</h3><p>انضم إلى مجتمع NWA على ديسكورد.</p><a class="btn" href="https://discord.gg/VJnWatANP" target="_blank" rel="noopener noreferrer">دخول سيرفر Discord</a></article><article class="feature"><h3>Twitter / X</h3><p>تابع آخر أخبار وإعلانات NWA على X.</p><a class="btn" href="https://x.com/NWA__RT?s=20" target="_blank" rel="noopener noreferrer">زيارة حساب NWA على X</a></article></div></section>
 
@@ -550,6 +550,11 @@ if(url && key && !key.includes('PASTE_')) {
   const {data,error}=await db.from('nwa_content').select('content').eq('id',1).maybeSingle();
   if(!error && data?.content) {
     const c=data.content;
+    const eventState=({available:{label:'الفعالية متاحة',color:'#a9d6b5'},closed:{label:'مغلقة حالياً',color:'#d6c28f'},none:{label:'لا توجد فعالية الآن',color:'#cbd2d8'}})[c.eventStatus]||{label:'لا توجد فعالية الآن',color:'#cbd2d8'};
+    const eventStatusNode=document.getElementById('nwa-event-status');
+    const eventEntryLink=document.querySelector('#events .feature a.btn');
+    if(eventStatusNode){eventStatusNode.textContent=eventState.label;eventStatusNode.style.color=eventState.color;eventStatusNode.dataset.status=c.eventStatus||'none';}
+    if(eventEntryLink)eventEntryLink.hidden=(c.eventStatus||'none')!=='available';
     const about=document.querySelector('#about .about-card p'); if(about && c.about) about.textContent=c.about;
     const hi=document.querySelector('#history .section-head p'); if(hi && c.historyIntro) hi.textContent=c.historyIntro;
     const archiveCover=document.getElementById('nwa-archive-cover');
