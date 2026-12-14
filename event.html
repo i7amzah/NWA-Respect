@@ -35,7 +35,10 @@ function applyPublicEventAccess(){
  $('event-access-gate').classList.toggle('hidden',enabled);
  $('event-access-title').textContent=publicEventStatus==='closed'?'مغلقة الآن':'لا توجد فعاليات الآن';
  $('event-access-message').textContent=publicEventStatus==='closed'?'الفعالية مغلقة حاليًا. تابع الموقع لمعرفة موعد الفعالية القادمة.':'لا توجد فعاليات متاحة للمشاركة حاليًا.';
- if(!enabled){$('join-area').classList.add('hidden');$('player-area').classList.add('hidden')}
+ if(enabled){
+  if(playerId){$('join-area').classList.add('hidden');$('player-area').classList.remove('hidden')}
+  else{$('join-area').classList.remove('hidden');$('player-area').classList.add('hidden')}
+ }else{$('join-area').classList.add('hidden');$('player-area').classList.add('hidden')}
 }
 async function refreshPublicEventAccess(){
  try{
