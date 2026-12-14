@@ -79,7 +79,7 @@ panel.innerHTML=`<div id="nwa-edit-box" dir="rtl">
 <p class="manage-hint">اكتب اسم القناة فقط، بدون رابط kick.com.</p>
 <div id="e-kicks" class="manage-list"></div>
 <button class="secondary add-row" id="e-add-kick" type="button">+ إضافة قناة</button>
-<h3>حالة الفعالية</h3><p class="manage-hint">اختر الحالة التي ستظهر للزوار أسفل قسم الفعاليات في الموقع الرئيسي.</p><label for="e-event-status">حالة الفعالية</label><select id="e-event-status"><option value="available">الفعالية متاحة</option><option value="closed">مغلقة حالياً</option><option value="none">لا توجد فعالية الآن</option></select>
+<h3>حالة الفعالية</h3><p class="manage-hint">اختر الحالة التي ستظهر للزوار أسفل قسم الفعاليات في الموقع الرئيسي.</p><label for="e-event-status">حالة الفعالية</label><select id="e-event-status"><option value="available">متاحة الآن</option><option value="closed">مغلقة الآن</option><option value="none">لا توجد فعاليات الآن</option></select>
 <h3>الإنجازات</h3><div class="edit-grid"><div><label>عدد الانتصارات</label><input id="e-wins" type="number" min="0"></div><div><label>عنوان الإنجاز</label><input id="e-ach-title"></div></div>
 <label>وصف الإنجاز</label><textarea id="e-ach-text"></textarea>
 <h3>أرشيف NWA — صور الخط الزمني</h3>
