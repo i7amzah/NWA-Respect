@@ -1,5 +1,5 @@
-const CACHE_NAME = "nwa-app-v74";
-const APP_SHELL = ["./", "./manifest.webmanifest", "./icon.svg", "./event.html", "./nwa-config.js"];
+const CACHE_NAME = "nwa-app-v75";
+const APP_SHELL = ["./", "./manifest.webmanifest", "./icon.svg", "./nwa-favicon.webp", "./event.html", "./nwa-config.js"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
