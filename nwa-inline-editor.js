@@ -127,7 +127,7 @@ archiveLaunch.addEventListener('click',()=>{
   requestAnimationFrame(()=>$('e-timeline-images-title').scrollIntoView({behavior:'smooth',block:'start'}));
  }else status(cfg?'سجّل دخول الإدارة، وبعدها بنفتح لك صور محطات الخط الزمني مباشرة.':'إعداد الاتصال غير مكتمل.');
 });
-eventAdminLaunch.addEventListener('click',()=>{window.location.href='./event.html#admin';});
+eventAdminLaunch.addEventListener('click',()=>{window.location.href='./event.html?panel=admin';});
 $('nwa-edit-close').addEventListener('click',()=>panel.classList.remove('open'));
 panel.addEventListener('click',e=>{if(e.target===panel)panel.classList.remove('open');});
 
