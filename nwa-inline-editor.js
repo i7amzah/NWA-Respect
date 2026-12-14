@@ -79,6 +79,7 @@ panel.innerHTML=`<div id="nwa-edit-box" dir="rtl">
 <p class="manage-hint">اكتب اسم القناة فقط، بدون رابط kick.com.</p>
 <div id="e-kicks" class="manage-list"></div>
 <button class="secondary add-row" id="e-add-kick" type="button">+ إضافة قناة</button>
+<h3>حالة الفعالية</h3><p class="manage-hint">اختر الحالة التي ستظهر للزوار أسفل قسم الفعاليات في الموقع الرئيسي.</p><label for="e-event-status">حالة الفعالية</label><select id="e-event-status"><option value="available">الفعالية متاحة</option><option value="closed">مغلقة حالياً</option><option value="none">لا توجد فعالية الآن</option></select>
 <h3>الإنجازات</h3><div class="edit-grid"><div><label>عدد الانتصارات</label><input id="e-wins" type="number" min="0"></div><div><label>عنوان الإنجاز</label><input id="e-ach-title"></div></div>
 <label>وصف الإنجاز</label><textarea id="e-ach-text"></textarea>
 <h3>أرشيف NWA — صور الخط الزمني</h3>
@@ -129,6 +130,7 @@ function fill(d){
  $('e-about').value=content.about||'';
  $('e-history').value=content.historyIntro||'';
  $('e-wins').value=content.wins??7;
+ $('e-event-status').value=['available','closed','none'].includes(content.eventStatus)?content.eventStatus:'none';
  $('e-ach-title').value=content.achievementTitle||'';
  $('e-ach-text').value=content.achievementText||'';
  $('e-hero').value=content.heroImage||'';
@@ -326,7 +328,7 @@ function collect(){
  readManageLists();
  const siteTexts={...(content.siteTexts||{})};
  $('e-site-texts').querySelectorAll('[data-site-text]').forEach(el=>{const item=siteTextFields[Number(el.dataset.siteText)];if(item)siteTexts[item[0]]=el.value;});
- const d={...content,siteTexts,about:$('e-about').value,historyIntro:$('e-history').value,wins:Number($('e-wins').value)||0,achievementTitle:$('e-ach-title').value,achievementText:$('e-ach-text').value,heroImage:$('e-hero').value,archiveImage:$('e-archive-image').value.trim()};
+ const d={...content,siteTexts,about:$('e-about').value,historyIntro:$('e-history').value,wins:Number($('e-wins').value)||0,eventStatus:$('e-event-status').value,achievementTitle:$('e-ach-title').value,achievementText:$('e-ach-text').value,heroImage:$('e-hero').value,archiveImage:$('e-archive-image').value.trim()};
  d.stories=(content.stories||[]).map((s,i)=>({tag:$('e-stories').querySelector(`[data-story="${i}"][data-key="tag"]`)?.value||'',title:$('e-stories').querySelector(`[data-story="${i}"][data-key="title"]`)?.value||'',text:$('e-stories').querySelector(`[data-story="${i}"][data-key="text"]`)?.value||''}));
  d.leaders=(content.leaders||[]).map((m,i)=>({name:$('e-leaders').querySelector(`[data-leader="${i}"][data-key="name"]`)?.value||'',role:$('e-leaders').querySelector(`[data-leader="${i}"][data-key="role"]`)?.value||'',image:$('e-leaders').querySelector(`[data-leader="${i}"][data-key="image"]`)?.value||''}));
  return d;
@@ -341,7 +343,7 @@ const defaults={
  leaders:[{"name":"كاسبر باتريونس","role":"البوس","image":""},{"name":"أبو محمد (بهلول عكاش)","role":"نائب مسؤول","image":""},{"name":"انزو سلفاتور","role":"كوبوس","image":""},{"name":"ايريك سلفاتور","role":"كوبوس","image":""},{"name":"باتريك كلارك","role":"كوبوس","image":""},{"name":"كارليتو سلفاتور","role":"كوبوس","image":""},{"name":"ولد مكه","role":"كوبوس","image":""},{"name":"ريان","role":"كوبوس","image":"https://raw.githubusercontent.com/i7amzah/NWA-Respect/main/RYAN.png"},{"name":"حمدان (ستارك حمدان)","role":"كوبوس","image":""}],
  archivePhotos:[],
  timelineImages:timelineImageDefaults,
- wins:7,achievementTitle:'فوز على عصابات كاملة',achievementText:'حققت NWA حتى الآن 7 انتصارات على عصابات كاملة.',heroImage:''
+ wins:7,eventStatus:'none',achievementTitle:'فوز على عصابات كاملة',achievementText:'حققت NWA حتى الآن 7 انتصارات على عصابات كاملة.',heroImage:''
 };
 async function loadContent(){
  status('جارٍ تحميل بيانات الموقع...');
