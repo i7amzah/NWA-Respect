@@ -24,7 +24,7 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
 :root{--bg:#050505;--panel:#111111;--soft:#1b1b1b;--line:#383838;--silver:#aeb4ba;--white:#f1f1f1}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--white);font-family:'Cairo',Arial,sans-serif}
+*{box-sizing:border-box}html,body{max-width:100%;overflow-x:clip}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--white);font-family:'Cairo',Arial,sans-serif}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.10;background-image:radial-gradient(#fff 0.6px,transparent .6px);background-size:5px 5px;z-index:-1}
 nav{position:fixed;top:0;right:0;left:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:13px 6%;background:#08090ad9;backdrop-filter:blur(14px);border-bottom:1px solid #ffffff17}
 .brand{font-size:25px;font-weight:900;letter-spacing:3px}.brand span{color:var(--silver)}
