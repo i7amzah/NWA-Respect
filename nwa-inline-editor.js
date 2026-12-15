@@ -84,6 +84,7 @@ panel.innerHTML=`<div id="nwa-edit-box" dir="rtl">
 <p class="manage-hint">اكتب اسم القناة فقط، بدون رابط kick.com.</p>
 <div id="e-kicks" class="manage-list"></div>
 <button class="secondary add-row" id="e-add-kick" type="button">+ إضافة قناة</button>
+<h3>اقتراحات الزوار</h3><p class="manage-hint">الاقتراحات المرسلة من زوار الموقع تظهر هنا بعد تسجيل دخول الإدارة.</p><div id="e-suggestions" class="manage-list"><p class="manage-hint">سجّل الدخول لعرض الاقتراحات.</p></div><div class="edit-actions"><button class="secondary" id="e-refresh-suggestions" type="button">تحديث الاقتراحات</button></div>
 <h3>حالة الفعالية</h3><p class="manage-hint">اختر الحالة التي ستظهر للزوار أسفل قسم الفعاليات في الموقع الرئيسي.</p><label for="e-event-status">حالة الفعالية</label><select id="e-event-status"><option value="available">متاحة الآن</option><option value="closed">مغلقة الآن</option><option value="none">لا توجد فعاليات الآن</option></select>
 <h3>الإنجازات</h3><div class="edit-grid"><div><label>عدد الانتصارات</label><input id="e-wins" type="number" min="0"></div><div><label>عنوان الإنجاز</label><input id="e-ach-title"></div></div>
 <label>وصف الإنجاز</label><textarea id="e-ach-text"></textarea>
@@ -351,6 +352,23 @@ const defaults={
  timelineImages:timelineImageDefaults,
  wins:7,eventStatus:'none',achievementTitle:'فوز على عصابات كاملة',achievementText:'حققت NWA حتى الآن 7 انتصارات على عصابات كاملة.',heroImage:''
 };
+async function loadSuggestions(){
+ const box=$('e-suggestions');if(!box||!db)return;
+ box.innerHTML='<p class="manage-hint">جارٍ تحميل الاقتراحات...</p>';
+ const {data,error}=await db.from('nwa_suggestions').select('id,suggestion,created_at').order('created_at',{ascending:false}).limit(100);
+ if(error){box.innerHTML='<p class="manage-hint">تعذّر تحميل الاقتراحات. تأكد من إعداد جدول الاقتراحات وصلاحيات الإدارة.</p>';console.warn('NWA suggestions:',error);return;}
+ if(!data?.length){box.innerHTML='<p class="manage-hint">ما وصلتنا اقتراحات لحد الآن.</p>';return;}
+ box.replaceChildren();
+ data.forEach(item=>{
+  const row=document.createElement('article');row.className='manage-row';row.style.cssText='grid-template-columns:minmax(0,1fr) auto;align-items:start;padding:10px 0;border-bottom:1px solid #343c42';
+  const body=document.createElement('div');
+  const p=document.createElement('p');p.textContent=item.suggestion;p.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 6px;color:#f0f2f4';
+  const date=document.createElement('small');date.textContent=new Date(item.created_at).toLocaleString('ar-JO');date.style.color='#9da7af';
+  body.append(p,date);
+  const del=document.createElement('button');del.type='button';del.textContent='حذف';del.dataset.deleteSuggestion=String(item.id);
+  row.append(body,del);box.append(row);
+ });
+}
 async function loadContent(){
  status('جارٍ تحميل بيانات الموقع...');
  const {data,error}=await db.from('nwa_content').select('content').eq('id',1).maybeSingle();
@@ -406,6 +424,7 @@ $('nwa-edit-login-btn').addEventListener('click',async()=>{
  }
  try{
   await loadContent();
+  await loadSuggestions();
  }catch(e){
   const code=e.code?(' ['+e.code+']'):'';
   status('تم تسجيل الدخول، لكن تعذّر تحميل بيانات الموقع: '+(e.message||'خطأ غير معروف')+code+' — أرسل لي صورة هذه الرسالة.');
@@ -417,10 +436,19 @@ $('nwa-edit-form').addEventListener('submit',async e=>{
  catch(err){status('فشل الحفظ: '+err.message);}
  finally{b.disabled=false;}
 });
+$('e-refresh-suggestions')?.addEventListener('click',loadSuggestions);
+$('e-suggestions')?.addEventListener('click',async e=>{
+ const button=e.target.closest('[data-delete-suggestion]');if(!button)return;
+ if(!confirm('تحذف هذا الاقتراح؟'))return;
+ button.disabled=true;
+ const {error}=await db.from('nwa_suggestions').delete().eq('id',button.dataset.deleteSuggestion);
+ if(error){status('تعذّر حذف الاقتراح: '+error.message);button.disabled=false;return;}
+ await loadSuggestions();
+});
 $('nwa-edit-logout').addEventListener('click',async()=>{await db.auth.signOut();$('nwa-edit-form').hidden=true;$('nwa-edit-login').hidden=false;$('nwa-edit-password').value='';status('تم تسجيل الخروج.');});
 if(db){
  const {data}=await db.auth.getSession();
- if(data.session){try{await loadContent();}catch(e){status('تعذّر تحميل البيانات: '+e.message);}}
+ if(data.session){try{await loadContent();await loadSuggestions();}catch(e){status('تعذّر تحميل البيانات: '+e.message);}}
 }
 
 }
