@@ -23,6 +23,16 @@ style.textContent = `
 @media(max-width:560px){#nwa-edit-shortcuts{left:12px;bottom:12px;transform:none;width:min(250px,calc(100vw - 148px));grid-template-columns:1fr;gap:5px;padding:6px}#nwa-edit-launch,#nwa-archive-edit-launch,#nwa-event-admin-launch{min-width:0;min-height:48px;padding:6px 3px;font-size:10px}#nwa-edit-launch:before,#nwa-archive-edit-launch:before,#nwa-event-admin-launch:before{font-size:18px}#nwa-suggestions-admin-launch{right:12px;bottom:12px;min-width:116px;min-height:48px;font-size:10px}}
 #nwa-edit-panel{position:fixed;inset:0;z-index:10000;background:#000c;display:none;align-items:center;justify-content:center;padding:14px}
 #nwa-edit-panel.open{display:flex}
+#nwa-suggestions-panel{position:fixed;inset:0;z-index:10001;background:#000d;display:none;align-items:center;justify-content:center;padding:14px;font-family:Cairo,Arial}
+#nwa-suggestions-panel.open{display:flex}
+#nwa-suggestions-box{width:min(650px,100%);max-height:88vh;overflow:auto;background:#111416;border:1px solid #59636c;border-radius:14px;padding:20px;color:#f3f4f5}
+#nwa-suggestions-box h2{margin:0 0 8px}
+#nwa-suggestions-box p{color:#aeb6bd;line-height:1.7}
+#nwa-suggestions-box input{width:100%;box-sizing:border-box;background:#080a0b;color:white;border:1px solid #41484f;border-radius:7px;padding:10px;font:14px Cairo,Arial;margin:5px 0 12px}
+#nwa-suggestions-box button{border:0;border-radius:7px;padding:9px 14px;font-weight:700;cursor:pointer;background:#dce1e5;color:#080a0b}
+#nwa-suggestions-box button.secondary{background:#292f34;color:#f3f4f5;border:1px solid #485058}
+#nwa-suggestions-box .standalone-suggestions-list{border:1px solid #343c42;border-radius:9px;padding:12px;margin:12px 0;background:#0b0e10;min-height:60px}
+
 #nwa-edit-box{width:min(760px,100%);max-height:90vh;overflow:auto;background:#111416;border:1px solid #485058;border-radius:14px;padding:22px;color:#f3f4f5;font-family:Cairo,Arial}
 #nwa-edit-box h2{margin:0 0 8px}#nwa-edit-box p{color:#aeb6bd;line-height:1.7}
 #nwa-edit-box label{display:block;margin:12px 0 5px;color:#c6cdd3;font-size:13px}
@@ -106,6 +116,20 @@ panel.innerHTML=`<div id="nwa-edit-box" dir="rtl">
 <div class="edit-actions"><button id="nwa-edit-save" type="submit">حفظ التعديلات</button><button class="secondary" id="nwa-edit-logout" type="button">تسجيل الخروج</button></div>
 </form><div id="nwa-edit-status" role="status"></div></div>`;
 document.body.append(panel);
+const suggestionsPanel=document.createElement('div');
+suggestionsPanel.id='nwa-suggestions-panel';
+suggestionsPanel.innerHTML=`<div id="nwa-suggestions-box" dir="rtl">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>اقتراحات الزوار</h2><button class="secondary" id="nwa-suggestions-close" type="button">إغلاق</button></div>
+<p>هنا بتظهر اقتراحات الزوار مباشرة، بدون فتح قائمة تعديل الموقع.</p>
+<div id="nwa-suggestions-login">
+<label for="nwa-suggestions-email">البريد الإلكتروني للإدارة</label><input id="nwa-suggestions-email" type="email" autocomplete="username">
+<label for="nwa-suggestions-password">كلمة المرور</label><input id="nwa-suggestions-password" type="password" autocomplete="current-password">
+<button id="nwa-suggestions-login-btn" type="button">تسجيل الدخول</button>
+</div>
+<div id="nwa-suggestions-content" hidden><div id="nwa-suggestions-standalone-list" class="standalone-suggestions-list"><p>جارٍ التحميل...</p></div><button class="secondary" id="nwa-suggestions-refresh" type="button">تحديث</button> <button class="secondary" id="nwa-suggestions-logout" type="button">تسجيل الخروج</button></div>
+<div id="nwa-suggestions-status" role="status" style="margin-top:10px;color:#c6d0d7"></div>
+</div>`;
+document.body.append(suggestionsPanel);
 const $=id=>document.getElementById(id);
 const status=m=>{$('nwa-edit-status').textContent=m};
 const cfg=window.NWA_SUPABASE_URL&&window.NWA_SUPABASE_PUBLISHABLE_KEY;
@@ -136,12 +160,14 @@ archiveLaunch.addEventListener('click',()=>{
  }else status(cfg?'سجّل دخول الإدارة، وبعدها بنفتح لك صور محطات الخط الزمني مباشرة.':'إعداد الاتصال غير مكتمل.');
 });
 eventAdminLaunch.addEventListener('click',()=>{window.location.href='./event.html?panel=admin';});
-suggestionsLaunch.addEventListener('click',()=>{
- panel.classList.add('open');
- if(!$('nwa-edit-form').hidden){
-  requestAnimationFrame(()=>$('e-suggestions-title').scrollIntoView({behavior:'smooth',block:'start'}));
-  loadSuggestions();
- }else status(cfg?'سجّل دخول الإدارة، وبعدها بنفتح لك اقتراحات الزوار مباشرة.':'إعداد الاتصال غير مكتمل.');
+suggestionsLaunch.addEventListener('click',async()=>{
+ suggestionsPanel.classList.add('open');
+ $('nwa-suggestions-status').textContent=cfg?'':'إعداد الاتصال غير مكتمل.';
+ if(!db)return;
+ const {data}=await db.auth.getSession();
+ $('nwa-suggestions-login').hidden=!!data.session;
+ $('nwa-suggestions-content').hidden=!data.session;
+ if(data.session)await loadSuggestions('nwa-suggestions-standalone-list');
 });
 $('nwa-edit-close').addEventListener('click',()=>panel.classList.remove('open'));
 panel.addEventListener('click',e=>{if(e.target===panel)panel.classList.remove('open');});
@@ -366,8 +392,8 @@ const defaults={
  timelineImages:timelineImageDefaults,
  wins:7,eventStatus:'none',achievementTitle:'فوز على عصابات كاملة',achievementText:'حققت NWA حتى الآن 7 انتصارات على عصابات كاملة.',heroImage:''
 };
-async function loadSuggestions(){
- const box=$('e-suggestions');if(!box||!db)return;
+async function loadSuggestions(targetId='e-suggestions'){
+ const box=$(targetId);if(!box||!db)return;
  box.innerHTML='<p class="manage-hint">جارٍ تحميل الاقتراحات...</p>';
  const {data,error}=await db.from('nwa_suggestions').select('id,suggestion,created_at').order('created_at',{ascending:false}).limit(100);
  if(error){box.innerHTML='<p class="manage-hint">تعذّر تحميل الاقتراحات. تأكد من إعداد جدول الاقتراحات وصلاحيات الإدارة.</p>';console.warn('NWA suggestions:',error);return;}
@@ -449,6 +475,30 @@ $('nwa-edit-form').addEventListener('submit',async e=>{
  try{const next=collect();const {error}=await db.from('nwa_content').upsert({id:1,content:next},{onConflict:'id'});if(error)throw error;content=next;status('تم الحفظ بنجاح. حدّث الصفحة لرؤية التغييرات.');}
  catch(err){status('فشل الحفظ: '+err.message);}
  finally{b.disabled=false;}
+});
+$('nwa-suggestions-close').addEventListener('click',()=>suggestionsPanel.classList.remove('open'));
+suggestionsPanel.addEventListener('click',e=>{if(e.target===suggestionsPanel)suggestionsPanel.classList.remove('open');});
+$('nwa-suggestions-login-btn').addEventListener('click',async()=>{
+ const b=$('nwa-suggestions-login-btn');b.disabled=true;$('nwa-suggestions-status').textContent='جارٍ تسجيل الدخول...';
+ try{
+  const {error}=await db.auth.signInWithPassword({email:$('nwa-suggestions-email').value.trim(),password:$('nwa-suggestions-password').value});
+  if(error)throw error;
+  $('nwa-suggestions-login').hidden=true;$('nwa-suggestions-content').hidden=false;
+  await loadSuggestions('nwa-suggestions-standalone-list');
+ }catch(e){$('nwa-suggestions-status').textContent='فشل تسجيل الدخول: '+(e.message||'تحقق من بيانات الإدارة.');}
+ finally{b.disabled=false;}
+});
+$('nwa-suggestions-refresh').addEventListener('click',()=>loadSuggestions('nwa-suggestions-standalone-list'));
+$('nwa-suggestions-logout').addEventListener('click',async()=>{
+ await db.auth.signOut();$('nwa-suggestions-content').hidden=true;$('nwa-suggestions-login').hidden=false;$('nwa-suggestions-password').value='';$('nwa-suggestions-status').textContent='تم تسجيل الخروج.';
+});
+$('nwa-suggestions-standalone-list').addEventListener('click',async e=>{
+ const button=e.target.closest('[data-delete-suggestion]');if(!button)return;
+ if(!confirm('تحذف هذا الاقتراح؟'))return;
+ button.disabled=true;
+ const {error}=await db.from('nwa_suggestions').delete().eq('id',button.dataset.deleteSuggestion);
+ if(error){$('nwa-suggestions-status').textContent='تعذّر حذف الاقتراح: '+error.message;button.disabled=false;return;}
+ await loadSuggestions('nwa-suggestions-standalone-list');
 });
 $('e-refresh-suggestions')?.addEventListener('click',loadSuggestions);
 $('e-suggestions')?.addEventListener('click',async e=>{
