@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>جولة NWA</title>
+<link rel="icon" href="event-favicon.svg?v=1">
+<style>
+:root{color-scheme:dark;--bg:#090a0c;--panel:#121519;--panel2:#191e23;--line:#2b3239;--muted:#9aa3ac;--white:#f4f6f8;--silver:#c6cbd1;--green:#8bd3a8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#303943 0,#111519 42%,#08090b 78%);font-family:Tahoma,Arial,sans-serif;color:var(--white);min-height:100vh;padding:22px}
+.wrap{max-width:1100px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px}.brand{font-size:13px;letter-spacing:3px;color:#aeb6be}.status{border:1px solid #3d484f;background:#151b20;border-radius:30px;padding:8px 13px;color:#c5cdd4;font-size:12px}.hero{text-align:center;padding:26px 12px 30px}.mark{width:62px;height:62px;border:1px solid #69737d;border-radius:18px;display:grid;place-items:center;margin:0 auto 14px;font-weight:900;font-size:23px;background:linear-gradient(145deg,#303942,#101316);box-shadow:0 12px 35px #0008}.hero h1{font-size:clamp(30px,6vw,48px);margin:0 0 9px;letter-spacing:1px}.hero p{margin:0;color:var(--muted);font-size:14px}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.panel{background:linear-gradient(145deg,#171c21,#101316);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 18px 45px #0005}.panel h2{font-size:16px;margin:0 0 16px;color:#e8ebee}.connect{display:flex;gap:9px}.connect input,.chatline input{min-width:0;flex:1;background:#090c0f;border:1px solid #343d45;border-radius:10px;padding:13px;color:white;font-size:14px;outline:none}.connect input:focus,.chatline input:focus{border-color:#89939d}button{border:0;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer;background:#d7dce1;color:#101316}button.secondary{background:#252c32;color:#e9edf0;border:1px solid #3a444c}button:disabled{opacity:.4;cursor:not-allowed}.hint{font-size:11px;color:#929ba4;line-height:1.8;margin:11px 0 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}.stat{background:#0c1013;border:1px solid #252d34;border-radius:12px;padding:12px;text-align:center}.stat b{font-size:22px;display:block}.stat span{font-size:11px;color:var(--muted)}.players{display:grid;gap:9px}.player{display:flex;align-items:center;justify-content:space-between;background:#0c1013;border:1px solid #252d34;border-radius:11px;padding:11px 13px}.player small{color:var(--muted)}.rank{color:#c6cbd1;font-weight:bold;margin-left:9px}.empty{text-align:center;color:#818b94;border:1px dashed #39434b;padding:25px 10px;border-radius:12px;font-size:13px}.game{margin-top:16px}.question{font-size:20px;line-height:1.7;margin:0 0 15px}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.answers button{background:#20272d;color:#edf0f3;border:1px solid #38424b;text-align:right}.answers button:hover{background:#303941}.answers button.correct{border-color:#6ca987;background:#193126}.answers button.wrong{border-color:#a96b6b;background:#321c1c}.chatline{display:flex;gap:8px;margin-top:12px}.chatline button{white-space:nowrap}.feed{margin-top:12px;background:#090c0f;border:1px solid #252d34;border-radius:11px;padding:10px;min-height:65px;color:#aeb7bf;font-size:12px;line-height:1.9}.foot{text-align:center;color:#68727b;font-size:11px;margin:18px 0 4px}
+@media(max-width:760px){body{padding:14px}.grid{grid-template-columns:1fr}.hero{padding-top:18px}.panel{padding:16px}.connect{flex-wrap:wrap}.connect input{flex-basis:100%}.answers{grid-template-columns:1fr}.top{margin-bottom:8px}}
+</style>
+</head>
+<body><main class="wrap">
+<div class="top"><div class="brand">NWA RESPECT RP</div><div class="status">● وضع تجريبي</div></div>
+<header class="hero"><div class="mark">NWA</div><h1>جولة NWA</h1><p>تحديات مباشرة — شارك من شات KICK واجمع النقاط</p></header>
+<section class="grid">
+<div class="panel">
+<h2>ربط قناة KICK</h2>
+<div class="connect"><input id="channel" placeholder="اكتب اسم قناة KICK (مثال: NWA)"><button id="connectBtn">تجربة الربط</button></div>
+<p class="hint">هذه معاينة للتصميم فقط. الربط الحقيقي مع KICK يحتاج إعداد اتصال آمن ومصرّح به، ولم يتم تفعيله بعد.</p>
+<div class="stats"><div class="stat"><b id="playerCount">0</b><span>لاعبين</span></div><div class="stat"><b id="roundNo">1</b><span>الجولة</span></div><div class="stat"><b id="totalPoints">0</b><span>نقطة مسجلة</span></div></div>
+<div class="game"><h2>سؤال الجولة</h2><p class="question" id="question">ما اسم العصابة قبل تغيير الاسم إلى NWA؟</p><div class="answers" id="answers"><button data-answer="Brazil">Brazil</button><button data-answer="Familia">Familia</button><button data-answer="South Side">South Side</button><button data-answer="Respect">Respect</button></div><p class="hint" id="feedback">اختر إجابة لتجربة احتساب النقاط.</p><button class="secondary" id="nextBtn">السؤال التالي</button></div>
+</div>
+<aside class="panel"><h2>ترتيب المشاركين</h2><div class="players" id="players"><div class="empty">ما في لاعبين لسه<br>جرّب تضيف مشارك من المحاكاة تحت</div></div><h2 style="margin-top:22px">محاكاة شات KICK</h2><div class="chatline"><input id="chatInput" placeholder="اكتب اسم مشارك"><button id="joinBtn">!دخول</button></div><p class="hint">للتجربة: اكتب اسم لاعب واضغط !دخول، كأن المشاهد كتب الأمر في الشات.</p><div class="feed" id="feed">بانتظار رسائل الشات التجريبية…</div><button class="secondary" id="resetBtn" style="width:100%;margin-top:12px">إعادة ضبط التجربة</button></aside>
+</section><div class="foot">NWA • جولة NWA — نسخة معاينة أولية</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let players={},round=1,answered=false,connected=false;
+const questions=[{q:'ما اسم العصابة قبل تغيير الاسم إلى NWA؟',a:['Brazil','Familia','South Side','Respect'],correct:'Brazil'},{q:'بأي لون ارتبطت حقبة البرازيل؟',a:['الأزرق','الأخضر','الأحمر','الأبيض'],correct:'الأخضر'},{q:'ما اسم اللعبة؟',a:['جولة NWA','NWA Store','NWA News','NWA Radio'],correct:'جولة NWA'}];
+function render(){let list=Object.entries(players).sort((a,b)=>b[1]-a[1]);$('playerCount').textContent=list.length;$('totalPoints').textContent=list.reduce((s,p)=>s+p[1],0);$('players').innerHTML=list.length?list.map(([n,p],i)=>'<div class="player"><span><span class="rank">#'+(i+1)+'</span>'+esc(n)+'</span><small>'+p+' نقطة</small></div>').join(''):'<div class="empty">ما في لاعبين لسه<br>جرّب تضيف مشارك من المحاكاة تحت</div>'}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('connectBtn').onclick=()=>{let c=$('channel').value.trim();if(!c){$('channel').focus();return}$('feed').textContent='تم إدخال قناة '+c+' في وضع المعاينة. الربط المباشر غير مفعّل في هذه النسخة.';$('connectBtn').textContent='قناة: '+c;$('connectBtn').disabled=true;connected=true};
+$('joinBtn').onclick=()=>{let n=$('chatInput').value.trim();if(!n)return;if(!players[n])players[n]=0;$('feed').textContent='[تجريبي] '+n+' انضم إلى الجولة بكتابة !دخول';$('chatInput').value='';render()};
+$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('joinBtn').click()});
+function loadQ(){let q=questions[(round-1)%questions.length];$('roundNo').textContent=round;$('question').textContent=q.q;$('answers').innerHTML=q.a.map(a=>'<button data-answer="'+a.replace(/"/g,'&quot;')+'">'+a+'</button>').join('');$('feedback').textContent='اختر إجابة لتجربة احتساب النقاط.';answered=false;$('answers').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;let ok=b.dataset.answer===q.correct;if(ok){b.classList.add('correct');$('feedback').textContent='إجابة صحيحة! +10 نقاط للاعب التجريبي الأول.';let first=Object.keys(players)[0]||'مشاهد تجريبي';players[first]=(players[first]||0)+10;$('feed').textContent='[تجريبي] إجابة صحيحة من '+first+' — +10 نقاط';}else{b.classList.add('wrong');$('feedback').textContent='مش هي الإجابة الصحيحة. الإجابة: '+q.correct;}render()})}
+$('nextBtn').onclick=()=>{round++;loadQ()};
+$('resetBtn').onclick=()=>{players={};round=1;$('channel').value='';$('connectBtn').textContent='تجربة الربط';$('connectBtn').disabled=false;$('feed').textContent='تمت إعادة ضبط التجربة.';loadQ();render()};
+loadQ();render();
+</script></body></html>
