@@ -11,15 +11,16 @@ style.textContent = `
 .nav-category-edit-pencil:hover{background:#3a4249;color:#fff}
 .nav-category-edit-pencil svg{width:14px;height:14px}
 .nav-category-edit-pencil{position:static;display:inline-flex;align-items:center;justify-content:center;flex:0 0 24px;width:24px;height:24px;margin:0 8px;padding:4px;background:#252b30;color:#cbd2d8;border:1px solid #59636c;border-radius:6px;cursor:pointer;vertical-align:middle}.nav-group-title,.nav-sub-link{display:flex;align-items:center;gap:5px;width:100%}.nav-move-controls{display:inline-flex;gap:4px;margin-right:auto}.nav-move-controls button{width:23px;height:23px;padding:0;border:1px solid #59636c;border-radius:5px;background:#252b30;color:#dce1e5;cursor:pointer;line-height:1}.nav-move-controls button:hover{background:#3a4249;color:#fff}
-#nwa-edit-shortcuts{position:fixed;left:18px;bottom:18px;z-index:9999;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(340px,calc(100vw - 28px));gap:6px;padding:7px;background:linear-gradient(145deg,#171c20f5,#090b0df5);border:1px solid #aeb8c055;border-radius:12px;box-shadow:0 10px 28px #000a;backdrop-filter:blur(12px)}
-#nwa-edit-launch,#nwa-archive-edit-launch,#nwa-event-admin-launch,#nwa-suggestions-admin-launch{position:static;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:62px;padding:7px 4px;background:linear-gradient(145deg,#252c32,#151a1e);color:#e8edf1;border:1px solid #77828c55;border-radius:8px;font:800 10.5px Cairo,Arial;line-height:1.35;text-align:center;cursor:pointer;box-shadow:inset 0 1px #ffffff12;transition:background .2s,border-color .2s,transform .2s}
+#nwa-edit-shortcuts{position:fixed;left:18px;bottom:18px;z-index:9999;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(250px,calc(100vw - 28px));gap:6px;padding:7px;background:linear-gradient(145deg,#171c20f5,#090b0df5);border:1px solid #aeb8c055;border-radius:12px;box-shadow:0 10px 28px #000a;backdrop-filter:blur(12px)}
+#nwa-edit-launch,#nwa-archive-edit-launch,#nwa-event-admin-launch,#nwa-suggestions-admin-launch{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:62px;padding:7px 4px;background:linear-gradient(145deg,#252c32,#151a1e);color:#e8edf1;border:1px solid #77828c55;border-radius:8px;font:800 10.5px Cairo,Arial;line-height:1.35;text-align:center;cursor:pointer;box-shadow:inset 0 1px #ffffff12;transition:background .2s,border-color .2s,transform .2s}
+#nwa-suggestions-admin-launch{position:fixed;right:18px;bottom:18px;z-index:9999;min-width:112px;min-height:62px;padding:8px 12px}
 #nwa-edit-launch:before,#nwa-archive-edit-launch:before,#nwa-event-admin-launch:before,#nwa-suggestions-admin-launch:before{display:block;color:#c5cdd4;font:normal 21px Arial,sans-serif;line-height:1}
 #nwa-edit-launch:before{content:"⚙"}
 #nwa-archive-edit-launch:before{content:"▧"}
 #nwa-event-admin-launch:before{content:"▶"}
 #nwa-suggestions-admin-launch:before{content:"✎"}
 #nwa-edit-launch:hover,#nwa-archive-edit-launch:hover,#nwa-event-admin-launch:hover,#nwa-suggestions-admin-launch:hover{background:linear-gradient(145deg,#343d45,#1c2227);border-color:#c5cdd4aa;transform:translateY(-2px)}
-@media(max-width:560px){#nwa-edit-shortcuts{left:50%;bottom:12px;transform:translateX(-50%);width:min(calc(100vw - 24px),340px);grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:6px}#nwa-edit-launch,#nwa-archive-edit-launch,#nwa-event-admin-launch{min-width:0;min-height:58px;padding:6px 3px;font-size:10px}#nwa-edit-launch:before,#nwa-archive-edit-launch:before,#nwa-event-admin-launch:before{font-size:18px}}
+@media(max-width:560px){#nwa-edit-shortcuts{left:12px;bottom:12px;transform:none;width:min(250px,calc(100vw - 148px));grid-template-columns:1fr;gap:5px;padding:6px}#nwa-edit-launch,#nwa-archive-edit-launch,#nwa-event-admin-launch{min-width:0;min-height:48px;padding:6px 3px;font-size:10px}#nwa-edit-launch:before,#nwa-archive-edit-launch:before,#nwa-event-admin-launch:before{font-size:18px}#nwa-suggestions-admin-launch{right:12px;bottom:12px;min-width:116px;min-height:48px;font-size:10px}}
 #nwa-edit-panel{position:fixed;inset:0;z-index:10000;background:#000c;display:none;align-items:center;justify-content:center;padding:14px}
 #nwa-edit-panel.open{display:flex}
 #nwa-edit-box{width:min(760px,100%);max-height:90vh;overflow:auto;background:#111416;border:1px solid #485058;border-radius:14px;padding:22px;color:#f3f4f5;font-family:Cairo,Arial}
@@ -60,8 +61,9 @@ const suggestionsLaunch=document.createElement('button');
 suggestionsLaunch.id='nwa-suggestions-admin-launch';
 suggestionsLaunch.type='button';
 suggestionsLaunch.textContent='اقتراحات الزوار';
-shortcuts.append(launch,archiveLaunch,eventAdminLaunch,suggestionsLaunch);
+shortcuts.append(launch,archiveLaunch,eventAdminLaunch);
 document.body.append(shortcuts);
+document.body.append(suggestionsLaunch);
 let pendingArchiveJump=false;
 const panel=document.createElement('div');
 panel.id='nwa-edit-panel';
