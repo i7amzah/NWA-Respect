@@ -384,8 +384,8 @@ footer{padding:38px 7%;background:#080a0b;border-top:1px solid #ffffff18}
 
 <style id="nwa-timeline-arrow-controls">
 /* Dark horizontal archive rail with minimal navigation controls */
-#timeline .nwa-timeline-shell{display:flex;flex-direction:column;max-width:100%}
-#timeline .nwa-timeline{order:1;padding-inline:0;scrollbar-width:thin;scrollbar-color:#68727b #111518;cursor:grab;touch-action:pan-x pan-y;overscroll-behavior-inline:contain;scroll-behavior:smooth}
+#timeline .nwa-timeline-shell{display:flex;flex-direction:column;width:100%;max-width:100%;min-width:0;overflow:hidden}
+#timeline .nwa-timeline{order:1;display:flex;width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding-inline:0;scrollbar-width:thin;scrollbar-color:#68727b #111518;cursor:grab;touch-action:pan-x pan-y;overscroll-behavior-inline:contain;scroll-behavior:smooth}
 #timeline .nwa-timeline.is-dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
 #timeline .nwa-timeline::-webkit-scrollbar{height:5px}
 #timeline .nwa-timeline::-webkit-scrollbar-track{background:#111518;border-radius:8px}
