@@ -614,7 +614,7 @@ if(url && key && !key.includes('PASTE_')) {
         const {data,error}=await db.functions.invoke('nwa-send-suggestion',{body:{suggestion,website:honeypot?.value||''}});
         if(error)throw error;
         field.value='';
-        status.textContent=data?.notified?'وصل اقتراحك، وشوفه في قناة Discord!':'تم حفظ اقتراحك، لكن تعذر إشعار الإدارة على Discord حالياً.';
+        status.textContent='وصل اقتراحك';
       }catch(err){
         status.textContent='تعذّر إرسال الاقتراح حاليًا. حاول مرة ثانية لاحقًا.';
         console.error('NWA suggestion submit:',err);
