@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.kick-oauth-callback]
 verify_jwt = false
+
+[functions.kick-channel-manager]
+verify_jwt = false
