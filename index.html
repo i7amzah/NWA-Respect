@@ -1079,17 +1079,33 @@ if ("serviceWorker" in navigator) {
     if(!handle)return;
     try{
       const kickSlug=handle.toLowerCase();
-      const response=await fetch('https://kick.com/api/v2/channels/'+encodeURIComponent(kickSlug),{
-        method:'GET',mode:'cors',credentials:'omit',cache:'no-store',
-        headers:{'Accept':'application/json'}
-      });
-      if(!response.ok)throw new Error('Kick status '+response.status);
-      const payload=await response.json();
-      const data=payload?.data||payload;
-      const user=data?.user||data?.channel?.user||{};
-      const avatar=user.profile_pic||user.profile_picture||user.profilePicture||
-        data?.profile_pic||data?.profile_picture||data?.avatar_url||'';
-      const stream=data?.livestream??data?.stream??data?.channel?.livestream??null;
+      let stream=null,avatar='';
+      if(['nsr_rt','fyad_rt','oh2_3'].includes(kickSlug)){
+        const supabaseUrl=window.NWA_SUPABASE_URL;
+        const publishableKey=window.NWA_SUPABASE_PUBLISHABLE_KEY;
+        if(!supabaseUrl||!publishableKey)throw new Error('إعداد الاتصال بخدمة الحالة غير متوفر');
+        const proxyResponse=await fetch(supabaseUrl+'/functions/v1/kick-channel-status',{
+          method:'POST',mode:'cors',credentials:'omit',cache:'no-store',
+          headers:{'Content-Type':'application/json','apikey':publishableKey},
+          body:JSON.stringify({username:handle})
+        });
+        const status=await proxyResponse.json().catch(()=>null);
+        if(!proxyResponse.ok||!status?.ok)throw new Error(status?.error||'تعذر جلب حالة القناة');
+        avatar=String(status.profile_picture||'');
+        if(status.is_live)stream={title:status.title,viewer_count:status.viewer_count};
+      }else{
+        const response=await fetch('https://kick.com/api/v2/channels/'+encodeURIComponent(kickSlug),{
+          method:'GET',mode:'cors',credentials:'omit',cache:'no-store',
+          headers:{'Accept':'application/json'}
+        });
+        if(!response.ok)throw new Error('Kick status '+response.status);
+        const payload=await response.json();
+        const data=payload?.data||payload;
+        const user=data?.user||data?.channel?.user||{};
+        avatar=user.profile_pic||user.profile_picture||user.profilePicture||
+          data?.profile_pic||data?.profile_picture||data?.avatar_url||'';
+        stream=data?.livestream??data?.stream??data?.channel?.livestream??null;
+      }
       const heading=card.querySelector('h3');
       if(avatar&&heading){
         const old=heading.querySelector('.nwa-kick-avatar,.nwa-kick-avatar-fallback');
