@@ -4,7 +4,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const BROADCASTER_ID = Deno.env.get("KICK_BROADCASTER_USER_ID")!;
 const db = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 
 const json = (data: unknown, status = 200) =>
@@ -68,16 +67,40 @@ async function rest(path: string, init: RequestInit = {}) {
 
 async function processMessage(event: any) {
   const broadcasterId = String(event?.broadcaster?.user_id ?? event?.broadcaster?.id ?? "");
-  if (!BROADCASTER_ID || broadcasterId !== BROADCASTER_ID) return;
-  const sender = event?.sender;
-  if (!sender || sender.is_anonymous || !sender.user_id || !sender.username) return;
+  if (!broadcasterId) return;
 
-  const content = String(event.content ?? "").trim();
-  if (!content || content.length > 200) return;
+  const { data: room, error: roomError } = await db
+    .from("nwa_kick_channels")
+    .select("kick_username")
+    .eq("kick_user_id", broadcasterId)
+    .eq("active_for_room", true)
+    .maybeSingle();
+  if (roomError) throw roomError;
+  if (!room) return;
+
+  const sender = event?.sender;
+  const content = String(event?.content ?? "").trim();
+  if (!content || content.length > 500) return;
+
+  const messageId = String(event?.message_id ?? "");
+  if (messageId) {
+    const { error: chatError } = await db.from("nwa_kick_chat_messages").upsert({
+      kick_message_id: messageId,
+      kick_user_id: broadcasterId,
+      channel_username: String(room.kick_username),
+      sender_user_id: sender?.user_id ? String(sender.user_id) : null,
+      sender_username: String(sender?.username || "مستخدم").slice(0, 80),
+      content: content.slice(0, 500),
+      sent_at: event?.created_at ? new Date(event.created_at).toISOString() : null,
+    }, { onConflict: "kick_message_id", ignoreDuplicates: true });
+    if (chatError) throw chatError;
+  }
 
   const { data: config, error: configError } = await db
     .from("nwa_event_config").select("active,current_question,questions,run_id").eq("id", 1).maybeSingle();
-  if (configError || !config) throw configError ?? new Error("Event config missing");
+  if (configError || !config?.active) return;
+
+  if (!sender || sender.is_anonymous || !sender.user_id || !sender.username) return;
 
   const kickId = String(sender.user_id);
   const username = String(sender.username).slice(0, 24);
@@ -92,7 +115,6 @@ async function processMessage(event: any) {
         headers: { Prefer: "return=minimal" },
         body: JSON.stringify({ nickname: username, kick_user_id: kickId, score: 0 }),
       }).catch(async (error) => {
-        // A concurrent !دخول may have inserted the same KICK user first.
         const check = await rest(
           "nwa_event_players?select=id&kick_user_id=eq." + encodeURIComponent(kickId) + "&limit=1",
         );
@@ -102,7 +124,6 @@ async function processMessage(event: any) {
     return;
   }
 
-  if (!config.active) return;
   const questionIndex = Number(config.current_question);
   const question = config.questions?.[questionIndex];
   if (!question || !Array.isArray(question.options)) return;
@@ -116,7 +137,7 @@ async function processMessage(event: any) {
   const players = await rest(
     "nwa_event_players?select=id&kick_user_id=eq." + encodeURIComponent(kickId) + "&limit=1",
   );
-  if (!players?.length) return; // They must use !دخول before answering.
+  if (!players?.length) return;
 
   const { error } = await db.rpc("submit_nwa_event_answer", {
     p_player_id: players[0].id,
