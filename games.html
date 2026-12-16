@@ -166,7 +166,7 @@ const showGate=()=>{gate.classList.add('show');document.body.style.overflow='hid
 const hideGate=()=>{gate.classList.remove('show');document.body.style.overflow='';};
 const enterIntro=()=>{intro.classList.add('hide');showGate();};
 document.body.style.overflow='hidden';
-window.setTimeout(enterIntro,2300);
+// انتظار ضغط Space للدخول؛ لا انتقال تلقائي.
 intro.addEventListener('click',enterIntro);
 document.addEventListener('keydown',event=>{
   if(event.code==='Space' && !intro.classList.contains('hide')){
