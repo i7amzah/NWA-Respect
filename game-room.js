@@ -560,7 +560,12 @@ function renderRoom(state) {
     const q = state.question;
     if (q) {
       $('game-room-question-count').textContent = 'السؤال ' + (state.current_question + 1) + ' من ' + state.question_count;
-      const flagMatch = state.game_type === 'flags' ? q.text.match(/^([\\u{1F1E6}-\\u{1F1FF}]{2})/u) : null;
+      const leadingChars = Array.from(q.text);
+      const hasLeadingFlag = leadingChars.length >= 2 && leadingChars.slice(0, 2).every(char => {
+        const point = char.codePointAt(0);
+        return point >= 0x1F1E6 && point <= 0x1F1FF;
+      });
+      const flagText = state.game_type === 'flags' && hasLeadingFlag ? leadingChars.slice(0, 2).join('') : '';
       let flagDisplay = $('game-room-flag-display');
       if (state.game_type === 'flags') {
         if (!flagDisplay) {
@@ -570,9 +575,9 @@ function renderRoom(state) {
           flagDisplay.style.cssText = 'font-size:68px;line-height:1.25;text-align:center;margin:12px auto 18px;filter:drop-shadow(0 5px 12px rgba(0,0,0,.28));';
           $('game-room-question').insertAdjacentElement('beforebegin', flagDisplay);
         }
-        flagDisplay.textContent = flagMatch ? flagMatch[1] : '';
+        flagDisplay.textContent = flagText;
         flagDisplay.hidden = false;
-        $('game-room-question').textContent = flagMatch ? q.text.slice(flagMatch[0].length).trim() : q.text;
+        $('game-room-question').textContent = flagText ? leadingChars.slice(2).join('').trim() : q.text;
       } else {
         if (flagDisplay) flagDisplay.hidden = true;
         $('game-room-question').textContent = q.text;
@@ -593,7 +598,7 @@ function renderRoom(state) {
         opts.append(b);
       });
       $('game-room-question-hint').textContent = state.game_type === 'flags'
-        ? 'اكتب اسم الدولة في شات KICK. أول إجابة صحيحة تُحتسب لصاحبها.'
+        ? 'قبل اللعب اكتب !دخول مرة واحدة، ثم اكتب اسم الدولة في شات KICK. أول إجابة صحيحة تُحتسب لصاحبها.'
         : state.game_type === 'fastest'
           ? 'في لعبة الأسرع، أول إجابة صحيحة تحصل على النقطة.'
           : 'اختر إجابة واحدة فقط لكل سؤال.';
