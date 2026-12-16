@@ -27,7 +27,7 @@
 .panel{background:linear-gradient(145deg,#181e24,#11161b);border:1px solid #2c343d;border-radius:15px;overflow:hidden;box-shadow:0 12px 35px #0004;padding:0}
 .panelhead{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border-bottom:1px solid #2c343d;font-size:13px;font-weight:700}
 .subtle{color:#929ca7;font-size:11px;font-weight:400}
-.video{aspect-ratio:16/9;background:radial-gradient(ellipse at center,#242c34,#080b0f 75%);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;position:relative}
+.video{aspect-ratio:16/9;background:radial-gradient(ellipse at center,#242c34,#080b0f 75%);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;position:relative}.video.has-player{display:block;padding:0;overflow:hidden}.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2}.chat-note{justify-content:center;color:#929ca7;font-size:11px}
 .video:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#ffffff08 25%,transparent 25%,transparent 50%,#ffffff05 50%,#ffffff05 75%,transparent 75%);background-size:30px 30px;opacity:.22}
 .videocontent{position:relative;z-index:1}
 .play{width:56px;height:56px;border:1px solid #8e9aa6;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;color:#e5e9ed;font-size:21px}
@@ -73,7 +73,7 @@ body.admin-view .entry,body.admin-view .modebar{display:none!important}
 <section id="event-access-gate" class="panel hidden" style="text-align:center;padding:22px"><h2 id="event-access-title">لا توجد جولات الآن</h2><p id="event-access-message" class="muted">لا توجد جولات متاحة للمشاركة حاليًا.</p></section>
 <section class="panel stream-panel">
 <div class="panelhead"><span>بث <span id="channel-label">قناة KICK</span></span><span class="subtle"><i class="dot" id="live-dot"></i> بث القناة</span></div>
-<div class="video"><span class="liveflag">KICK LIVE</span><div class="videocontent"><div class="play">▶</div><strong id="video-title">البث سيظهر هنا</strong><small id="video-hint">أدخل يوزر القناة لفتح مساحة البث</small></div></div>
+<div class="video" id="kick-player-wrap"><span class="liveflag">KICK LIVE</span><div class="videocontent"><div class="play">▶</div><strong id="video-title">البث سيظهر هنا</strong><small id="video-hint">أدخل يوزر القناة لفتح مساحة البث</small></div></div>
 </section>
 <section class="panel question-panel" id="public-join-card">
 <div class="questionarea">
@@ -85,8 +85,8 @@ body.admin-view .entry,body.admin-view .modebar{display:none!important}
 <aside class="side">
 <section class="panel chatpanel">
 <div class="panelhead"><span>شات KICK</span><span class="subtle">محادثة الغرفة</span></div>
-<div class="chatlog" id="chatlog"><div class="msg system">أهلاً بك في غرفة جولة NWA.</div><div class="msg system">هذه معاينة للشات — الربط المباشر غير مفعّل.</div></div>
-<div class="chatinput" id="chat-input"><input id="chat-text" placeholder="رسالة تجريبية…"><button id="send-chat" type="button">إرسال</button></div>
+<div class="chatlog" id="chatlog"><div class="msg system">أدخل يوزر قناة KICK لعرض رسائل الشات المباشرة.</div></div>
+<div class="panelhead chat-note" id="kick-chat-status">الشات للقراءة من رسائل KICK الواردة.</div>
 </section>
 <section class="panel" id="public-leaderboard-card">
 <div class="panelhead"><span>ترتيب المشاركين</span><span class="subtle" id="player-count">0 لاعب</span></div>
@@ -106,23 +106,46 @@ let publicEventAvailable=false,publicEventStatus='none';
 let state=null,playerId=localStorage.getItem('nwaEventPlayerId')||'',questions=[],keys=[],busy=false;
 function msg(id,s){$(id).textContent=s}
 
+let activeKickUserId='',kickChatChannel=null;
 function addChatMessage(name,message,system=false){
  const box=$('chatlog');if(!box)return;
  const row=document.createElement('div');row.className='msg'+(system?' system':'');
  if(system)row.textContent=message;
- else{const b=document.createElement('b');b.textContent=name+': ';row.append(b,document.createTextNode(message))}
- box.append(row);box.scrollTop=box.scrollHeight;
+ else{const bold=document.createElement('b');bold.textContent=name+': ';row.append(bold,document.createTextNode(message))}
+ box.append(row);while(box.children.length>100)box.firstElementChild.remove();box.scrollTop=box.scrollHeight;
 }
-function openKickRoom(){
+async function openKickRoom(){
  const field=$('kick-channel'),name=field.value.trim().replace(/^@/,'');
  if(!name){$('kick-entry-note').textContent='اكتب يوزر القناة أولاً.';return}
  if(!/^[A-Za-z0-9_]{2,30}$/.test(name)){$('kick-entry-note').textContent='تحقق من يوزر القناة واكتب الحروف والأرقام والشرطة السفلية فقط.';return}
- $('channel-label').textContent='@'+name;
- $('video-title').textContent='بث @'+name;
- $('video-hint').textContent='تم فتح مساحة القناة — مشغل KICK المباشر يحتاج ربطاً رسمياً.';
- $('live-dot').classList.add('on');
- $('kick-entry-note').textContent='تم فتح غرفة المعاينة للقناة @'+name+'.';
- addChatMessage('النظام','تم فتح غرفة @'+name+'.',true);
+ if(!db){$('kick-entry-note').textContent='قاعدة البيانات غير متصلة.';return}
+ const button=$('open-kick-room');button.disabled=true;$('kick-entry-note').textContent='جارٍ التحقق من القناة وتجهيز الشات…';
+ try{
+  const result=await db.functions.invoke('kick-channel-manager',{body:{username:name}});
+  if(result.error)throw new Error(result.error.message||'تعذر الاتصال بخدمة KICK.');
+  const data=result.data;
+  if(!data||!data.ok)throw new Error(data&&data.error?data.error:'تعذر فتح قناة KICK.');
+  activeKickUserId=String(data.broadcaster_user_id);const canonical=String(data.username||name);
+  $('channel-label').textContent='@'+canonical;
+  $('video-title').textContent='بث @'+canonical;
+  $('video-hint').textContent='مشغل KICK الرسمي — إذا القناة مباشرة سيظهر البث هنا.';
+  const wrap=$('kick-player-wrap');wrap.classList.add('has-player');wrap.replaceChildren();
+  const flag=document.createElement('span');flag.className='liveflag';flag.textContent='KICK LIVE';
+  const frame=document.createElement('iframe');frame.src=String(data.player_url);frame.title='بث KICK @'+canonical;frame.allow='autoplay; fullscreen; picture-in-picture';frame.allowFullscreen=true;frame.loading='lazy';
+  wrap.append(flag,frame);$('live-dot').classList.add('on');
+  $('kick-entry-note').textContent='تم فتح قناة @'+canonical+'. أرسلوا الإجابات من شات KICK مباشرة.';
+  $('kick-chat-status').textContent='جارٍ استقبال رسائل قناة @'+canonical+'…';
+  if(kickChatChannel){await db.removeChannel(kickChatChannel);kickChatChannel=null;}
+  const history=await db.from('nwa_kick_chat_messages').select('sender_username,content,received_at').eq('kick_user_id',activeKickUserId).order('received_at',{ascending:false}).limit(50);
+  if(history.error)throw history.error;
+  const log=$('chatlog');log.replaceChildren();
+  (history.data||[]).reverse().forEach(item=>addChatMessage(item.sender_username,item.content));
+  if(!history.data||!history.data.length)addChatMessage('النظام','بانتظار أول رسالة من شات KICK.',true);
+  kickChatChannel=db.channel('nwa-kick-chat-'+activeKickUserId).on('postgres_changes',{event:'INSERT',schema:'public',table:'nwa_kick_chat_messages',filter:'kick_user_id=eq.'+activeKickUserId},payload=>{
+   const item=payload.new;if(item&&String(item.kick_user_id)===activeKickUserId)addChatMessage(item.sender_username,item.content);
+  }).subscribe(status=>{if(status==='SUBSCRIBED')$('kick-chat-status').textContent='الشات المباشر متصل — @'+canonical;});
+ }catch(e){$('kick-entry-note').textContent=e.message||'تعذر فتح الغرفة.';}
+ finally{button.disabled=false;}
 }
 function chooseRoomView(mode){
  const streamer=mode==='streamer';
@@ -137,11 +160,6 @@ $('open-kick-room').addEventListener('click',openKickRoom);
 $('kick-channel').addEventListener('keydown',e=>{if(e.key==='Enter')openKickRoom()});
 $('streamer-view').addEventListener('click',()=>chooseRoomView('streamer'));
 $('viewer-view').addEventListener('click',()=>chooseRoomView('viewer'));
-$('send-chat').addEventListener('click',()=>{
- const field=$('chat-text'),value=field.value.trim();if(!value)return;
- addChatMessage('أنت',value);field.value='';
-});
-$('chat-text').addEventListener('keydown',e=>{if(e.key==='Enter')$('send-chat').click()});
 
 function applyPublicEventAccess(){
  const enabled=publicEventAvailable;
@@ -174,14 +192,13 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function renderEditor(){const box=$('question-editor');box.innerHTML='';questions.forEach((q,i)=>{const d=document.createElement('div');d.className='qedit';d.dataset.i=i;d.innerHTML='<h3>السؤال '+(i+1)+'</h3><div class="field"><label>نص السؤال</label><textarea data-text></textarea></div><div class="answers"></div><div class="field"><label>الإجابة الصحيحة</label><select data-correct><option value="0">الإجابة 1</option><option value="1">الإجابة 2</option><option value="2">الإجابة 3</option><option value="3">الإجابة 4</option></select></div><button type="button" class="danger" data-delete>حذف السؤال</button>';d.querySelector('[data-text]').value=q.text||'';d.querySelector('[data-correct]').value=String(keys[i]||0);const a=d.querySelector('.answers');for(let n=0;n<4;n++){const f=document.createElement('div');f.className='field';f.innerHTML='<label>الإجابة '+(n+1)+'</label><input data-opt="'+n+'">';f.querySelector('input').value=(q.options||[])[n]||'';a.append(f)}box.append(d)})}
 function readEditor(){const qs=[...$('question-editor').querySelectorAll('.qedit')];questions=qs.map(d=>({text:d.querySelector('[data-text]').value.trim(),options:[...d.querySelectorAll('[data-opt]')].map(x=>x.value.trim())}));keys=qs.map(d=>Number(d.querySelector('[data-correct]').value))}
 async function loadState(){const r=await db.from('nwa_event_config').select('*').eq('id',1).single();if(r.error)throw r.error;state=r.data;$('event-title').textContent=state.title||'جولة NWA';renderPlayer()}
-function renderPlayer(){if(playerId){$('join-area').classList.add('hidden');$('player-area').classList.remove('hidden')}else{$('join-area').classList.remove('hidden');$('player-area').classList.add('hidden');return}
-const q=state&&state.questions&&state.questions[state.current_question];$('options').innerHTML='';$('answer-note').textContent='';
-if(!state||!state.active){$('counter').textContent='بانتظار بداية الجولة';$('question-text').textContent='استعدوا… التحدي رح يبدأ قريبًا.';return}
-if(!q){$('counter').textContent='انتهت الجولة';$('question-text').textContent='يعطيكم العافية! انتهى جولة NWA.';return}
-$('counter').textContent='السؤال '+(state.current_question+1)+' من '+state.questions.length;$('question-text').textContent=q.text;
-const answered=localStorage.getItem('nwaEventAnswered:'+state.run_id+':'+state.current_question)==='1';
-q.options.forEach((v,i)=>{const b=document.createElement('button');b.className='option';b.textContent=String.fromCharCode(65+i)+' — '+v;b.disabled=answered||busy;b.dataset.answer=i;$('options').append(b)});
-if(answered)$('answer-note').textContent='تم تسجيل إجابتك. انتظر السؤال التالي.'}
+function renderPlayer(){
+ $('join-area').classList.add('hidden');$('player-area').classList.remove('hidden');$('options').classList.add('hidden');$('options').replaceChildren();
+ const q=state&&state.questions&&state.questions[state.current_question];$('answer-note').textContent='أرسل إجابتك مباشرة في شات KICK، بدون الحاجة للدخول من الموقع.';
+ if(!state||!state.active){$('counter').textContent='بانتظار بداية الجولة';$('question-text').textContent='استعدوا… التحدي رح يبدأ قريبًا.';return}
+ if(!q){$('counter').textContent='انتهت الجولة';$('question-text').textContent='يعطيكم العافية! انتهت جولة NWA.';return}
+ $('counter').textContent='السؤال '+(state.current_question+1)+' من '+state.questions.length;$('question-text').textContent=q.text;
+}
 async function board(){const r=await db.from('nwa_event_players').select('nickname,score').order('score',{ascending:false}).order('created_at',{ascending:true}).limit(30);if(r.error)throw r.error;$('leaderboard').innerHTML='';$('player-count').textContent=r.data.length+' لاعبين';if(!r.data.length){$('leaderboard').innerHTML='<div class="empty">بانتظار المشاركين…</div>'}else{r.data.forEach((p,i)=>{const d=document.createElement('div');d.className='leader';const n=document.createElement('span');n.textContent=(i+1)+'. '+p.nickname;const s=document.createElement('span');s.className='score';s.textContent=p.score+' نقطة';d.append(n,s);$('leaderboard').append(d)})}if(!$('admin-panel').classList.contains('hidden'))await participantScores()}
 async function participantScores(){const box=$('participant-scores');if(!$('admin-panel')||$('admin-panel').classList.contains('hidden'))return;const r=await db.from('nwa_event_players').select('nickname,score').order('score',{ascending:false}).order('created_at',{ascending:true});if(r.error)throw r.error;box.innerHTML='';if(!r.data.length){box.innerHTML='<div class="empty">ما في مشاركين حالياً.</div>';return}r.data.forEach((p,i)=>{const d=document.createElement('div');d.className='leader';const n=document.createElement('span');n.textContent=(i+1)+'. '+p.nickname;const s=document.createElement('span');s.className='score';s.textContent=(Number(p.score)||0)+' نقطة';d.append(n,s);box.append(d)})}
 async function join(){if(!publicEventAvailable){applyPublicEventAccess();return msg('event-status','الجولة غير متاحة للدخول الآن.')}const name=$('nickname').value.trim();if(!name)return msg('event-status','اكتب اسمك أولاً.');$('join-btn').disabled=true;try{if(playerId){const old=await db.from('nwa_event_players').select('id').eq('id',playerId).maybeSingle();if(old.data){msg('event-status','أنت مسجل بالفعل.');renderPlayer();return}}
