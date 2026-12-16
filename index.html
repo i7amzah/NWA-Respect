@@ -1088,7 +1088,7 @@ if ("serviceWorker" in navigator) {
       const user=data?.user||data?.channel?.user||{};
       const avatar=user.profile_pic||user.profile_picture||user.profilePicture||
         data?.profile_pic||data?.profile_picture||data?.avatar_url||'';
-      const stream=data?.livestream??data?.stream??null;
+      const stream=data?.livestream??data?.stream??data?.channel?.livestream??null;
       const heading=card.querySelector('h3');
       if(avatar&&heading){
         const old=heading.querySelector('.nwa-kick-avatar,.nwa-kick-avatar-fallback');
@@ -1125,7 +1125,7 @@ if ("serviceWorker" in navigator) {
       refreshTimer=setTimeout(refreshAll,300);
     }
   });
-  observer.observe(wrap,{childList:true,subtree:true});
+  observer.observe(wrap,{childList:true});
   refreshAll();
   window.setInterval(refreshAll,refreshMs);
 })();
