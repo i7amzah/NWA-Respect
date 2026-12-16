@@ -560,11 +560,30 @@ function renderRoom(state) {
     const q = state.question;
     if (q) {
       $('game-room-question-count').textContent = 'السؤال ' + (state.current_question + 1) + ' من ' + state.question_count;
-      $('game-room-question').textContent = q.text;
+      const flagMatch = state.game_type === 'flags' ? q.text.match(/^([\\u{1F1E6}-\\u{1F1FF}]{2})/u) : null;
+      let flagDisplay = $('game-room-flag-display');
+      if (state.game_type === 'flags') {
+        if (!flagDisplay) {
+          flagDisplay = document.createElement('div');
+          flagDisplay.id = 'game-room-flag-display';
+          flagDisplay.setAttribute('aria-label', 'علم الدولة');
+          flagDisplay.style.cssText = 'font-size:68px;line-height:1.25;text-align:center;margin:12px auto 18px;filter:drop-shadow(0 5px 12px rgba(0,0,0,.28));';
+          $('game-room-question').insertAdjacentElement('beforebegin', flagDisplay);
+        }
+        flagDisplay.textContent = flagMatch ? flagMatch[1] : '';
+        flagDisplay.hidden = false;
+        $('game-room-question').textContent = flagMatch ? q.text.slice(flagMatch[0].length).trim() : q.text;
+      } else {
+        if (flagDisplay) flagDisplay.hidden = true;
+        $('game-room-question').textContent = q.text;
+      }
       let animalImage = $('game-room-animal-image');
       if (q.image) { if (!animalImage) { animalImage=document.createElement('img'); animalImage.id='game-room-animal-image'; animalImage.alt='صورة الحيوان'; animalImage.style.cssText='display:block;width:min(100%,420px);max-height:260px;object-fit:cover;border-radius:16px;margin:12px auto;border:1px solid #65727d;'; $('game-room-question').insertAdjacentElement('afterend',animalImage); } animalImage.src=q.image; animalImage.hidden=false; }
       else if(animalImage){animalImage.hidden=true;animalImage.removeAttribute('src');}
-      const opts = $('game-room-options'); opts.replaceChildren();
+      const opts = $('game-room-options');
+      const chatAnswerOnly = state.game_type === 'flags';
+      opts.hidden = chatAnswerOnly;
+      opts.replaceChildren();
       q.options.forEach((option, index) => {
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'game-room-option'; b.textContent = option;
@@ -573,9 +592,11 @@ function renderRoom(state) {
         b.addEventListener('click', () => sendAnswer(index));
         opts.append(b);
       });
-      $('game-room-question-hint').textContent = state.game_type === 'fastest'
-        ? 'في لعبة الأسرع، أول إجابة صحيحة تحصل على النقطة.'
-        : 'اختر إجابة واحدة فقط لكل سؤال.';
+      $('game-room-question-hint').textContent = state.game_type === 'flags'
+        ? 'اكتب اسم الدولة في شات KICK. أول إجابة صحيحة تُحتسب لصاحبها.'
+        : state.game_type === 'fastest'
+          ? 'في لعبة الأسرع، أول إجابة صحيحة تحصل على النقطة.'
+          : 'اختر إجابة واحدة فقط لكل سؤال.';
     } else {
       $('game-room-question').textContent = 'انتهت الأسئلة.';
       $('game-room-options').replaceChildren();
