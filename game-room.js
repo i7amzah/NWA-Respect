@@ -216,7 +216,7 @@ function renderRoom(state) {
   $('game-room-waiting').hidden = state.status !== 'lobby';
   $('game-room-finished').hidden = state.status !== 'finished';
   $('game-room-start').hidden = state.status !== 'lobby';
-  $('game-room-next').hidden = state.status !== 'active' || elim;
+  $('game-room-next').hidden = state.status !== 'active' || elim || state.game_type === 'fastest';
   $('game-room-spin').hidden = state.status !== 'active' || !elim;
   $('game-room-end').hidden = state.status === 'finished';
   if (state.status === 'lobby') $('game-room-waiting').textContent = 'شارك رمز الغرفة مع اللاعبين، ثم ابدأ الجولة.';
