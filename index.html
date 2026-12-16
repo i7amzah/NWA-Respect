@@ -497,7 +497,6 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
     <div class="eyebrow">07 / NWA ARCHIVE</div>
     <h2 class="archive-heading"><svg class="nwa-archive-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h16v4H4zM5.5 8.5v11h13v-11M9 12h6m-6 3h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>أرشيف NWA</h2>
     <p>سجل يوثق أبرز محطات NWA وذكرياتها وإنجازاتها، وجميع تفاصيل كل محطة ظاهرة أمامك مباشرة.</p>
-    <div class="nwa-round-entry"><a class="btn" href="./event.html">دخول جولة NWA</a><p>ادخل إلى الجولة مباشرة من موقع العصابة.</p></div>
     <div id="nwa-archive-cover" class="nwa-archive-cover" hidden></div>
   </div>
   <div class="nwa-timeline-shell"><div class="nwa-timeline-arrows" aria-label="التنقل في الأرشيف"><button class="nwa-timeline-arrow" type="button" data-timeline-direction="next" aria-label="المحطة التالية" title="التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="nwa-timeline-arrow" type="button" data-timeline-direction="previous" aria-label="المحطة السابقة" title="السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="nwa-timeline" aria-label="أرشيف NWA" tabindex="0">
@@ -582,9 +581,7 @@ if(url && key && !key.includes('PASTE_')) {
     const c=data.content;
     const eventState=({available:{label:'متاحة الآن',color:'#83e6a1'},closed:{label:'مغلقة الآن',color:'#ff6b6b'},none:{label:'لا توجد فعاليات الآن',color:'#ffffff'}})[c.eventStatus]||{label:'لا توجد فعاليات الآن',color:'#ffffff'};
     const eventStatusNode=document.getElementById('nwa-event-status');
-    const eventEntryLink=document.querySelector('#nwa-round-entry a.btn');
     if(eventStatusNode){eventStatusNode.textContent=eventState.label;eventStatusNode.style.color=eventState.color;eventStatusNode.dataset.status=c.eventStatus||'none';}
-    if(eventEntryLink)eventEntryLink.hidden=(c.eventStatus||'none')!=='available';
     const about=document.querySelector('#about .about-card p'); if(about && c.about) about.textContent=c.about;
     const hi=document.querySelector('#history .section-head p'); if(hi && c.historyIntro) hi.textContent=c.historyIntro;
     const archiveCover=document.getElementById('nwa-archive-cover');
