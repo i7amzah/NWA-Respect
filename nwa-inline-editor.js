@@ -66,7 +66,7 @@ archiveLaunch.textContent='تعديل صور أرشيف NWA';
 const eventAdminLaunch=document.createElement('button');
 eventAdminLaunch.id='nwa-event-admin-launch';
 eventAdminLaunch.type='button';
-eventAdminLaunch.innerHTML='<img src="./intro-logo.png.jpg" alt="NWA"><span>إدارة ساحة الألعاب</span>';
+eventAdminLaunch.textContent='إدارة ساحة الألعاب';
 const suggestionsLaunch=document.createElement('button');
 suggestionsLaunch.id='nwa-suggestions-admin-launch';
 suggestionsLaunch.type='button';
