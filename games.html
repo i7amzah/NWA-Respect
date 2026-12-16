@@ -115,6 +115,14 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 @media(max-width:560px){.gate-card{padding:22px 18px}.channel-strip{align-items:flex-start;flex-direction:column}.stream-head{flex-direction:column;gap:4px}}
 
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+
+.game-admin{display:none;width:min(1040px,92%);margin:0 auto 50px;padding:24px;border:1px solid #46515a;border-radius:16px;background:linear-gradient(145deg,#171d22,#0b0f12);box-shadow:0 18px 55px #0008}
+.game-admin.open{display:block}.game-admin h2{margin:0 0 8px;font-size:24px}.game-admin p{color:#9da8b1;font-size:12px;line-height:1.9}
+.game-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.game-admin-item{padding:15px;border:1px solid #343e46;border-radius:10px;background:#0b1013}
+.game-admin label{display:block;margin:9px 0 5px;color:#c4cdd4;font-size:11px}.game-admin input,.game-admin textarea,.game-admin select{width:100%;padding:10px;border:1px solid #414c55;border-radius:7px;background:#080b0d;color:#f4f6f8;font:inherit}
+.game-admin textarea{min-height:65px;resize:vertical}.game-admin-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.game-admin button{padding:10px 16px;border:1px solid #c2cbd2;border-radius:7px;background:#c2cbd2;color:#080a0c;font-weight:800;cursor:pointer}.game-admin button.secondary{background:#202830;color:#e3e9ed;border-color:#48545e}
+.game-admin-status{min-height:22px;margin-top:12px;color:#c3cdd4;font-size:12px}.game-admin-login{max-width:430px}.game-admin-login input{margin:6px 0 12px}
+@media(max-width:650px){.game-admin-grid{grid-template-columns:1fr}.game-admin{padding:17px}}
 </style>
 </head>
 <body>
@@ -146,9 +154,36 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 <article class="game"><div class="art"><span class="art-label">06 / FASTEST</span><svg viewBox="0 0 240 160" fill="none" aria-hidden="true"><path d="M53 47h89a28 28 0 0 1 0 56H53a28 28 0 0 1 0-56Z" stroke="#d2dbe1" stroke-width="2"/><path d="M80 65h58m-58 20h36" stroke="#81909b" stroke-width="4" stroke-linecap="round"/><path d="m157 35 28-14m-22 35 37-3m-38 22 30 12" stroke="#c8d2d9" stroke-width="3" stroke-linecap="round"/><circle cx="185" cy="105" r="18" stroke="#dce4e9" stroke-width="2"/><path d="m178 105 5 5 10-12" stroke="#dce4e9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="game-body"><div class="game-top"><h3>الأسرع</h3><span class="pill">قريباً</span></div><p>أول إجابة صحيحة تحصد النقطة، والسؤال التالي يبدأ تلقائياً.</p><button class="game-link secondary" data-coming="الأسرع">قريباً</button></div></article>
 </section>
 </main>
+<section class="game-admin" id="game-admin">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div class="eyebrow">NWA ADMINISTRATION</div><h2>إدارة ساحة الألعاب</h2><p>تحكم بأسماء الألعاب ووصفها وحالتها. التعديلات تنعكس على صفحة الساحة للزوار.</p></div><a class="back" href="./games.html">العودة للساحة</a></div>
+<div class="game-admin-login" id="game-admin-login"><label for="game-admin-email">البريد الإلكتروني للإدارة</label><input id="game-admin-email" type="email" autocomplete="username"><label for="game-admin-password">كلمة المرور</label><input id="game-admin-password" type="password" autocomplete="current-password"><button id="game-admin-login-btn" type="button">تسجيل الدخول</button></div>
+<div id="game-admin-editor" hidden><div class="game-admin-grid" id="game-admin-fields"></div><div class="game-admin-actions"><button id="game-admin-save" type="button">حفظ التعديلات</button><button class="secondary" id="game-admin-reload" type="button">إعادة تحميل</button><button class="secondary" id="game-admin-logout" type="button">تسجيل الخروج</button></div></div><div class="game-admin-status" id="game-admin-status" role="status"></div></section>
 <footer><strong>NWA ARENA</strong>بتصميم i7 - i7amZzah</footer>
 <div id="notice" role="dialog" aria-modal="true" aria-labelledby="notice-title"><div class="notice-box"><div class="notice-icon">✦</div><h3 id="notice-title">اللعبة قيد التجهيز</h3><p id="notice-text">نعمل على تجهيز هذه اللعبة لتكون لها واجهتها ونظامها الخاص.</p><button id="notice-close" type="button">تمام</button></div></div>
 <script src="./nwa-config.js"></script>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const adminQuery=new URLSearchParams(location.search).get('panel')==='admin',root=document.getElementById('game-admin'),statusBox=document.getElementById('game-admin-status');
+const say=s=>{statusBox.textContent=s};let db=null,content={},entries=[];
+const defaults=[
+{title:'معلومات عامة',description:'أسئلة متنوعة، نقاط وترتيب مباشر بين المشاركين.',status:'متاحة'},
+{title:'أعلام الدول',description:'شاهد العلم، اعرف الدولة، واجمع النقاط مع كل إجابة صحيحة.',status:'قريباً'},
+{title:'روليت الإقصاء',description:'اختيار عشوائي تفاعلي بين اللاعبين، وقرارات تغيّر مجرى الجولة.',status:'قريباً'},
+{title:'الكراسي',description:'جولات سريعة، موسيقى، ومنافسة حتى يبقى الفائز الأخير.',status:'قريباً'},
+{title:'كرة القدم',description:'أسئلة ومواجهات كروية وتحديات معرفة بين المشجعين.',status:'قريباً'},
+{title:'الأسرع',description:'أول إجابة صحيحة تحصد النقطة، والسؤال التالي يبدأ تلقائياً.',status:'قريباً'}];
+function renderCards(list){document.querySelectorAll('.games .game').forEach((card,i)=>{const x=list[i]||defaults[i];if(!x)return;card.querySelector('h3').textContent=x.title;card.querySelector('.game-body p').textContent=x.description;card.querySelector('.pill').textContent=x.status;});}
+function draw(){const box=document.getElementById('game-admin-fields');box.replaceChildren();entries.forEach((x,i)=>{const w=document.createElement('div');w.className='game-admin-item';const h=document.createElement('strong');h.textContent='اللعبة '+(i+1);w.append(h);
+for(const [key,label,tag] of [['title','اسم اللعبة','input'],['description','وصف اللعبة','textarea'],['status','الحالة','select']]){const l=document.createElement('label');l.textContent=label;const el=document.createElement(tag);el.dataset.field=key;el.dataset.index=i;if(key==='status'){['متاحة','قريباً'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.append(o)});}el.value=x[key]||'';w.append(l,el);}box.append(w);});}
+function collect(){document.querySelectorAll('#game-admin-fields [data-field]').forEach(el=>entries[+el.dataset.index][el.dataset.field]=el.value.trim());}
+async function load(){const {data,error}=await db.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;content=data?.content||{};const saved=content.gameHub?.games;entries=Array.isArray(saved)&&saved.length===defaults.length?saved.map((x,i)=>({...defaults[i],...x})):defaults.map(x=>({...x}));draw();renderCards(entries);say('تم تحميل إعدادات ساحة الألعاب.');}
+const url=window.NWA_SUPABASE_URL,key=window.NWA_SUPABASE_PUBLISHABLE_KEY;if(url&&key)db=createClient(url,key);
+if(adminQuery){root.classList.add('open');document.getElementById('intro').classList.add('hide');document.getElementById('channel-gate').classList.remove('show');document.body.style.overflow='auto';if(!db)say('إعداد الاتصال بقاعدة البيانات غير مكتمل.');else{const {data}=await db.auth.getSession();if(data.session){document.getElementById('game-admin-login').hidden=true;document.getElementById('game-admin-editor').hidden=false;try{await load()}catch(e){say('تعذر التحميل: '+e.message)}}}
+document.getElementById('game-admin-login-btn').addEventListener('click',async()=>{const b=document.getElementById('game-admin-login-btn');b.disabled=true;say('جارٍ تسجيل الدخول...');try{const {error}=await db.auth.signInWithPassword({email:document.getElementById('game-admin-email').value.trim(),password:document.getElementById('game-admin-password').value});if(error)throw error;document.getElementById('game-admin-login').hidden=true;document.getElementById('game-admin-editor').hidden=false;await load()}catch(e){say('تعذر تسجيل الدخول: '+e.message)}finally{b.disabled=false}});
+document.getElementById('game-admin-save').addEventListener('click',async()=>{collect();const b=document.getElementById('game-admin-save');b.disabled=true;say('جارٍ حفظ التعديلات...');try{const {error}=await db.from('nwa_content').upsert({id:1,content:{...content,gameHub:{...(content.gameHub||{}),games:entries}}},{onConflict:'id'});if(error)throw error;content={...content,gameHub:{...(content.gameHub||{}),games:entries}};renderCards(entries);say('تم حفظ إعدادات ساحة الألعاب بنجاح.')}catch(e){say('فشل الحفظ: '+e.message)}finally{b.disabled=false}});
+document.getElementById('game-admin-reload').addEventListener('click',()=>load().catch(e=>say('تعذر التحميل: '+e.message)));document.getElementById('game-admin-logout').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
+}else if(db){try{const {data}=await db.from('nwa_content').select('content').eq('id',1).maybeSingle();if(data?.content?.gameHub?.games)renderCards(data.content.gameHub.games)}catch(_){}}
+</script>
 <script>
 const intro=document.getElementById('intro');
 const gate=document.getElementById('channel-gate');
