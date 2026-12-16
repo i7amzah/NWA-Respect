@@ -168,6 +168,12 @@ const enterIntro=()=>{intro.classList.add('hide');showGate();};
 document.body.style.overflow='hidden';
 window.setTimeout(enterIntro,2300);
 intro.addEventListener('click',enterIntro);
+document.addEventListener('keydown',event=>{
+  if(event.code==='Space' && !intro.classList.contains('hide')){
+    event.preventDefault();
+    enterIntro();
+  }
+});
 function activateLocalChannel(username){
   connectionNote.textContent='';connectionNote.classList.remove('visible');
   currentUsername=username;
