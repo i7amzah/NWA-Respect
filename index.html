@@ -356,6 +356,10 @@ footer{padding:38px 7%;background:#080a0b;border-top:1px solid #ffffff18}
 
 <style>
 .nwa-archive-cover{max-width:820px;margin:0 auto 26px;border:1px solid #c2c8ce40;border-radius:12px;overflow:hidden;background:#101417;box-shadow:0 14px 38px #0005}
+.nwa-round-entry{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:20px 0 28px;padding:16px 18px;border:1px solid #c2c8ce2b;border-radius:10px;background:linear-gradient(145deg,#171c20,#0c0f11)}
+.nwa-round-entry .btn{white-space:nowrap}
+.nwa-round-entry p{margin:0;color:#aeb7bf;font-size:12px;line-height:1.8}
+@media(max-width:760px){.nwa-round-entry{gap:10px;padding:14px}.nwa-round-entry .btn{width:100%;justify-content:center}.nwa-round-entry p{width:100%}}
 .nwa-archive-cover img{display:block;width:100%;max-height:420px;object-fit:cover}
 @media(max-width:760px){.nwa-archive-cover{margin:0 auto 20px;border-radius:9px}.nwa-archive-cover img{max-height:280px}}
 .nwa-archive-icon{width:18px;height:18px;flex:0 0 18px;display:inline-block;vertical-align:middle;color:#c2c8ce;margin-left:9px}
@@ -493,6 +497,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
     <div class="eyebrow">07 / NWA ARCHIVE</div>
     <h2 class="archive-heading"><svg class="nwa-archive-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h16v4H4zM5.5 8.5v11h13v-11M9 12h6m-6 3h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>أرشيف NWA</h2>
     <p>سجل يوثق أبرز محطات NWA وذكرياتها وإنجازاتها، وجميع تفاصيل كل محطة ظاهرة أمامك مباشرة.</p>
+    <div class="nwa-round-entry"><a class="btn" href="./event.html">دخول جولة NWA</a><p>ادخل إلى الجولة مباشرة من موقع العصابة.</p></div>
     <div id="nwa-archive-cover" class="nwa-archive-cover" hidden></div>
   </div>
   <div class="nwa-timeline-shell"><div class="nwa-timeline-arrows" aria-label="التنقل في الأرشيف"><button class="nwa-timeline-arrow" type="button" data-timeline-direction="next" aria-label="المحطة التالية" title="التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="nwa-timeline-arrow" type="button" data-timeline-direction="previous" aria-label="المحطة السابقة" title="السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="nwa-timeline" aria-label="أرشيف NWA" tabindex="0">
