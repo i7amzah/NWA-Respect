@@ -1,0 +1,4 @@
+project_id = "nwa-respect"
+
+[functions.kick-webhook]
+verify_jwt = false
