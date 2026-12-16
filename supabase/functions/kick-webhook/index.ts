@@ -135,11 +135,6 @@ async function processMessage(event: any) {
   const correctText = String(question.options[correctIndex] ?? "");
   if (!correctText || normalizeAnswer(content) !== normalizeAnswer(correctText)) return;
 
-  const players = await rest(
-    "nwa_event_players?select=id&kick_user_id=eq." + encodeURIComponent(kickId) + "&limit=1",
-  );
-  if (!players?.length) return;
-
   const { error } = await db.rpc("submit_nwa_event_answer", {
     p_player_id: players[0].id,
     p_question_index: questionIndex,
