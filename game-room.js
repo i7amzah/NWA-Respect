@@ -7,7 +7,7 @@ const db = window.NWA_SUPABASE_URL && window.NWA_SUPABASE_PUBLISHABLE_KEY
 const games = {
   general: { title: 'معلومات عامة', kind: 'quiz' },
   flags: { title: 'أعلام الدول', kind: 'quiz' },
-  roulette: { title: 'روليت الإقصاء', kind: 'elimination' },
+  draw: { title: 'قرعة الإقصاء', kind: 'elimination' },
   chairs: { title: 'الكراسي', kind: 'elimination' },
   football: { title: 'كرة القدم', kind: 'quiz' },
   fastest: { title: 'الأسرع', kind: 'quiz' }
@@ -96,7 +96,7 @@ async function callGameApi(action, payload = {}) {
 function openModal(game) {
   selectedGame = games[game] ? game : 'general';
   $('game-room-title').textContent = games[selectedGame].title;
-  $('game-room-description').textContent = selectedGame === 'roulette' || selectedGame === 'chairs'
+  $('game-room-description').textContent = selectedGame === 'draw' || selectedGame === 'chairs'
     ? 'ادخلوا الغرفة، ثم يبدأ المضيف جولات اختيار عشوائي آمنة بلا رهانات.'
     : 'أنشئ غرفة وشارك رمزها مع اللاعبين، أو أدخل رمز غرفة موجودة.';
   $('game-room-code-input').value = '';
@@ -146,6 +146,7 @@ async function createRoom() {
     const data = await callGameApi('create', {
       p_game_type: selectedGame,
       p_host_token: token,
+      p_channel_username: window.NWA_ACTIVE_KICK_CHANNEL || '',
       p_title: $('game-room-host-title').value.trim() || ('جولة ' + games[selectedGame].title),
       p_questions: questions,
       p_answer_keys: keys
@@ -209,7 +210,7 @@ function renderRoom(state) {
     const empty = document.createElement('p'); empty.className = 'game-room-muted'; empty.textContent = 'بانتظار انضمام اللاعبين…';
     $('game-room-player-list').append(empty);
   }
-  const elim = ['roulette','chairs'].includes(state.game_type);
+  const elim = ['draw','chairs'].includes(state.game_type);
   $('game-room-quiz-area').hidden = elim || state.status !== 'active';
   $('game-room-elimination-area').hidden = !elim || state.status !== 'active';
   $('game-room-waiting').hidden = state.status !== 'lobby';
