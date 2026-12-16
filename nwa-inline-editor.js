@@ -65,7 +65,7 @@ archiveLaunch.textContent='تعديل صور أرشيف NWA';
 const eventAdminLaunch=document.createElement('button');
 eventAdminLaunch.id='nwa-event-admin-launch';
 eventAdminLaunch.type='button';
-eventAdminLaunch.textContent='إدارة الفعالية';
+eventAdminLaunch.textContent='إدارة ساحة الألعاب';
 const suggestionsLaunch=document.createElement('button');
 suggestionsLaunch.id='nwa-suggestions-admin-launch';
 suggestionsLaunch.type='button';
@@ -157,7 +157,7 @@ archiveLaunch.addEventListener('click',()=>{
   requestAnimationFrame(()=>$('e-timeline-images-title').scrollIntoView({behavior:'smooth',block:'start'}));
  }else status(cfg?'سجّل دخول الإدارة، وبعدها بنفتح لك صور محطات الخط الزمني مباشرة.':'إعداد الاتصال غير مكتمل.');
 });
-eventAdminLaunch.addEventListener('click',()=>{window.location.href='./event.html?panel=admin';});
+eventAdminLaunch.addEventListener('click',()=>{window.location.href='./games.html?panel=admin';});
 suggestionsLaunch.addEventListener('click',async()=>{
  suggestionsPanel.classList.add('open');
  $('nwa-suggestions-status').textContent=cfg?'':'إعداد الاتصال غير مكتمل.';
