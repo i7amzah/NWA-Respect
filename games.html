@@ -123,6 +123,36 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 .game-admin textarea{min-height:65px;resize:vertical}.game-admin-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.game-admin button{padding:10px 16px;border:1px solid #c2cbd2;border-radius:7px;background:#c2cbd2;color:#080a0c;font-weight:800;cursor:pointer}.game-admin button.secondary{background:#202830;color:#e3e9ed;border-color:#48545e}
 .game-admin-status{min-height:22px;margin-top:12px;color:#c3cdd4;font-size:12px}.game-admin-login{max-width:430px}.game-admin-login input{margin:6px 0 12px}
 @media(max-width:650px){.game-admin-grid{grid-template-columns:1fr}.game-admin{padding:17px}}
+
+.game-room-modal{position:fixed;inset:0;z-index:120;display:none;place-items:center;padding:16px;background:#020405df;backdrop-filter:blur(12px);overflow:auto}
+.game-room-modal.show{display:grid}
+.game-room-card{width:min(760px,100%);max-height:min(90vh,900px);overflow:auto;padding:22px;border:1px solid #7d899355;border-radius:16px;background:linear-gradient(145deg,#1a2229,#090d10 78%);box-shadow:0 28px 90px #000d}
+.game-room-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.game-room-head h2{margin:0;font-size:23px}
+.game-room-close{width:38px;height:38px;padding:0;border:1px solid #52606b;border-radius:8px;background:#151c21;color:#e8edf1;font-size:20px}
+.game-room-muted{color:#9ba8b2;font-size:12px;line-height:1.9;margin:7px 0 15px}
+.game-room-field{display:grid;gap:6px;margin:12px 0}
+.game-room-field label{color:#c9d2d9;font-size:12px}
+.game-room-field input{width:100%;height:44px;border:1px solid #52606b;border-radius:8px;background:#080c0f;color:#fff;padding:0 12px;font:600 13px Cairo,Arial;outline:none}
+.game-room-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.game-room-actions button,.game-room-primary{min-height:42px;padding:9px 15px;border:1px solid #c2cbd2;border-radius:8px;background:#c2cbd2;color:#080b0d;font:800 12px Cairo,Arial;cursor:pointer}
+.game-room-actions button.secondary{background:#202930;color:#e3e9ed;border-color:#4c5963}
+.game-room-actions button:disabled{opacity:.5;cursor:wait}
+.game-room-live-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(210px,.8fr);gap:13px;margin-top:14px}
+.game-room-panel{border:1px solid #36414a;border-radius:11px;background:#0d1216;padding:14px;min-width:0}
+.game-room-panel h3{margin:0 0 10px;font-size:14px}
+.game-room-code{font:900 26px Arial,sans-serif;letter-spacing:6px;color:#e3e9ed;direction:ltr;display:inline-block}
+.game-room-player-list{display:grid;gap:7px;max-height:260px;overflow:auto}
+.game-room-player{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid #303b44;border-radius:7px;background:#131a20;color:#dce3e8;font-size:12px}
+.game-room-player strong{color:#c2cbd2;white-space:nowrap}
+.game-room-question{font-size:19px;font-weight:900;line-height:1.8;margin:12px 0}
+.game-room-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.game-room-option{min-height:43px;padding:9px;border:1px solid #495660;border-radius:8px;background:#202930;color:#f1f4f6;font:700 12px Cairo,Arial;text-align:right;cursor:pointer}
+.game-room-option:disabled{opacity:.55;cursor:default}
+.game-room-note{min-height:24px;margin-top:12px;color:#c5d0d8;font-size:12px;line-height:1.8}
+.game-room-state{padding:12px;border:1px solid #3d4851;border-radius:8px;background:#151d23;color:#d5dee5;font-size:12px;line-height:1.9;margin:10px 0}
+@media(max-width:620px){.game-room-card{padding:16px}.game-room-live-grid{grid-template-columns:1fr}.game-room-options{grid-template-columns:1fr}.game-room-head h2{font-size:19px}.game-room-code{font-size:23px}}
+
 </style>
 </head>
 <body>
@@ -146,18 +176,55 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 <p class="connection-note" id="connection-note" role="status" aria-live="polite"></p><section class="stream-panel" id="stream-panel"><div class="stream-head"><strong>بث KICK المختار</strong><span id="stream-caption">مشاهدة البث المباشر</span></div><iframe id="kick-player" title="بث قناة KICK" allow="autoplay; fullscreen" allowfullscreen></iframe></section>
 <div class="section-head"><div><h2>اختر لعبتك</h2><p>ألعاب وتحديات تفاعلية داخل مجتمع NWA.</p></div><div class="counter">NWA GAME HUB</div></div>
 <section class="games" aria-label="قائمة الألعاب">
-<article class="game"><div class="art"><span class="art-label">01 / QUIZ</span><svg viewBox="0 0 240 160" fill="none" aria-hidden="true"><path d="M120 17c-35 0-63 27-63 61s28 61 63 61 63-27 63-61-28-61-63-61Z" stroke="#cbd4dc" stroke-width="2"/><path d="M120 35c-24 0-43 19-43 43s19 43 43 43 43-19 43-43-19-43-43-43Z" stroke="#7f8e99" stroke-width="1.5"/><path d="M107 61c2-10 25-13 29 1 4 13-15 16-15 28" stroke="#e6edf2" stroke-width="6" stroke-linecap="round"/><circle cx="121" cy="105" r="4" fill="#e6edf2"/><path d="m37 36 8 8m150 73 8 8M42 118l8-8m140-70 8-8" stroke="#71808b" stroke-width="2" stroke-linecap="round"/></svg></div><div class="game-body"><div class="game-top"><h3>معلومات عامة</h3><span class="pill">متاحة</span></div><p>أسئلة متنوعة، نقاط وترتيب مباشر بين المشاركين.</p><a class="game-link" href="./event.html">دخول اللعبة <span>←</span></a></div></article>
-<article class="game"><div class="art"><span class="art-label">02 / FLAGS</span><svg viewBox="0 0 240 160" fill="none" aria-hidden="true"><path d="M78 132V24" stroke="#d5dde3" stroke-width="5" stroke-linecap="round"/><path d="M82 29h93l-16 24 16 24H82" fill="#c4cdd4" fill-opacity=".16" stroke="#d4dde4" stroke-width="2" stroke-linejoin="round"/><path d="M82 43h82M82 57h82" stroke="#9eabb5" stroke-width="8"/><circle cx="183" cy="111" r="22" stroke="#9eabb5" stroke-width="2"/><path d="m174 111 7 7 13-15" stroke="#e2e9ee" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="game-body"><div class="game-top"><h3>أعلام الدول</h3><span class="pill">قريباً</span></div><p>شاهد العلم، اعرف الدولة، واجمع النقاط مع كل إجابة صحيحة.</p><button class="game-link secondary" data-coming="أعلام الدول">قريباً</button></div></article>
-<article class="game"><div class="art"><span class="art-label">03 / ELIMINATION</span><svg viewBox="0 0 240 160" fill="none" aria-hidden="true"><circle cx="120" cy="80" r="59" stroke="#cbd4dc" stroke-width="2"/><circle cx="120" cy="80" r="43" stroke="#7d8b96" stroke-width="1.5" stroke-dasharray="5 5"/><path d="M120 21v59l48 34" stroke="#e0e7ec" stroke-width="3" stroke-linecap="round"/><path d="m120 80 0-59a59 59 0 0 1 51 30Z" fill="#d0d9df" fill-opacity=".25"/><path d="M120 80 171 51a59 59 0 0 1 8 54Z" fill="#9eabb5" fill-opacity=".23"/><path d="M120 80 179 105a59 59 0 0 1-36 32Z" fill="#d0d9df" fill-opacity=".18"/><circle cx="120" cy="80" r="8" fill="#e6edf2"/><path d="M120 13v13" stroke="#e6edf2" stroke-width="4" stroke-linecap="round"/></svg></div><div class="game-body"><div class="game-top"><h3>روليت الإقصاء</h3><span class="pill">قريباً</span></div><p>اختيار عشوائي تفاعلي بين اللاعبين، وقرارات تغيّر مجرى الجولة.</p><button class="game-link secondary" data-coming="روليت الإقصاء">قريباً</button></div></article>
-<article class="game"><div class="art"><span class="art-label">04 / MUSICAL CHAIRS</span><svg viewBox="0 0 240 160" fill="none" aria-hidden="true"><g stroke="#d1dae1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M57 50v38h36V50c0-8-7-13-18-13S57 42 57 50Z"/><path d="M57 88v28m36-28v28M52 88h46"/><path d="M145 50v38h36V50c0-8-7-13-18-13s-18 5-18 13Z"/><path d="M145 88v28m36-28v28m-41-28h46"/></g><path d="M112 33v89" stroke="#778792" stroke-width="2" stroke-dasharray="4 6"/><path d="m103 47 9-14 9 14" stroke="#aebbc5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="game-body"><div class="game-top"><h3>الكراسي</h3><span class="pill">قريباً</span></div><p>جولات سريعة، موسيقى، ومنافسة حتى يبقى الفائز الأخير.</p><button class="game-link secondary" data-coming="الكراسي">قريباً</button></div></article>
-<article class="game"><div class="art"><span class="art-label">05 / FOOTBALL</span><svg viewBox="0 0 240 160" fill="none" aria-hidden="true"><circle cx="120" cy="80" r="58" stroke="#cbd4dc" stroke-width="2"/><path d="m120 46 21 15-8 25h-26l-8-25 21-15Z" fill="#dce4e9" fill-opacity=".2" stroke="#e1e8ed" stroke-width="2"/><path d="m120 46-7-23m28 38 24-8m-32 33 14 22m-40-22-14 22m6-47-24-8" stroke="#aeb9c2" stroke-width="2"/><path d="M64 44c-14 15-14 37-8 52m128-52c14 15 14 37 8 52" stroke="#7f8c96" stroke-width="2" stroke-linecap="round"/></svg></div><div class="game-body"><div class="game-top"><h3>كرة القدم</h3><span class="pill">قريباً</span></div><p>أسئلة ومواجهات كروية وتحديات معرفة بين المشجعين.</p><button class="game-link secondary" data-coming="كرة القدم">قريباً</button></div></article>
-<article class="game"><div class="art"><span class="art-label">06 / FASTEST</span><svg viewBox="0 0 240 160" fill="none" aria-hidden="true"><path d="M53 47h89a28 28 0 0 1 0 56H53a28 28 0 0 1 0-56Z" stroke="#d2dbe1" stroke-width="2"/><path d="M80 65h58m-58 20h36" stroke="#81909b" stroke-width="4" stroke-linecap="round"/><path d="m157 35 28-14m-22 35 37-3m-38 22 30 12" stroke="#c8d2d9" stroke-width="3" stroke-linecap="round"/><circle cx="185" cy="105" r="18" stroke="#dce4e9" stroke-width="2"/><path d="m178 105 5 5 10-12" stroke="#dce4e9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="game-body"><div class="game-top"><h3>الأسرع</h3><span class="pill">قريباً</span></div><p>أول إجابة صحيحة تحصد النقطة، والسؤال التالي يبدأ تلقائياً.</p><button class="game-link secondary" data-coming="الأسرع">قريباً</button></div></article>
+<article class="game"><div class="art"><span class="art-label">01 / QUIZ</span><svg viewBox="0 0 240 160" fill="none" aria-hidden="true"><path d="M120 17c-35 0-63 27-63 61s28 61 63 61 63-27 63-61-28-61-63-61Z" stroke="#cbd4dc" stroke-width="2"/><path d="M120 35c-24 0-43 19-43 43s19 43 43 43 43-19 43-43-19-43-43-43Z" stroke="#7f8e99" stroke-width="1.5"/><path d="M107 61c2-10 25-13 29 1 4 13-15 16-15 28" stroke="#e6edf2" stroke-width="6" stroke-linecap="round"/><circle cx="121" cy="105" r="4" fill="#e6edf2"/><path d="m37 36 8 8m150 73 8 8M42 118l8-8m140-70 8-8" stroke="#71808b" stroke-width="2" stroke-linecap="round"/></svg></div><div class="game-body"><div class="game-top"><h3>معلومات عامة</h3><span class="pill">متاحة</span></div><p>أسئلة متنوعة، نقاط وترتيب مباشر بين المشاركين.</p><button class="game-link" data-game="general" type="button">دخول اللعبة ←</button></div></article>
+<article class="game"><div class="art"><span class="art-label">02 / FLAGS</span><svg viewBox="0 0 240 160" fill="none" aria-hidden="true"><path d="M78 132V24" stroke="#d5dde3" stroke-width="5" stroke-linecap="round"/><path d="M82 29h93l-16 24 16 24H82" fill="#c4cdd4" fill-opacity=".16" stroke="#d4dde4" stroke-width="2" stroke-linejoin="round"/><path d="M82 43h82M82 57h82" stroke="#9eabb5" stroke-width="8"/><circle cx="183" cy="111" r="22" stroke="#9eabb5" stroke-width="2"/><path d="m174 111 7 7 13-15" stroke="#e2e9ee" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="game-body"><div class="game-top"><h3>أعلام الدول</h3><span class="pill">قريباً</span></div><p>شاهد العلم، اعرف الدولة، واجمع النقاط مع كل إجابة صحيحة.</p><button class="game-link" data-game="flags" type="button">دخول اللعبة ←</button></div></article>
+<article class="game"><div class="art"><span class="art-label">03 / ELIMINATION</span><svg viewBox="0 0 240 160" fill="none" aria-hidden="true"><circle cx="120" cy="80" r="59" stroke="#cbd4dc" stroke-width="2"/><circle cx="120" cy="80" r="43" stroke="#7d8b96" stroke-width="1.5" stroke-dasharray="5 5"/><path d="M120 21v59l48 34" stroke="#e0e7ec" stroke-width="3" stroke-linecap="round"/><path d="m120 80 0-59a59 59 0 0 1 51 30Z" fill="#d0d9df" fill-opacity=".25"/><path d="M120 80 171 51a59 59 0 0 1 8 54Z" fill="#9eabb5" fill-opacity=".23"/><path d="M120 80 179 105a59 59 0 0 1-36 32Z" fill="#d0d9df" fill-opacity=".18"/><circle cx="120" cy="80" r="8" fill="#e6edf2"/><path d="M120 13v13" stroke="#e6edf2" stroke-width="4" stroke-linecap="round"/></svg></div><div class="game-body"><div class="game-top"><h3>روليت الإقصاء</h3><span class="pill">قريباً</span></div><p>اختيار عشوائي تفاعلي بين اللاعبين، وقرارات تغيّر مجرى الجولة.</p><button class="game-link" data-game="roulette" type="button">دخول اللعبة ←</button></div></article>
+<article class="game"><div class="art"><span class="art-label">04 / MUSICAL CHAIRS</span><svg viewBox="0 0 240 160" fill="none" aria-hidden="true"><g stroke="#d1dae1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M57 50v38h36V50c0-8-7-13-18-13S57 42 57 50Z"/><path d="M57 88v28m36-28v28M52 88h46"/><path d="M145 50v38h36V50c0-8-7-13-18-13s-18 5-18 13Z"/><path d="M145 88v28m36-28v28m-41-28h46"/></g><path d="M112 33v89" stroke="#778792" stroke-width="2" stroke-dasharray="4 6"/><path d="m103 47 9-14 9 14" stroke="#aebbc5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="game-body"><div class="game-top"><h3>الكراسي</h3><span class="pill">قريباً</span></div><p>جولات سريعة، موسيقى، ومنافسة حتى يبقى الفائز الأخير.</p><button class="game-link" data-game="chairs" type="button">دخول اللعبة ←</button></div></article>
+<article class="game"><div class="art"><span class="art-label">05 / FOOTBALL</span><svg viewBox="0 0 240 160" fill="none" aria-hidden="true"><circle cx="120" cy="80" r="58" stroke="#cbd4dc" stroke-width="2"/><path d="m120 46 21 15-8 25h-26l-8-25 21-15Z" fill="#dce4e9" fill-opacity=".2" stroke="#e1e8ed" stroke-width="2"/><path d="m120 46-7-23m28 38 24-8m-32 33 14 22m-40-22-14 22m6-47-24-8" stroke="#aeb9c2" stroke-width="2"/><path d="M64 44c-14 15-14 37-8 52m128-52c14 15 14 37 8 52" stroke="#7f8c96" stroke-width="2" stroke-linecap="round"/></svg></div><div class="game-body"><div class="game-top"><h3>كرة القدم</h3><span class="pill">قريباً</span></div><p>أسئلة ومواجهات كروية وتحديات معرفة بين المشجعين.</p><button class="game-link" data-game="football" type="button">دخول اللعبة ←</button></div></article>
+<article class="game"><div class="art"><span class="art-label">06 / FASTEST</span><svg viewBox="0 0 240 160" fill="none" aria-hidden="true"><path d="M53 47h89a28 28 0 0 1 0 56H53a28 28 0 0 1 0-56Z" stroke="#d2dbe1" stroke-width="2"/><path d="M80 65h58m-58 20h36" stroke="#81909b" stroke-width="4" stroke-linecap="round"/><path d="m157 35 28-14m-22 35 37-3m-38 22 30 12" stroke="#c8d2d9" stroke-width="3" stroke-linecap="round"/><circle cx="185" cy="105" r="18" stroke="#dce4e9" stroke-width="2"/><path d="m178 105 5 5 10-12" stroke="#dce4e9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="game-body"><div class="game-top"><h3>الأسرع</h3><span class="pill">قريباً</span></div><p>أول إجابة صحيحة تحصد النقطة، والسؤال التالي يبدأ تلقائياً.</p><button class="game-link" data-game="fastest" type="button">دخول اللعبة ←</button></div></article>
 </section>
 </main>
 <section class="game-admin" id="game-admin">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div class="eyebrow">NWA ADMINISTRATION</div><h2>إدارة ساحة الألعاب</h2><p>تحكم بأسماء الألعاب ووصفها وحالتها. التعديلات تنعكس على صفحة الساحة للزوار.</p></div><a class="back" href="./games.html">العودة للساحة</a></div>
 <div class="game-admin-login" id="game-admin-login"><label for="game-admin-email">البريد الإلكتروني للإدارة</label><input id="game-admin-email" type="email" autocomplete="username"><label for="game-admin-password">كلمة المرور</label><input id="game-admin-password" type="password" autocomplete="current-password"><button id="game-admin-login-btn" type="button">تسجيل الدخول</button></div>
 <div id="game-admin-editor" hidden><div class="game-admin-grid" id="game-admin-fields"></div><div class="game-admin-actions"><button id="game-admin-save" type="button">حفظ التعديلات</button><button class="secondary" id="game-admin-reload" type="button">إعادة تحميل</button><button class="secondary" id="game-admin-logout" type="button">تسجيل الخروج</button></div></div><div class="game-admin-status" id="game-admin-status" role="status"></div></section>
+<div class="game-room-modal" id="game-room-modal" role="dialog" aria-modal="true" aria-labelledby="game-room-title">
+<div class="game-room-card">
+  <div class="game-room-head"><div><div class="eyebrow">NWA MULTIPLAYER ARENA</div><h2 id="game-room-title">معلومات عامة</h2></div><button class="game-room-close" id="game-room-close" type="button" aria-label="إغلاق">×</button></div>
+  <p class="game-room-muted" id="game-room-description">أنشئ غرفة وشارك رمزها مع اللاعبين.</p>
+  <section id="game-room-choice">
+    <div class="game-room-field"><label for="game-room-host-title">اسم الجولة</label><input id="game-room-host-title" maxlength="60" value="جولة NWA"></div>
+    <div class="game-room-actions"><button id="game-room-create" type="button">إنشاء غرفة كمضيف</button><button class="secondary" id="game-room-show-join" type="button">الانضمام إلى غرفة</button></div>
+    <div class="game-room-field"><label for="game-room-reopen-code">العودة إلى غرفة محفوظة بهذا المتصفح</label><input id="game-room-reopen-code" maxlength="6" placeholder="رمز الغرفة"></div>
+    <div class="game-room-actions"><button class="secondary" id="game-room-reopen" type="button">فتح الغرفة المحفوظة</button></div>
+  </section>
+  <section id="game-room-join" hidden>
+    <div class="game-room-field"><label for="game-room-code-input">رمز الغرفة</label><input id="game-room-code-input" maxlength="6" placeholder="مثال: A1B2C3" autocomplete="off"></div>
+    <div class="game-room-field"><label for="game-room-name-input">اسم اللاعب</label><input id="game-room-name-input" maxlength="24" placeholder="اكتب اسمك" autocomplete="nickname"></div>
+    <div class="game-room-actions"><button id="game-room-join" type="button">دخول الغرفة</button><button class="secondary" id="game-room-back-choice" type="button">رجوع</button></div>
+  </section>
+  <section id="game-room-live" hidden>
+    <div class="game-room-panel">
+      <div class="game-room-head"><div><h3 id="game-room-live-title">جولة NWA</h3><div class="game-room-code" id="game-room-live-code">------</div><div class="game-room-muted" id="game-room-live-status">بانتظار اللاعبين</div></div><button class="secondary" id="game-room-copy-code" type="button">نسخ الرمز</button></div>
+    </div>
+    <div class="game-room-live-grid">
+      <div class="game-room-panel">
+        <h3>اللعبة</h3>
+        <div class="game-room-state" id="game-room-waiting">بانتظار بدء الجولة.</div>
+        <div id="game-room-quiz-area" hidden><div class="game-room-muted" id="game-room-question-count"></div><div class="game-room-question" id="game-room-question"></div><div class="game-room-options" id="game-room-options"></div><div class="game-room-muted" id="game-room-question-hint"></div></div>
+        <div id="game-room-elimination-area" hidden><div class="game-room-state" id="game-room-elimination-count"></div><p class="game-room-muted" id="game-room-elimination-help"></p></div>
+        <div class="game-room-state" id="game-room-finished" hidden></div>
+        <div class="game-room-actions" id="game-room-host-controls" hidden>
+          <button id="game-room-start" type="button">بدء الجولة</button><button id="game-room-next" type="button">السؤال التالي</button><button id="game-room-spin" type="button">سحب لاعب</button><button class="secondary" id="game-room-end" type="button">إنهاء الجولة</button>
+        </div>
+        <p class="game-room-muted" id="game-room-player-hint">انتظر بدء المضيف، ثم اختر إجابتك عند ظهور السؤال.</p>
+      </div>
+      <div class="game-room-panel"><h3>المشاركون والنقاط</h3><div class="game-room-player-list" id="game-room-player-list"></div></div>
+    </div>
+    <div class="game-room-actions"><button class="secondary" id="game-room-leave" type="button">العودة لاختيار لعبة</button></div>
+  </section>
+  <div class="game-room-note" id="game-room-note" role="status" aria-live="polite"></div>
+</div></div>
 <footer><strong>NWA ARENA</strong>بتصميم i7 - i7amZzah</footer>
 <div id="notice" role="dialog" aria-modal="true" aria-labelledby="notice-title"><div class="notice-box"><div class="notice-icon">✦</div><h3 id="notice-title">اللعبة قيد التجهيز</h3><p id="notice-text">نعمل على تجهيز هذه اللعبة لتكون لها واجهتها ونظامها الخاص.</p><button id="notice-close" type="button">تمام</button></div></div>
 <script src="./nwa-config.js"></script>
@@ -167,11 +234,11 @@ const adminQuery=new URLSearchParams(location.search).get('panel')==='admin',roo
 const say=s=>{statusBox.textContent=s};let db=null,content={},entries=[];
 const defaults=[
 {title:'معلومات عامة',description:'أسئلة متنوعة، نقاط وترتيب مباشر بين المشاركين.',status:'متاحة'},
-{title:'أعلام الدول',description:'شاهد العلم، اعرف الدولة، واجمع النقاط مع كل إجابة صحيحة.',status:'قريباً'},
-{title:'روليت الإقصاء',description:'اختيار عشوائي تفاعلي بين اللاعبين، وقرارات تغيّر مجرى الجولة.',status:'قريباً'},
-{title:'الكراسي',description:'جولات سريعة، موسيقى، ومنافسة حتى يبقى الفائز الأخير.',status:'قريباً'},
-{title:'كرة القدم',description:'أسئلة ومواجهات كروية وتحديات معرفة بين المشجعين.',status:'قريباً'},
-{title:'الأسرع',description:'أول إجابة صحيحة تحصد النقطة، والسؤال التالي يبدأ تلقائياً.',status:'قريباً'}];
+{title:'أعلام الدول',description:'شاهد العلم، اعرف الدولة، واجمع النقاط مع كل إجابة صحيحة.',status:'متاحة'},
+{title:'روليت الإقصاء',description:'اختيار عشوائي تفاعلي بين اللاعبين، وقرارات تغيّر مجرى الجولة.',status:'متاحة'},
+{title:'الكراسي',description:'جولات سريعة، موسيقى، ومنافسة حتى يبقى الفائز الأخير.',status:'متاحة'},
+{title:'كرة القدم',description:'أسئلة ومواجهات كروية وتحديات معرفة بين المشجعين.',status:'متاحة'},
+{title:'الأسرع',description:'أول إجابة صحيحة تحصد النقطة، والسؤال التالي يبدأ تلقائياً.',status:'متاحة'}];
 function renderCards(list){document.querySelectorAll('.games .game').forEach((card,i)=>{const x=list[i]||defaults[i];if(!x)return;card.querySelector('h3').textContent=x.title;card.querySelector('.game-body p').textContent=x.description;card.querySelector('.pill').textContent=x.status;});}
 function draw(){const box=document.getElementById('game-admin-fields');box.replaceChildren();entries.forEach((x,i)=>{const w=document.createElement('div');w.className='game-admin-item';const h=document.createElement('strong');h.textContent='اللعبة '+(i+1);w.append(h);
 for(const [key,label,tag] of [['title','اسم اللعبة','input'],['description','وصف اللعبة','textarea'],['status','الحالة','select']]){const l=document.createElement('label');l.textContent=label;const el=document.createElement(tag);el.dataset.field=key;el.dataset.index=i;if(key==='status'){['متاحة','قريباً'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.append(o)});}el.value=x[key]||'';w.append(l,el);}box.append(w);});}
@@ -274,5 +341,5 @@ document.querySelectorAll('[data-coming]').forEach(button=>button.addEventListen
 document.getElementById('notice-close').addEventListener('click',()=>notice.classList.remove('show'));
 notice.addEventListener('click',event=>{if(event.target===notice)notice.classList.remove('show');});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){notice.classList.remove('show');}});
-</script></body>
+</script><script type="module" src="./game-room.js"></script></body>
 </html>
