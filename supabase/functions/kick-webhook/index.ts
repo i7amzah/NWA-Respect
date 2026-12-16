@@ -145,14 +145,22 @@ Deno.serve(async (req: Request) => {
     if (eventType !== "chat.message.sent") return json({ ok: true, ignored: true });
 
     const messageId = req.headers.get("Kick-Event-Message-Id")!;
-    const inserted = await rest("nwa_kick_webhook_receipts", {
+    const inserted = await rest("nwa_kick_webhook_receipts?on_conflict=message_id", {
       method: "POST",
-      headers: { Prefer: "return=representation" },
+      headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
       body: JSON.stringify({ message_id: messageId }),
     });
     if (!inserted?.length) return json({ ok: true, duplicate: true });
 
-    await processMessage(event);
+    try {
+      await processMessage(event);
+    } catch (processingError) {
+      await rest("nwa_kick_webhook_receipts?message_id=eq." + encodeURIComponent(messageId), {
+        method: "DELETE",
+        headers: { Prefer: "return=minimal" },
+      }).catch(() => null);
+      throw processingError;
+    }
     return json({ ok: true });
   } catch (error) {
     console.error("KICK webhook error:", error);
