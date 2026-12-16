@@ -18,6 +18,7 @@ style.textContent = `
 #nwa-archive-edit-launch:before{content:"▧"}
 #nwa-event-admin-launch:before{content:"▶"}
 #nwa-suggestions-admin-launch:before{content:"✎"}
+#nwa-event-admin-launch:before{content:none;display:none}#nwa-event-admin-launch img{display:block;width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 2px 5px #0008)}#nwa-event-admin-launch span{display:block}
 #nwa-edit-launch:hover,#nwa-archive-edit-launch:hover,#nwa-event-admin-launch:hover,#nwa-suggestions-admin-launch:hover{background:linear-gradient(145deg,#343d45,#1c2227);border-color:#c5cdd4aa;transform:translateY(-2px)}
 @media(max-width:560px){#nwa-edit-shortcuts{left:12px;bottom:12px;transform:none;width:min(250px,calc(100vw - 148px));grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:6px}#nwa-edit-launch,#nwa-archive-edit-launch,#nwa-event-admin-launch,#nwa-suggestions-admin-launch{min-width:0;min-height:48px;padding:6px 3px;font-size:10px}#nwa-edit-launch:before,#nwa-archive-edit-launch:before,#nwa-event-admin-launch:before,#nwa-suggestions-admin-launch:before{font-size:18px}}
 #nwa-edit-panel{position:fixed;inset:0;z-index:10000;background:#000c;display:none;align-items:center;justify-content:center;padding:14px}
@@ -65,7 +66,7 @@ archiveLaunch.textContent='تعديل صور أرشيف NWA';
 const eventAdminLaunch=document.createElement('button');
 eventAdminLaunch.id='nwa-event-admin-launch';
 eventAdminLaunch.type='button';
-eventAdminLaunch.textContent='إدارة ساحة الألعاب';
+eventAdminLaunch.innerHTML='<img src="./intro-logo.png.jpg" alt="NWA"><span>إدارة ساحة الألعاب</span>';
 const suggestionsLaunch=document.createElement('button');
 suggestionsLaunch.id='nwa-suggestions-admin-launch';
 suggestionsLaunch.type='button';
