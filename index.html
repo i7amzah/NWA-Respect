@@ -795,7 +795,7 @@ document.body.classList.add('nwa-intro-open');
   if(isMobile){
     const bar=document.getElementById('nwa-progress-bar');
     const label=document.getElementById('nwa-progress-text');
-    const duration=1800;
+    const duration=4000;
     const start=performance.now();
     function updateProgress(now){
       const value=Math.min(100,Math.round(((now-start)/duration)*100));
