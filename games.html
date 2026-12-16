@@ -27,7 +27,7 @@ button{font:inherit}
 .hero:before{content:"";position:absolute;width:500px;height:300px;left:50%;top:25px;transform:translateX(-50%);background:#9aa8b51a;filter:blur(90px);border-radius:50%;pointer-events:none}
 .hero-inner{position:relative;z-index:1}
 .logo-mark{width:150px;height:125px;margin:0 auto 20px;display:grid;place-items:center;animation:markFloat 4s ease-in-out infinite}
-.logo-mark img{display:block;width:100%;height:100%;object-fit:contain;filter:grayscale(1) drop-shadow(0 12px 28px #000b)}
+.logo-mark img{display:block;width:100%;height:100%;object-fit:contain;filter:none}
 .eyebrow{font:800 10px Arial,sans-serif;letter-spacing:5px;color:#9da8b1}
 h1{font-size:clamp(42px,8vw,78px);line-height:1.1;margin:14px 0 10px;font-weight:900;letter-spacing:1px}
 h1 em{font-style:normal;color:#aeb9c2}
@@ -61,7 +61,7 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 .hero-emblem{margin:0 auto 22px;width:112px;height:112px}.intro-emblem{position:relative;width:min(112px,30vw);height:min(112px,30vw);margin:auto;display:grid;place-items:center;overflow:hidden;border-radius:50%;border:1px solid #dce5eb88;background:radial-gradient(circle,#8796a326 0%,#11171c 66%,#050708 100%);box-shadow:0 0 0 5px #cbd5dd0b,0 0 34px #c5d1da24;isolation:isolate;animation:revealFloat 2.8s ease-in-out 2.1s infinite}
 .intro-emblem:before{content:"";position:absolute;inset:-3px;border-radius:50%;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 25%,#e8f0f7b8 48%,transparent 61%);transform:translateX(-150%) rotate(18deg);animation:metalSweep 1.05s ease-out .65s both}
 .intro-emblem:after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:50%;background:repeating-linear-gradient(0deg,transparent 0 5px,#e3edf51b 6px,transparent 7px);mix-blend-mode:screen;opacity:0;animation:scanReveal .8s steps(5,end) .35s both}
-.intro-emblem img{position:relative;z-index:1;display:block;width:82%;height:82%;object-fit:cover;object-position:center;border-radius:50%;transform:scale(1.08);filter:grayscale(1) contrast(1.12) drop-shadow(0 7px 16px #000b);animation:logoGlitch 1.25s steps(1,end) .2s both}
+.intro-emblem img{position:relative;z-index:1;display:block;width:82%;height:82%;object-fit:cover;object-position:center;border-radius:50%;transform:scale(1.08);filter:none;animation:logoGlitch 1.25s steps(1,end) .2s both}
 .intro-name{margin:22px 0 5px;font:900 21px Arial,sans-serif;letter-spacing:7px}
 .intro-caption{color:#c1cbd3;font-size:9px;font-weight:800;letter-spacing:2.5px;opacity:0;animation:captionIn .7s ease 1.05s forwards}
 .intro-bar{width:145px;height:2px;margin:17px auto 0;background:linear-gradient(90deg,transparent,#e0e7ec,transparent);transform:scaleX(0);transform-origin:center;animation:barReveal .8s ease 1.15s forwards,barGlow 1.6s ease-in-out 1.95s infinite}
@@ -74,7 +74,7 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 .notice-box p{margin:0 0 19px;color:#9eabb4;font-size:12px;line-height:1.9}
 .notice-box button{min-width:110px;padding:10px 20px;border:1px solid #c2cbd2;border-radius:7px;background:#c2cbd2;color:#080b0d;font-weight:900;cursor:pointer}
 @keyframes markFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(-1deg)}}
-@keyframes logoGlitch{0%{opacity:0;filter:blur(8px) grayscale(1);clip-path:inset(50% 0 50% 0);transform:scale(1.24) translateX(-8px)}18%{opacity:1;clip-path:inset(0 0 72% 0);transform:scale(1.08) translateX(5px)}26%{clip-path:inset(38% 0 30% 0);transform:scale(1.08) translateX(-4px)}34%{clip-path:inset(0);transform:scale(1.08) translateX(2px)}42%{transform:scale(1.08) translateX(-1px);filter:grayscale(1) contrast(1.3)}100%{opacity:1;clip-path:inset(0);transform:scale(1.08);filter:grayscale(1) contrast(1.12) drop-shadow(0 7px 16px #000b)}}
+@keyframes logoGlitch{0%{opacity:0;filter:blur(8px);clip-path:inset(50% 0 50% 0);transform:scale(1.24) translateX(-8px)}18%{opacity:1;clip-path:inset(0 0 72% 0);transform:scale(1.08) translateX(5px)}26%{clip-path:inset(38% 0 30% 0);transform:scale(1.08) translateX(-4px)}34%{clip-path:inset(0);transform:scale(1.08) translateX(2px)}42%{transform:scale(1.08) translateX(-1px);filter:none}100%{opacity:1;clip-path:inset(0);transform:scale(1.08);filter:none}}
 @keyframes metalSweep{0%{transform:translateX(-150%) rotate(18deg);opacity:0}20%{opacity:1}100%{transform:translateX(150%) rotate(18deg);opacity:0}}
 @keyframes scanReveal{0%{opacity:0;transform:translateY(-35%)}35%{opacity:.8}100%{opacity:0;transform:translateY(35%)}}
 @keyframes revealFloat{0%,100%{transform:translateY(0) rotate(-2deg) scale(1);box-shadow:0 0 0 5px #cbd5dd0b,0 0 34px #c5d1da24}50%{transform:translateY(-9px) rotate(2deg) scale(1.035);box-shadow:0 0 0 8px #cbd5dd12,0 0 48px #c5d1da45}}
