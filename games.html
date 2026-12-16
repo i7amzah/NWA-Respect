@@ -191,12 +191,12 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 <div class="game-room-modal" id="game-room-modal" role="dialog" aria-modal="true" aria-labelledby="game-room-title">
 <div class="game-room-card">
   <div class="game-room-head"><div><div class="eyebrow">NWA MULTIPLAYER ARENA</div><h2 id="game-room-title">معلومات عامة</h2></div><button class="game-room-close" id="game-room-close" type="button" aria-label="إغلاق">×</button></div>
-  <p class="game-room-muted" id="game-room-description">أنشئ غرفة وشارك رمزها مع اللاعبين.</p>
+  <p class="game-room-muted" id="game-room-description">أنشئ الجولة، وسيتم تسجيل المتابعين تلقائياً عند كتابة !دخول في شات KICK.</p>
   <section id="game-room-choice">
     <div class="game-room-field"><label for="game-room-host-title">اسم الجولة</label><input id="game-room-host-title" maxlength="60" value="جولة NWA"></div>
-    <div class="game-room-actions"><button id="game-room-create" type="button">إنشاء غرفة كمضيف</button><button class="secondary" id="game-room-show-join" type="button">الانضمام إلى غرفة</button></div>
-    <div class="game-room-field"><label for="game-room-reopen-code">العودة إلى غرفة محفوظة بهذا المتصفح</label><input id="game-room-reopen-code" maxlength="6" placeholder="رمز الغرفة"></div>
-    <div class="game-room-actions"><button class="secondary" id="game-room-reopen" type="button">فتح الغرفة المحفوظة</button></div>
+    <div class="game-room-actions"><button id="game-room-create" type="button">إنشاء غرفة كمضيف</button><button class="secondary" id="game-room-show-join" type="button" hidden>الانضمام إلى غرفة</button></div>
+    <div class="game-room-field" hidden><label for="game-room-reopen-code">العودة إلى غرفة محفوظة بهذا المتصفح</label><input id="game-room-reopen-code" maxlength="6" placeholder="رمز داخلي"></div>
+    <div class="game-room-actions" hidden><button class="secondary" id="game-room-reopen" type="button">فتح الغرفة المحفوظة</button></div>
   </section>
   <section id="game-room-join-panel" hidden>
     <div class="game-room-field"><label for="game-room-code-input">رمز الغرفة</label><input id="game-room-code-input" maxlength="6" placeholder="مثال: A1B2C3" autocomplete="off"></div>
@@ -205,7 +205,7 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
   </section>
   <section id="game-room-live" hidden>
     <div class="game-room-panel">
-      <div class="game-room-head"><div><h3 id="game-room-live-title">جولة NWA</h3><div class="game-room-code" id="game-room-live-code">------</div><div class="game-room-muted" id="game-room-live-status">بانتظار اللاعبين</div></div><button class="secondary" id="game-room-copy-code" type="button">نسخ الرمز</button></div>
+      <div class="game-room-head"><div><h3 id="game-room-live-title">جولة NWA</h3><div class="game-room-code" id="game-room-live-code" hidden>------</div><div class="game-room-muted" id="game-room-live-status">بانتظار اللاعبين</div></div><button class="secondary" id="game-room-copy-code" type="button" hidden>نسخ الرمز</button></div>
     </div>
     <div class="game-room-live-grid">
       <div class="game-room-panel">
