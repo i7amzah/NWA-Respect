@@ -445,7 +445,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
     <div class="intro-line"></div>
     <p>NWA</p>
     <div class="intro-loading" aria-label="Loading NWA"><div class="intro-progress"><span id="nwa-progress-bar"></span></div><span class="intro-percent" id="nwa-progress-text">0%</span></div>
-    <button id="nwa-enter" type="button">للدخول إلى الموقع اضغط Space أو Enter</button>
+    <button id="nwa-enter" type="button">للدخول إلى الموقع اضغط Space</button>
   </div>
 </div>
 
@@ -790,7 +790,7 @@ document.body.classList.add('nwa-intro-open');
   // Desktop keyboard shortcut: Space opens the intro on non-phone layouts.
   if(!window.matchMedia('(max-width: 760px)').matches){
     window.addEventListener('keydown',function(event){
-      if((event.code==='Space'||event.key===' '||event.code==='Enter'||event.key==='Enter') && !opened){
+      if((event.code==='Space'||event.key===' ') && !opened){
         event.preventDefault();
         openSite();
       }
