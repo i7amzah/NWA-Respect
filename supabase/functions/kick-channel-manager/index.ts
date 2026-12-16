@@ -46,7 +46,8 @@ async function kickApi(path: string, token: string, init: RequestInit = {}) {
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
     console.error("KICK API error:", path, response.status, payload);
-    throw new Error("KICK رفض الطلب (" + response.status + "). تأكد من إعداد Webhooks في تطبيق المطوّر.");
+    const detail = payload?.message ?? payload?.error ?? payload?.errors ?? payload;
+    throw new Error("KICK رفض الطلب (" + response.status + ") في " + path + ": " + (typeof detail === "string" ? detail : JSON.stringify(detail)));
   }
   return payload;
 }
