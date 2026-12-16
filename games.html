@@ -97,7 +97,7 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 .channel-strip small{display:block;color:#8f9ba4;font-size:10px}
 .channel-strip strong{font:800 13px Arial,sans-serif;direction:ltr;display:inline-block;margin-top:3px}
 .channel-strip a{font-size:11px;color:#d6dfe5;text-decoration:underline}
-.stream-panel{display:none;margin:0 0 28px;border:1px solid #b8c3cc35;border-radius:13px;overflow:hidden;background:#101519}
+.connection-note{display:none;margin:-12px 0 22px;padding:10px 13px;border:1px solid #b88e5140;border-radius:8px;background:#b88e510d;color:#e3c89f;font-size:11px;line-height:1.8}.connection-note.visible{display:block}.stream-panel{display:none;margin:0 0 28px;border:1px solid #b8c3cc35;border-radius:13px;overflow:hidden;background:#101519}
 .stream-panel.visible{display:block}
 .stream-panel iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#07090b}
 .stream-head{padding:12px 15px;color:#c8d1d8;font-size:12px;display:flex;justify-content:space-between;gap:12px}
@@ -125,7 +125,7 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 <main class="shell">
 <section class="hero"><div class="hero-inner"><div class="logo-mark"><span>NWA</span></div><div class="eyebrow">NWA RESPECT RP • INTERACTIVE ZONE</div><h1>ساحة <em>الألعاب</em></h1><p class="lead">اجمع الشباب، اختاروا اللعبة، وابدؤوا الجولة. كل لعبة لها عالمها وطريقتها وواجهتها الخاصة.</p><div class="hero-rule"></div></div></section>
 <div class="channel-strip" id="channel-strip"><div><small>قناة الجولة الحالية</small><strong id="active-channel">@—</strong></div><a href="#" id="change-channel">تغيير القناة</a></div>
-<section class="stream-panel" id="stream-panel"><div class="stream-head"><strong>بث KICK المختار</strong><span id="stream-caption">مشاهدة البث المباشر</span></div><iframe id="kick-player" title="بث قناة KICK" allow="autoplay; fullscreen" allowfullscreen></iframe></section>
+<p class="connection-note" id="connection-note" role="status" aria-live="polite"></p><section class="stream-panel" id="stream-panel"><div class="stream-head"><strong>بث KICK المختار</strong><span id="stream-caption">مشاهدة البث المباشر</span></div><iframe id="kick-player" title="بث قناة KICK" allow="autoplay; fullscreen" allowfullscreen></iframe></section>
 <div class="section-head"><div><h2>اختر لعبتك</h2><p>ألعاب وتحديات تفاعلية داخل مجتمع NWA.</p></div><div class="counter">NWA GAME HUB</div></div>
 <section class="games" aria-label="قائمة الألعاب">
 <article class="game"><div class="art"><span class="art-label">01 / QUIZ</span><svg viewBox="0 0 240 160" fill="none" aria-hidden="true"><path d="M120 17c-35 0-63 27-63 61s28 61 63 61 63-27 63-61-28-61-63-61Z" stroke="#cbd4dc" stroke-width="2"/><path d="M120 35c-24 0-43 19-43 43s19 43 43 43 43-19 43-43-19-43-43-43Z" stroke="#7f8e99" stroke-width="1.5"/><path d="M107 61c2-10 25-13 29 1 4 13-15 16-15 28" stroke="#e6edf2" stroke-width="6" stroke-linecap="round"/><circle cx="121" cy="105" r="4" fill="#e6edf2"/><path d="m37 36 8 8m150 73 8 8M42 118l8-8m140-70 8-8" stroke="#71808b" stroke-width="2" stroke-linecap="round"/></svg></div><div class="game-body"><div class="game-top"><h3>معلومات عامة</h3><span class="pill">متاحة</span></div><p>أسئلة متنوعة، نقاط وترتيب مباشر بين المشاركين.</p><a class="game-link" href="./event.html">دخول اللعبة <span>←</span></a></div></article>
@@ -138,6 +138,7 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 </main>
 <footer><strong>NWA ARENA</strong>بتصميم i7 - i7amZzah</footer>
 <div id="notice" role="dialog" aria-modal="true" aria-labelledby="notice-title"><div class="notice-box"><div class="notice-icon">✦</div><h3 id="notice-title">اللعبة قيد التجهيز</h3><p id="notice-text">نعمل على تجهيز هذه اللعبة لتكون لها واجهتها ونظامها الخاص.</p><button id="notice-close" type="button">تمام</button></div></div>
+<script src="./nwa-config.js"></script>
 <script>
 const intro=document.getElementById('intro');
 const gate=document.getElementById('channel-gate');
@@ -147,6 +148,7 @@ const gateStatus=document.getElementById('gate-status');
 const gateSubmit=document.getElementById('gate-submit');
 const strip=document.getElementById('channel-strip');
 const streamPanel=document.getElementById('stream-panel');
+const connectionNote=document.getElementById('connection-note');
 const player=document.getElementById('kick-player');
 const notice=document.getElementById('notice');
 let currentUsername='';
@@ -157,6 +159,7 @@ document.body.style.overflow='hidden';
 window.setTimeout(enterIntro,1700);
 intro.addEventListener('click',enterIntro);
 function activateLocalChannel(username){
+  connectionNote.textContent='';connectionNote.classList.remove('visible');
   currentUsername=username;
   try{localStorage.setItem('nwa_kick_channel',username);}catch(_){}
   document.getElementById('active-channel').textContent='@'+username;
@@ -199,13 +202,11 @@ channelForm.addEventListener('submit',async event=>{
     }else{
       // Allow viewing the stream while clearly reporting that the chat webhook is not ready.
       activateLocalChannel(username);
-      gateStatus.textContent='تم فتح القناة للمشاهدة، لكن ربط شات الجولة لم يكتمل بعد: '+(data.error||'حاول لاحقاً.');
-      gateStatus.style.color='#f0c58a';
+      connectionNote.textContent='البث جاهز للمشاهدة، لكن ربط شات الجولة لم يكتمل بعد: '+(data.error||'حاول لاحقاً.');connectionNote.classList.add('visible');
     }
   }catch(error){
     activateLocalChannel(username);
-    gateStatus.textContent='تم فتح القناة للمشاهدة. تعذر التحقق من ربط الشات حالياً.';
-    gateStatus.style.color='#f0c58a';
+    connectionNote.textContent='البث جاهز للمشاهدة، لكن تعذر التحقق من ربط شات الجولة حالياً. يمكن للمتابعين فتح الشات من صفحة KICK.';connectionNote.classList.add('visible');
   }finally{
     gateSubmit.disabled=false;
     gateSubmit.textContent='دخول ساحة الألعاب';
