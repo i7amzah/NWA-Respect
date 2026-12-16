@@ -26,8 +26,8 @@ button{font:inherit}
 .hero{position:relative;text-align:center;padding:86px 16px 54px;overflow:hidden}
 .hero:before{content:"";position:absolute;width:500px;height:300px;left:50%;top:25px;transform:translateX(-50%);background:#9aa8b51a;filter:blur(90px);border-radius:50%;pointer-events:none}
 .hero-inner{position:relative;z-index:1}
-.logo-mark{width:86px;height:86px;margin:0 auto 20px;border:1px solid #c2cbd255;border-radius:24px;display:grid;place-items:center;background:linear-gradient(145deg,#303940,#0e1215);box-shadow:0 20px 65px #0009,0 0 0 8px #ffffff06;transform:rotate(-4deg);animation:markFloat 4s ease-in-out infinite}
-.logo-mark span{font:900 28px Arial,sans-serif;letter-spacing:2px;transform:rotate(4deg);text-shadow:0 0 22px #dbe2e766}
+.logo-mark{width:150px;height:125px;margin:0 auto 20px;display:grid;place-items:center;animation:markFloat 4s ease-in-out infinite}
+.logo-mark img{display:block;width:100%;height:100%;object-fit:contain;filter:grayscale(1) drop-shadow(0 12px 28px #000b)}
 .eyebrow{font:800 10px Arial,sans-serif;letter-spacing:5px;color:#9da8b1}
 h1{font-size:clamp(42px,8vw,78px);line-height:1.1;margin:14px 0 10px;font-weight:900;letter-spacing:1px}
 h1 em{font-style:normal;color:#aeb9c2}
@@ -58,8 +58,8 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 #intro{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at center,#343e47 0%,#111619 43%,#050607 100%);display:grid;place-items:center;transition:opacity .7s,visibility .7s}
 #intro.hide{opacity:0;visibility:hidden;pointer-events:none}
 .intro-box{text-align:center;animation:rise .9s ease both}
-.intro-emblem{width:116px;height:116px;margin:auto;border:1px solid #cbd4db88;border-radius:30px;display:grid;place-items:center;background:linear-gradient(145deg,#3a454e,#0b0f12);box-shadow:0 20px 80px #000b,0 0 0 10px #ffffff08;animation:emblemPulse 1.5s ease-in-out infinite alternate}
-.intro-emblem span{font:900 35px Arial,sans-serif;letter-spacing:3px}
+.intro-emblem{width:min(260px,68vw);height:190px;margin:auto;display:grid;place-items:center;animation:emblemPulse 1.5s ease-in-out infinite alternate}
+.intro-emblem img{display:block;width:100%;height:100%;object-fit:contain;filter:grayscale(1) drop-shadow(0 10px 30px #000b)}
 .intro-name{margin:22px 0 5px;font:900 21px Arial,sans-serif;letter-spacing:7px}
 .intro-caption{color:#9eabb5;font-size:10px;letter-spacing:3px}
 .intro-bar{width:150px;height:2px;margin:22px auto 0;background:linear-gradient(90deg,transparent,#d2dbe1,transparent);animation:barGlow 1.4s ease-in-out infinite}
@@ -75,7 +75,7 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 @keyframes emblemPulse{from{transform:scale(.96);box-shadow:0 20px 80px #000b,0 0 0 8px #ffffff05}to{transform:scale(1.03);box-shadow:0 20px 80px #000b,0 0 0 13px #ffffff0c}}
 @keyframes barGlow{0%,100%{opacity:.35;transform:scaleX(.65)}50%{opacity:1;transform:scaleX(1)}}
 @media(max-width:900px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding-top:68px}}
-@media(max-width:560px){.topbar{height:65px;padding:0 14px}.brand{font-size:19px}.status{display:none}.shell{width:calc(100% - 26px)}.hero{padding:60px 8px 38px}.logo-mark{width:72px;height:72px;border-radius:20px}.logo-mark span{font-size:23px}h1{font-size:48px}.lead{font-size:12px}.section-head{align-items:start;flex-direction:column;gap:9px}.games{grid-template-columns:1fr;gap:13px}.art{height:190px}.game-body{padding:16px}.game p{min-height:0}.game h3{font-size:17px}}
+@media(max-width:560px){.topbar{height:65px;padding:0 14px}.brand{font-size:19px}.status{display:none}.shell{width:calc(100% - 26px)}.hero{padding:60px 8px 38px}.logo-mark{width:125px;height:105px}h1{font-size:48px}.lead{font-size:12px}.section-head{align-items:start;flex-direction:column;gap:9px}.games{grid-template-columns:1fr;gap:13px}.art{height:190px}.game-body{padding:16px}.game p{min-height:0}.game h3{font-size:17px}}
 
 .channel-gate{position:fixed;inset:0;z-index:80;display:none;place-items:center;padding:18px;background:#030506d9;backdrop-filter:blur(13px)}
 .channel-gate.show{display:grid}
@@ -108,7 +108,7 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 </style>
 </head>
 <body>
-<div id="intro" aria-label="مقدمة ساحة ألعاب NWA"><div class="intro-box"><div class="intro-emblem"><span>NWA</span></div><div class="intro-name">NWA ARENA</div><div class="intro-caption">RESPECT ROLEPLAY • GAME HUB</div><div class="intro-bar"></div></div></div>
+<div id="intro" aria-label="مقدمة ساحة ألعاب NWA"><div class="intro-box"><div class="intro-emblem"><img src="./intro-logo.png.jpg" alt="NWA Respect RP"></div><div class="intro-name">NWA ARENA</div><div class="intro-caption">RESPECT ROLEPLAY • GAME HUB</div><div class="intro-bar"></div></div></div>
 <div class="channel-gate" id="channel-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
   <form class="gate-card" id="channel-form">
     <div class="gate-kicker">NWA RESPECT RP • CHANNEL SETUP</div>
@@ -123,7 +123,7 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 </div>
 <header class="topbar"><a class="brand" href="./">NWA<span>.RT</span></a><div class="top-actions"><div class="status"><i></i> ساحة الألعاب</div><a class="back" href="./">العودة للموقع الرئيسي</a></div></header>
 <main class="shell">
-<section class="hero"><div class="hero-inner"><div class="logo-mark"><span>NWA</span></div><div class="eyebrow">NWA RESPECT RP • INTERACTIVE ZONE</div><h1>ساحة <em>الألعاب</em></h1><p class="lead">اجمع الشباب، اختاروا اللعبة، وابدؤوا الجولة. كل لعبة لها عالمها وطريقتها وواجهتها الخاصة.</p><div class="hero-rule"></div></div></section>
+<section class="hero"><div class="hero-inner"><div class="logo-mark"><img src="./intro-logo.png.jpg" alt="NWA Respect RP"></div><div class="eyebrow">NWA RESPECT RP • INTERACTIVE ZONE</div><h1>ساحة <em>الألعاب</em></h1><p class="lead">اجمع الشباب، اختاروا اللعبة، وابدؤوا الجولة. كل لعبة لها عالمها وطريقتها وواجهتها الخاصة.</p><div class="hero-rule"></div></div></section>
 <div class="channel-strip" id="channel-strip"><div><small>قناة الجولة الحالية</small><strong id="active-channel">@—</strong></div><a href="#" id="change-channel">تغيير القناة</a></div>
 <p class="connection-note" id="connection-note" role="status" aria-live="polite"></p><section class="stream-panel" id="stream-panel"><div class="stream-head"><strong>بث KICK المختار</strong><span id="stream-caption">مشاهدة البث المباشر</span></div><iframe id="kick-player" title="بث قناة KICK" allow="autoplay; fullscreen" allowfullscreen></iframe></section>
 <div class="section-head"><div><h2>اختر لعبتك</h2><p>ألعاب وتحديات تفاعلية داخل مجتمع NWA.</p></div><div class="counter">NWA GAME HUB</div></div>
