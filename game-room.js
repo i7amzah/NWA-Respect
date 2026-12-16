@@ -97,8 +97,8 @@ function openModal(game) {
   selectedGame = games[game] ? game : 'general';
   $('game-room-title').textContent = games[selectedGame].title;
   $('game-room-description').textContent = selectedGame === 'draw' || selectedGame === 'chairs'
-    ? 'ادخلوا الغرفة، ثم يبدأ المضيف جولات اختيار عشوائي آمنة بلا رهانات.'
-    : 'أنشئ غرفة وشارك رمزها مع اللاعبين، أو أدخل رمز غرفة موجودة.';
+    ? 'أنشئ الجولة، والمتابعون يدخلون تلقائياً بكتابة !دخول في شات KICK.'
+    : 'أنشئ الجولة، والمتابعون يدخلون تلقائياً بكتابة !دخول في شات KICK.';
   $('game-room-code-input').value = '';
   $('game-room-name-input').value = '';
   $('game-room-host-title').value = 'جولة ' + games[selectedGame].title + ' - NWA';
@@ -123,7 +123,7 @@ function setRoomView(code, host, player) {
   hostToken = host || '';
   playerToken = player || '';
   $('game-room-live-title').textContent = games[roomState?.game_type || selectedGame]?.title || 'جولة NWA';
-  $('game-room-live-code').textContent = code;
+  $('game-room-live-code').textContent = ''; // Internal room identifier; not shown to viewers.
   $('game-room-host-controls').hidden = !hostToken;
   $('game-room-player-hint').hidden = !!hostToken;
   show('game-room-live');
@@ -219,7 +219,7 @@ function renderRoom(state) {
   $('game-room-next').hidden = state.status !== 'active' || elim || state.game_type === 'fastest';
   $('game-room-spin').hidden = state.status !== 'active' || !elim;
   $('game-room-end').hidden = state.status === 'finished';
-  if (state.status === 'lobby') $('game-room-waiting').textContent = 'شارك رمز الغرفة مع اللاعبين، ثم ابدأ الجولة.';
+  if (state.status === 'lobby') $('game-room-waiting').textContent = 'بانتظار المتابعين… اكتبوا !دخول في شات KICK للانضمام تلقائياً.';
   if (state.status === 'finished') $('game-room-finished').textContent = state.players?.find(p => !p.eliminated)?.nickname
     ? 'الفائز: ' + state.players.find(p => !p.eliminated).nickname
     : 'انتهت الجولة. يعطيكم العافية!';
