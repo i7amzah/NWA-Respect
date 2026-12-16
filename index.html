@@ -1078,7 +1078,8 @@ if ("serviceWorker" in navigator) {
     const handle=getHandle(card);
     if(!handle)return;
     try{
-      const response=await fetch('https://kick.com/api/v2/channels/'+encodeURIComponent(handle),{
+      const kickSlug=handle.toLowerCase();
+      const response=await fetch('https://kick.com/api/v2/channels/'+encodeURIComponent(kickSlug),{
         method:'GET',mode:'cors',credentials:'omit',cache:'no-store',
         headers:{'Accept':'application/json'}
       });
