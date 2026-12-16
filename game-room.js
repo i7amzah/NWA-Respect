@@ -67,7 +67,7 @@ const banks = {
 const modal = document.getElementById('game-room-modal');
 if (!modal) throw new Error('Game room UI is missing');
 const $ = id => document.getElementById(id);
-const show = id => { ['game-room-choice','game-room-host','game-room-join','game-room-live'].forEach(x => $(x).hidden = x !== id); };
+const show = id => { ['game-room-choice','game-room-join-panel','game-room-live'].forEach(x => $(x).hidden = x !== id); };
 let selectedGame = 'general';
 let roomCode = '';
 let hostToken = '';
@@ -174,7 +174,7 @@ async function joinRoom() {
   }
 }
 $('game-room-join').addEventListener('click', joinRoom);
-$('game-room-show-join').addEventListener('click', () => { show('game-room-join'); note(''); });
+$('game-room-show-join').addEventListener('click', () => { show('game-room-join-panel'); note(''); });
 $('game-room-back-choice').addEventListener('click', () => { show('game-room-choice'); note(''); });
 $('game-room-code-input').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
 $('game-room-name-input').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
