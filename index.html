@@ -991,4 +991,24 @@ if ("serviceWorker" in navigator) {
  window.addEventListener('resize',function(){if(window.innerWidth>760)setOpen(false);});
 })();
 </script>
+<style>
+#games-hub{scroll-margin-top:34px}
+@media(max-width:760px){#games-hub{scroll-margin-top:82px}}
+</style>
+<script>
+/* NWA direct games hub navigation */
+(function(){
+  document.addEventListener('click',function(event){
+    const link=event.target.closest('a[href="#games-hub"]');
+    if(!link)return;
+    const target=document.getElementById('games-hub');
+    if(!target)return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if(location.hash!=='#games-hub')history.pushState(null,'','#games-hub');
+    target.scrollIntoView({behavior:'smooth',block:'start'});
+  },true);
+})();
+</script>
+
 </body></html>
