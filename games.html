@@ -57,12 +57,13 @@ footer{border-top:1px solid #ffffff14;padding:26px 15px 34px;text-align:center;c
 footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-spacing:4px;margin-bottom:7px}
 #intro{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at center,#343e47 0%,#111619 43%,#050607 100%);display:grid;place-items:center;transition:opacity .7s,visibility .7s}
 #intro.hide{opacity:0;visibility:hidden;pointer-events:none}
-.intro-box{text-align:center;animation:rise .9s ease both}
-.intro-emblem{width:min(260px,68vw);height:190px;margin:auto;display:grid;place-items:center;animation:emblemPulse 1.5s ease-in-out infinite alternate}
-.intro-emblem img{display:block;width:100%;height:100%;object-fit:contain;transform:none;filter:drop-shadow(0 10px 24px #000b)}
+.intro-box{text-align:center;width:min(440px,92vw);padding:30px 24px 25px;border:1px solid #d5dee51c;border-radius:22px;background:linear-gradient(145deg,#ffffff08,#ffffff02);box-shadow:0 28px 90px #0009;backdrop-filter:blur(8px);animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+.intro-emblem{width:min(290px,72vw);height:210px;margin:auto;display:grid;place-items:center;animation:emblemPulse 1.8s ease-in-out infinite alternate}
+.intro-emblem img{display:block;width:100%;height:100%;object-fit:contain;transform:none;filter:drop-shadow(0 12px 28px #000c)}
 .intro-name{margin:22px 0 5px;font:900 21px Arial,sans-serif;letter-spacing:7px}
-.intro-caption{color:#9eabb5;font-size:10px;letter-spacing:3px}
-.intro-bar{width:150px;height:2px;margin:22px auto 0;background:linear-gradient(90deg,transparent,#d2dbe1,transparent);animation:barGlow 1.4s ease-in-out infinite}
+.intro-caption{color:#c1cbd3;font-size:10px;font-weight:800;letter-spacing:3px}
+.intro-bar{width:170px;height:2px;margin:22px auto 0;background:linear-gradient(90deg,transparent,#e0e7ec,transparent);animation:barGlow 1.4s ease-in-out infinite}
+.intro-status{margin-top:13px;color:#7f8c96;font-size:11px;letter-spacing:1px;animation:statusFade 1.5s ease-in-out infinite}
 #notice{position:fixed;inset:0;z-index:60;background:#020405c9;backdrop-filter:blur(9px);display:none;place-items:center;padding:20px}
 #notice.show{display:grid}
 .notice-box{width:min(420px,100%);padding:27px;border:1px solid #b9c4cd45;border-radius:14px;background:linear-gradient(145deg,#1b2228,#0c1013);text-align:center;box-shadow:0 24px 80px #000b}
@@ -74,6 +75,7 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @keyframes emblemPulse{from{transform:scale(.96);box-shadow:0 20px 80px #000b,0 0 0 8px #ffffff05}to{transform:scale(1.03);box-shadow:0 20px 80px #000b,0 0 0 13px #ffffff0c}}
 @keyframes barGlow{0%,100%{opacity:.35;transform:scaleX(.65)}50%{opacity:1;transform:scaleX(1)}}
+@keyframes statusFade{0%,100%{opacity:.45}50%{opacity:1}}
 @media(max-width:900px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding-top:68px}}
 @media(max-width:560px){.topbar{height:65px;padding:0 14px}.brand{font-size:19px}.status{display:none}.shell{width:calc(100% - 26px)}.hero{padding:60px 8px 38px}.logo-mark{width:125px;height:105px}h1{font-size:48px}.lead{font-size:12px}.section-head{align-items:start;flex-direction:column;gap:9px}.games{grid-template-columns:1fr;gap:13px}.art{height:190px}.game-body{padding:16px}.game p{min-height:0}.game h3{font-size:17px}}
 
@@ -108,7 +110,7 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 </style>
 </head>
 <body>
-<div id="intro" aria-label="مقدمة ساحة ألعاب NWA"><div class="intro-box"><div class="intro-emblem"><img src="./intro-logo.png.jpg" alt="شعار NWA Respect RP"></div><div class="intro-caption">RESPECT ROLEPLAY • GAME HUB</div><div class="intro-bar"></div></div></div>
+<div id="intro" aria-label="مقدمة ساحة ألعاب NWA"><div class="intro-box"><div class="intro-emblem"><img src="./intro-logo.png.jpg" alt="شعار NWA Respect RP"></div><div class="intro-caption">RESPECT ROLEPLAY • GAME HUB</div><div class="intro-bar"></div><div class="intro-status">جارٍ تجهيز ساحة الألعاب</div></div></div>
 <div class="channel-gate" id="channel-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
   <form class="gate-card" id="channel-form">
     <div class="gate-kicker">NWA RESPECT RP • CHANNEL SETUP</div>
@@ -156,7 +158,7 @@ const showGate=()=>{gate.classList.add('show');document.body.style.overflow='hid
 const hideGate=()=>{gate.classList.remove('show');document.body.style.overflow='';};
 const enterIntro=()=>{intro.classList.add('hide');showGate();};
 document.body.style.overflow='hidden';
-window.setTimeout(enterIntro,1700);
+window.setTimeout(enterIntro,2300);
 intro.addEventListener('click',enterIntro);
 function activateLocalChannel(username){
   connectionNote.textContent='';connectionNote.classList.remove('visible');
