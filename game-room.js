@@ -81,6 +81,18 @@ function note(message, bad = false) {
   el.textContent = message || '';
   el.style.color = bad ? '#ffb5a9' : '#c5d0d8';
 }
+async function callGameApi(action, payload = {}) {
+  const { data, error } = await db.functions.invoke('nwa-game-room', { body: { action, ...payload } });
+  if (error) {
+    let message = error.message || 'تعذر الاتصال بخدمة الألعاب.';
+    try {
+      const details = await error.context.json();
+      if (details?.message) message = details.message;
+    } catch (_) {}
+    throw new Error(message);
+  }
+  return data;
+}
 function openModal(game) {
   selectedGame = games[game] ? game : 'general';
   $('game-room-title').textContent = games[selectedGame].title;
@@ -131,14 +143,13 @@ async function createRoom() {
     const quiz = banks[selectedGame] || [];
     const questions = quiz.map(q => ({ text: q[0], options: q[1] }));
     const keys = quiz.map(q => q[2]);
-    const { data, error } = await db.rpc('create_nwa_game_room', {
+    const data = await callGameApi('create', {
       p_game_type: selectedGame,
       p_host_token: token,
       p_title: $('game-room-host-title').value.trim() || ('جولة ' + games[selectedGame].title),
       p_questions: questions,
       p_answer_keys: keys
     });
-    if (error) throw error;
     if (!data?.ok) throw new Error(data?.message || 'تعذر إنشاء الغرفة.');
     sessionStorage.setItem('nwaGameHost:' + data.code, token);
     roomState = { game_type: selectedGame };
@@ -161,8 +172,7 @@ async function joinRoom() {
   btn.disabled = true;
   note('جارٍ الانضمام إلى الغرفة…');
   try {
-    const { data, error } = await db.rpc('join_nwa_game_room', { p_room_code: code, p_nickname: nickname });
-    if (error) throw error;
+    const data = await callGameApi('join', { p_room_code: code, p_nickname: nickname });
     if (!data?.ok) throw new Error(data?.message || 'تعذر الانضمام.');
     sessionStorage.setItem('nwaGamePlayer:' + code, data.player_token);
     roomState = { game_type: selectedGame };
@@ -244,8 +254,7 @@ function renderRoom(state) {
 async function refreshRoom() {
   if (!db || !roomCode) return;
   try {
-    const { data, error } = await db.rpc('get_nwa_game_room', { p_room_code: roomCode });
-    if (error) throw error;
+    const data = await callGameApi('state', { p_room_code: roomCode });
     if (!data?.ok) throw new Error(data?.message || 'الغرفة غير موجودة.');
     renderRoom(data);
   } catch (error) {
@@ -257,13 +266,12 @@ async function sendAnswer(index) {
   const key = 'nwaGameAnswered:' + roomCode + ':' + roomState.current_question;
   if (sessionStorage.getItem(key) === '1') return;
   try {
-    const { data, error } = await db.rpc('submit_nwa_game_answer', {
+    const data = await callGameApi('answer', {
       p_room_code: roomCode,
       p_player_token: playerToken,
       p_question_index: roomState.current_question,
       p_answer_index: index
     });
-    if (error) throw error;
     if (data?.ok || data?.duplicate) {
       sessionStorage.setItem(key, '1');
       note(data.duplicate ? 'تم تسجيل إجابتك مسبقاً.' : data.correct
@@ -280,10 +288,9 @@ async function hostAction(action) {
   const buttons = ['game-room-start','game-room-next','game-room-spin','game-room-end'].map($);
   buttons.forEach(b => b.disabled = true);
   try {
-    const { data, error } = await db.rpc('advance_nwa_game_room', {
+    const data = await callGameApi('advance', {
       p_room_code: roomCode, p_host_token: hostToken, p_action: action
     });
-    if (error) throw error;
     if (!data?.ok) throw new Error(data?.message || 'تعذر تنفيذ الإجراء.');
     if (action === 'spin') {
       if (data.eliminated) note('تم اختيار ' + data.eliminated + ' للاستبعاد. المتبقون: ' + data.active_count);
