@@ -105,25 +105,26 @@ async function processMessage(event: any) {
   const kickId = String(sender.user_id);
   const username = String(sender.username).slice(0, 24);
 
-  if (content.toLowerCase() === "!دخول") {
-    const existing = await rest(
+  // Chat participation is automatic: viewers do not need to join on the website.
+  let players = await rest(
+    "nwa_event_players?select=id&kick_user_id=eq." + encodeURIComponent(kickId) + "&limit=1",
+  );
+  if (!players?.length) {
+    await rest("nwa_event_players", {
+      method: "POST",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ nickname: username, kick_user_id: kickId, score: 0 }),
+    }).catch(async (error) => {
+      const check = await rest(
+        "nwa_event_players?select=id&kick_user_id=eq." + encodeURIComponent(kickId) + "&limit=1",
+      );
+      if (!check?.length) throw error;
+    });
+    players = await rest(
       "nwa_event_players?select=id&kick_user_id=eq." + encodeURIComponent(kickId) + "&limit=1",
     );
-    if (!existing?.length) {
-      await rest("nwa_event_players", {
-        method: "POST",
-        headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ nickname: username, kick_user_id: kickId, score: 0 }),
-      }).catch(async (error) => {
-        const check = await rest(
-          "nwa_event_players?select=id&kick_user_id=eq." + encodeURIComponent(kickId) + "&limit=1",
-        );
-        if (!check?.length) throw error;
-      });
-    }
-    return;
   }
-
+  if (!players?.length) return;
   const questionIndex = Number(config.current_question);
   const question = config.questions?.[questionIndex];
   if (!question || !Array.isArray(question.options)) return;
