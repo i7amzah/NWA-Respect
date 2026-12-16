@@ -610,10 +610,15 @@ if(url && key && !key.includes('PASTE_')) {
       if(suggestion.length<3||suggestion.length>1000){status.textContent='اكتب اقتراحًا من 3 إلى 1000 حرف.';return;}
       button.disabled=true;status.textContent='جارٍ إرسال اقتراحك...';
       try{
-        const {error}=await db.from('nwa_suggestions').insert({suggestion});
+        const honeypot=document.getElementById('nwa-suggestion-website');
+        const {data,error}=await db.functions.invoke('nwa-send-suggestion',{body:{suggestion,website:honeypot?.value||''}});
         if(error)throw error;
-        field.value='';status.textContent='وصل اقتراحك، شكرًا لمساهمتك!';
-      }catch(err){status.textContent='تعذّر إرسال الاقتراح حاليًا. حاول مرة ثانية لاحقًا.';console.error('NWA suggestion submit:',err);}
+        field.value='';
+        status.textContent=data?.notified?'وصل اقتراحك، وشوفه في قناة Discord!':'تم حفظ اقتراحك، لكن تعذر إشعار الإدارة على Discord حالياً.';
+      }catch(err){
+        status.textContent='تعذّر إرسال الاقتراح حاليًا. حاول مرة ثانية لاحقًا.';
+        console.error('NWA suggestion submit:',err);
+      }
       finally{button.disabled=false;}
     });
   }
