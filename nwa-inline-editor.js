@@ -16,7 +16,7 @@ style.textContent = `
 #nwa-edit-launch:before,#nwa-archive-edit-launch:before,#nwa-event-admin-launch:before,#nwa-suggestions-admin-launch:before{display:block;color:#c5cdd4;font:normal 21px Arial,sans-serif;line-height:1}
 #nwa-edit-launch:before{content:"⚙"}
 #nwa-archive-edit-launch:before{content:"▧"}
-#nwa-event-admin-launch:before{content:"▶"}
+#nwa-event-admin-launch:before{content:"▶"}#nwa-event-admin-launch:before{content:none!important;display:none!important}#nwa-event-admin-launch .nwa-event-admin-icon{display:block;color:#c5cdd4;font:normal 21px Arial,sans-serif;line-height:1}
 #nwa-suggestions-admin-launch:before{content:"✎"}
 
 #nwa-edit-launch:hover,#nwa-archive-edit-launch:hover,#nwa-event-admin-launch:hover,#nwa-suggestions-admin-launch:hover{background:linear-gradient(145deg,#343d45,#1c2227);border-color:#c5cdd4aa;transform:translateY(-2px)}
@@ -66,7 +66,7 @@ archiveLaunch.textContent='تعديل صور أرشيف NWA';
 const eventAdminLaunch=document.createElement('button');
 eventAdminLaunch.id='nwa-event-admin-launch';
 eventAdminLaunch.type='button';
-eventAdminLaunch.textContent='إدارة ساحة الألعاب';
+eventAdminLaunch.innerHTML='<span class="nwa-event-admin-icon">▶</span><span>إدارة ساحة الألعاب</span>';
 const suggestionsLaunch=document.createElement('button');
 suggestionsLaunch.id='nwa-suggestions-admin-launch';
 suggestionsLaunch.type='button';
