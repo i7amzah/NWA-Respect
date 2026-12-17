@@ -419,7 +419,7 @@ function openModal(game) {
   selectedGame = games[game] ? game : 'general';
   $('game-room-title').textContent = games[selectedGame].title;
   $('game-room-description').textContent = selectedGame === 'draw' || selectedGame === 'chairs'
-    ? 'أنشئ الجولة، والمتابعون يدخلون تلقائياً بكتابة !دخول في شات KICK.'
+    ? 'أنشئ الجولة، والمتابعون يدخلون تلقائياً بكتابة دخول في شات KICK.'
     : 'أنشئ الجولة، والمتابعون يدخلون تلقائياً بكتابة !دخول في شات KICK.';
   $('game-room-code-input').value = '';
   $('game-room-name-input').value = '';
@@ -452,7 +452,7 @@ function setRoomView(code, host, player) {
   note('');
   if (pollHandle) clearInterval(pollHandle);
   refreshRoom();
-  pollHandle = setInterval(refreshRoom, 1800);
+  pollHandle = setInterval(refreshRoom, 1000);
 }
 
 async function createRoom() {
@@ -557,7 +557,7 @@ function renderRoom(state) {
   $('game-room-next').hidden = state.status !== 'active' || elim || state.game_type === 'fastest';
   $('game-room-spin').hidden = state.status !== 'active' || state.game_type !== 'draw' || !!state.draw_picker_id;
   $('game-room-end').hidden = state.status === 'finished' || state.game_type === 'chairs';
-  if (state.status === 'lobby') $('game-room-waiting').textContent = 'بانتظار المتابعين… اكتبوا !دخول في شات KICK للانضمام تلقائياً.';
+  if (state.status === 'lobby') $('game-room-waiting').textContent = 'بانتظار المتابعين… اكتبوا ' + (state.game_type === 'draw' ? 'دخول' : '!دخول') + ' في شات KICK للانضمام تلقائياً.';
   if (state.status === 'finished') $('game-room-finished').textContent = state.players?.find(p => !p.eliminated)?.nickname
     ? 'الفائز: ' + state.players.find(p => !p.eliminated).nickname
     : 'انتهت الجولة. يعطيكم العافية!';
@@ -655,7 +655,7 @@ function renderRoom(state) {
         ? 'اختارت الروليت: ' + picker.nickname + ' (#' + picker.number + ')'
         : 'الروليت جاهزة لاختيار أول لاعب';
       $('game-room-draw-turn-hint').textContent = picker
-        ? 'دور ' + picker.nickname + ' وحده: اكتب !طرد رقم أو !انعاش رقم أو !انسحاب في شات KICK.'
+        ? 'دور ' + picker.nickname + ' وحده: اكتب طرد رقم أو إنعاش رقم أو انسحاب في شات KICK.'
         : 'المضيف يضغط «سحب اسم» لبدء الاختيار العشوائي.';
       if (picker && state.draw_turn !== lastDrawTurn) {
         const selectedIndex = activePlayers.findIndex(player => player.id === picker.id);
