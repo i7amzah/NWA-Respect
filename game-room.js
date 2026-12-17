@@ -541,7 +541,10 @@ function addPlayerRow(player) {
 function renderRoom(state) {
   roomState = state;
   $('game-room-live-title').textContent = games[state.game_type]?.title || 'جولة NWA';
-  $('game-room-live-status').textContent = state.status === 'lobby' ? 'بانتظار بدء الجولة' : state.status === 'active' ? 'الجولة جارية' : 'انتهت الجولة';
+  const liveStatus = $('game-room-live-status');
+  liveStatus.textContent = state.status === 'lobby' ? 'بانتظار بدء الجولة' : state.status === 'active' ? 'الجولة جارية' : 'انتهت الجولة';
+  liveStatus.style.fontSize = state.status === 'finished' ? '21px' : '';
+  liveStatus.style.fontWeight = state.status === 'finished' ? '800' : '';
   $('game-room-player-list').replaceChildren();
   (state.players || []).forEach(player => $('game-room-player-list').append(addPlayerRow(player)));
   if (!state.players?.length) {
@@ -558,9 +561,38 @@ function renderRoom(state) {
   $('game-room-spin').hidden = state.status !== 'active' || state.game_type !== 'draw' || !!state.draw_picker_id;
   $('game-room-end').hidden = state.status === 'finished' || state.game_type === 'chairs';
   if (state.status === 'lobby') $('game-room-waiting').textContent = 'بانتظار المتابعين… اكتبوا ' + 'دخول' + ' في شات KICK للانضمام تلقائياً.';
-  if (state.status === 'finished') $('game-room-finished').textContent = state.players?.find(p => !p.eliminated)?.nickname
-    ? 'الفائز: ' + state.players.find(p => !p.eliminated).nickname
-    : 'انتهت الجولة. يعطيكم العافية!';
+  if (state.status === 'finished') {
+    const finishBox = $('game-room-finished');
+    const winner = state.players?.find(p => !p.eliminated);
+    finishBox.replaceChildren();
+    finishBox.style.textAlign = 'center';
+    finishBox.style.padding = '22px 14px';
+    finishBox.style.display = 'flex';
+    finishBox.style.flexDirection = 'column';
+    finishBox.style.alignItems = 'center';
+    finishBox.style.gap = '10px';
+
+    const title = document.createElement('div');
+    title.textContent = 'انتهت الجولة';
+    title.style.cssText = 'font-size:22px;font-weight:800;color:#f2f4f6;line-height:1.5;';
+    finishBox.append(title);
+
+    if (winner) {
+      const label = document.createElement('div');
+      label.textContent = 'الفائز';
+      label.style.cssText = 'font-size:15px;color:#aeb9c2;';
+      const name = document.createElement('strong');
+      const kickUsername = (winner.kick_username || '').replace(/^@/, '').trim();
+      name.textContent = kickUsername ? '@' + kickUsername : winner.nickname;
+      name.style.cssText = 'font-size:28px;font-weight:900;color:#fff;line-height:1.5;overflow-wrap:anywhere;';
+      finishBox.append(label, name);
+    } else {
+      const note = document.createElement('div');
+      note.textContent = 'يعطيكم العافية!';
+      note.style.cssText = 'font-size:16px;color:#c7d0d7;';
+      finishBox.append(note);
+    }
+  }
   if (!elim && state.status === 'active') {
     const q = state.question;
     if (q) {
