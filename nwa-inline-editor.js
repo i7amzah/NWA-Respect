@@ -149,9 +149,9 @@ const timelineImageDefaults=[
 const archiveEventDefaults=[
  {title:'تأسيس البرازيل',date:'2025-01-09',dateLabel:'9 يناير 2025',description:'بداية العصابة باسم البرازيل، باللون الأخضر، في منطقة الجنوب.',image:''},
  {title:'الفوز على الروسيين',date:'2025-08-23',dateLabel:'23 أغسطس 2025',description:'تحقيق الفوز على عصابة الروسيين.',image:'https://pbs.twimg.com/media/Gy_QVu-WUAAoaPl?format=jpg&name=large'},
- {title:'الفوز على 99Street',date:'2025-10-10',dateLabel:'10 أكتوبر 2025',description:'تحقيق الفوز على عصابة 99Street.',image:'https://media.discordapp.net/attachments/1498790483512659978/1544000124886450226/0217C8C0-B458-4EBE-B718-36E5C2D81AAB.png?ex=6b1eb42b&is=6b1d62ab&hm=35fb792e2c417978db45bc27cc580e643&format=webp&quality=lossless'},
- {title:'تحقيق أول بطولة عصابات 🏆',date:'2025-11-30',dateLabel:'30 نوفمبر 2025',description:'تحقيق أول بطولة عصابات في تاريخ الفريق.',image:''},
- {title:'بداية NWA',date:'2025-12-16',dateLabel:'16 ديسمبر 2025',description:'انتهاء مرحلة البرازيل والانتقال إلى الاسم الجديد NWA، مع اعتماد اللونين الأسود والرصاصي.',image:''},
+ {title:'الفوز على 99Street',date:'2025-10-10',dateLabel:'10 أكتوبر 2025',description:'تحقيق الفوز على عصابة 99Street.',image:'https://pbs.twimg.com/media/G27EVo-W0AA2-nm?format=jpg&name=medium'},
+ {title:'تحقيق أول بطولة عصابات 🏆',date:'2025-11-30',dateLabel:'30 نوفمبر 2025',description:'تحقيق أول بطولة عصابات في تاريخ الفريق.',image:'https://pbs.twimg.com/media/G7BL4HFWsAAGsv1?format=jpg&name=large'},
+ {title:'بداية NWA',date:'2025-12-16',dateLabel:'16 ديسمبر 2025',description:'انتهاء مرحلة البرازيل والانتقال إلى الاسم الجديد NWA، مع اعتماد اللونين الأسود والرصاصي.',image:'https://pbs.twimg.com/media/G8RCQzzXcAUH7_p?format=jpg&name=large'},
  {title:'تحقيق الفوز على عصابة البلس',date:'2026-02-16',dateLabel:'16 فبراير 2026',description:'تحقيق الفوز على عصابة البلس.',image:'./win-al-bals.webp'},
  {title:'الفوز على عصابة الشرق',date:'2026-04-04',dateLabel:'4 أبريل 2026',description:'تحقيق الفوز على عصابة الشرق.',image:'https://pbs.twimg.com/media/HFBy1FVbUAAt8Zb?format=jpg&name=large'},
  {title:'الفوز على الكارتيل',date:'2026-04-10',dateLabel:'10 أبريل 2026',description:'تحقيق الفوز على عصابة الكارتيل.',image:'https://pbs.twimg.com/media/HFkViOEWAAAZ5LS?format=jpg&name=large'},
