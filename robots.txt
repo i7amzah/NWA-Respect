@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://i7amzah.github.io/NWA-Respect/sitemap.xml
