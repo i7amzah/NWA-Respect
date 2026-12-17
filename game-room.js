@@ -557,7 +557,7 @@ function renderRoom(state) {
   $('game-room-waiting').hidden = state.status !== 'lobby';
   $('game-room-finished').hidden = state.status !== 'finished';
   $('game-room-start').hidden = state.status !== 'lobby';
-  $('game-room-next').hidden = state.status !== 'active' || elim || state.game_type === 'fastest';
+  $('game-room-next').hidden = state.status !== 'active' || elim || ['general','flags','animals','fastest'].includes(state.game_type);
   $('game-room-spin').hidden = state.status !== 'active' || state.game_type !== 'draw' || !!state.draw_picker_id;
   $('game-room-end').hidden = state.status === 'finished' || state.game_type === 'chairs';
   if (state.status === 'lobby') $('game-room-waiting').textContent = 'بانتظار المتابعين… اكتبوا ' + 'دخول' + ' في شات KICK للانضمام تلقائياً.';
@@ -635,9 +635,9 @@ function renderRoom(state) {
         opts.append(b);
       });
       $('game-room-question-hint').textContent = state.game_type === 'flags'
-        ? 'قبل اللعب اكتب دخول مرة واحدة، ثم اكتب اسم الدولة في شات KICK. أول إجابة صحيحة تُحتسب لصاحبها.'
-        : state.game_type === 'fastest'
-          ? 'في لعبة الأسرع، أول إجابة صحيحة تحصل على النقطة.'
+        ? 'قبل اللعب اكتب دخول مرة واحدة، ثم اكتب اسم الدولة في شات KICK. أول 3 إجابات صحيحة يحصل كل لاعب منها على نقطة، وبعد الثالثة ينتقل السؤال تلقائياً.'
+        : ['general','animals','fastest'].includes(state.game_type)
+          ? 'أول 3 إجابات صحيحة تحصل كل واحدة منها على نقطة، وبعد الإجابة الثالثة ينتقل السؤال تلقائياً.'
           : 'اختر إجابة واحدة فقط لكل سؤال.';
     } else {
       $('game-room-question').textContent = 'انتهت الأسئلة.';
@@ -771,7 +771,7 @@ async function sendAnswer(index) {
     if (data?.ok || data?.duplicate) {
       sessionStorage.setItem(key, '1');
       note(data.duplicate ? 'تم تسجيل إجابتك مسبقاً.' : data.correct
-        ? (data.first ? 'إجابة صحيحة! أنت الأسرع وحصلت على النقطة.' : 'إجابة صحيحة! حصلت على نقطة.')
+        ? (data.correct_rank === 1 ? 'إجابة صحيحة! أنت الأول وحصلت على نقطة.' : data.correct_rank === 2 ? 'إجابة صحيحة! أنت الثاني وحصلت على نقطة.' : data.correct_rank === 3 ? 'إجابة صحيحة! أنت الثالث وحصلت على نقطة، وانتقل السؤال تلقائياً.' : 'إجابة صحيحة!')
         : 'إجابة غير صحيحة. بالتوفيق بالسؤال التالي.');
       await refreshRoom();
     } else note(data?.message || 'تعذر تسجيل الإجابة.', true);
