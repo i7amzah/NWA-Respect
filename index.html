@@ -649,7 +649,7 @@ if(url && key && !key.includes('PASTE_')) {
         const number=document.createElement('span');number.className='timeline-number';number.textContent=String(i+1).padStart(2,'0');
         const main=document.createElement('span');main.className='timeline-main';
         const title=document.createElement('strong');title.textContent=String(v.title||'محطة من الأرشيف');
-        const time=document.createElement('time');time.dateTime=String(v.date||'');time.textContent=v.date?new Date(String(v.date)+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):String(v.dateLabel||'');
+        const time=document.createElement('time');time.dateTime=String(v.date||'');time.textContent=v.date?new Date(String(v.date)+'T12:00:00').toLocaleDateString('ar-JO-u-nu-latn',{day:'numeric',month:'long',year:'numeric'}):String(v.dateLabel||'');
         main.append(title,time);head.append(number,main);
         const detail=document.createElement('div');detail.className='timeline-detail';
         if(v.description){const p=document.createElement('p');p.textContent=String(v.description);detail.append(p);}
