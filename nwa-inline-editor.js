@@ -104,10 +104,11 @@ panel.innerHTML=`<div id="nwa-edit-box" dir="rtl">
 <h3>حالة الفعالية</h3><p class="manage-hint">اختر الحالة التي ستظهر للزوار أسفل قسم الفعاليات في الموقع الرئيسي.</p><label for="e-event-status">حالة الفعالية</label><select id="e-event-status"><option value="available">متاحة الآن</option><option value="closed">مغلقة الآن</option><option value="none">لا توجد فعاليات الآن</option></select>
 <h3>الإنجازات</h3><div class="edit-grid"><div><label>عدد الانتصارات</label><input id="e-wins" type="number" min="0"></div><div><label>عنوان الإنجاز</label><input id="e-ach-title"></div></div>
 <label>وصف الإنجاز</label><textarea id="e-ach-text"></textarea>
-<h3>أرشيف NWA — صور الخط الزمني</h3>
-<p class="manage-hint">أضف أو غيّر صورة لكل محطة من محطات أرشيف NWA. كل صورة ستظهر داخل بطاقة الحدث المقابل لها في الخط الزمني.</p>
-<h3 id="e-timeline-images-title">صور محطات أرشيف NWA</h3><div id="e-timeline-images" class="manage-list"></div>
-<p class="manage-hint">صورة الغلاف اختيارية وتظهر أعلى قسم الأرشيف. أما صور المحطات فتظهر داخل أحداث الخط الزمني.</p>
+<h3 id="e-archive-events-title">إدارة انتصارات وأحداث أرشيف NWA</h3>
+<p class="manage-hint">أضف فوزًا جديدًا أو عدّل عنوان الحدث وتاريخه ووصفه ورابط صورته، أو احذف حدثًا. سيتم ترقيم الأحداث تلقائيًا حسب ترتيبها هنا.</p>
+<div id="e-archive-events" class="manage-list"></div>
+<button class="secondary add-row" id="e-add-archive-event" type="button">+ إضافة فوز / حدث</button>
+<p class="manage-hint">صورة الغلاف اختيارية وتظهر أعلى قسم الأرشيف.</p>
 <label>رابط صورة غلاف الأرشيف</label><input id="e-archive-image" type="url" placeholder="https://...">
 <h3 id="e-archive-photos-title">صور أرشيف NWA</h3><div id="e-archive-photos" class="manage-list"></div><button class="secondary add-row" id="e-add-archive-photo" type="button">+ إضافة صورة للأرشيف</button>
 <h3>معرض الذكريات — إدارة الصور</h3><p class="manage-hint">غيّر رابط الصورة أو عنوانها ووصفها، أو أضف صورة جديدة. استخدم رابط صورة مباشر يبدأ بـ https://.</p><div id="e-gallery" class="manage-list"></div><button class="secondary add-row" id="e-add-gallery" type="button">+ إضافة صورة للمعرض</button>
@@ -145,6 +146,19 @@ const timelineImageDefaults=[
  {title:'الفوز على عصابة القلق',image:''},
  {title:'الفوز على عصابة الـ21',image:''}
 ];
+const archiveEventDefaults=[
+ {title:'تأسيس البرازيل',date:'2025-01-09',dateLabel:'9 يناير 2025',description:'بداية العصابة باسم البرازيل، باللون الأخضر، في منطقة الجنوب.',image:''},
+ {title:'الفوز على الروسيين',date:'2025-08-23',dateLabel:'23 أغسطس 2025',description:'تحقيق الفوز على عصابة الروسيين.',image:'https://pbs.twimg.com/media/Gy_QVu-WUAAoaPl?format=jpg&name=large'},
+ {title:'الفوز على 99Street',date:'2025-10-10',dateLabel:'10 أكتوبر 2025',description:'تحقيق الفوز على عصابة 99Street.',image:'https://media.discordapp.net/attachments/1498790483512659978/1544000124886450226/0217C8C0-B458-4EBE-B718-36E5C2D81AAB.png?ex=6b1eb42b&is=6b1d62ab&hm=35fb792e2c417978db45bc27cc580e643&format=webp&quality=lossless'},
+ {title:'تحقيق أول بطولة عصابات 🏆',date:'2025-11-30',dateLabel:'30 نوفمبر 2025',description:'تحقيق أول بطولة عصابات في تاريخ الفريق.',image:''},
+ {title:'بداية NWA',date:'2025-12-16',dateLabel:'16 ديسمبر 2025',description:'انتهاء مرحلة البرازيل والانتقال إلى الاسم الجديد NWA، مع اعتماد اللونين الأسود والرصاصي.',image:''},
+ {title:'تحقيق الفوز على عصابة البلس',date:'2026-02-16',dateLabel:'16 فبراير 2026',description:'تحقيق الفوز على عصابة البلس.',image:'./win-al-bals.webp'},
+ {title:'الفوز على عصابة الشرق',date:'2026-04-04',dateLabel:'4 أبريل 2026',description:'تحقيق الفوز على عصابة الشرق.',image:''},
+ {title:'الفوز على الكارتيل',date:'2026-04-10',dateLabel:'10 أبريل 2026',description:'تحقيق الفوز على عصابة الكارتيل.',image:''},
+ {title:'تحقيق ثاني بطولة عصابات 🏆',date:'2026-06-09',dateLabel:'9 يونيو 2026',description:'تحقيق ثاني بطولة عصابات.',image:''},
+ {title:'الفوز على عصابة القلق',date:'2026-09-18',dateLabel:'18 سبتمبر 2026',description:'تحقيق الفوز على عصابة القلق.',image:''},
+ {title:'الفوز على عصابة الـ21',date:'2026-12-04',dateLabel:'4 ديسمبر 2026',description:'تحقيق الفوز على عصابة الـ21.',image:''}
+];
 
 if(cfg) db=createClient(window.NWA_SUPABASE_URL,window.NWA_SUPABASE_PUBLISHABLE_KEY);
 else launch.disabled=true;
@@ -155,7 +169,7 @@ archiveLaunch.addEventListener('click',()=>{
  panel.classList.add('open');
  if(!$('nwa-edit-form').hidden){
   pendingArchiveJump=false;
-  requestAnimationFrame(()=>$('e-timeline-images-title').scrollIntoView({behavior:'smooth',block:'start'}));
+  requestAnimationFrame(()=>$('e-archive-events-title').scrollIntoView({behavior:'smooth',block:'start'}));
  }else status(cfg?'سجّل دخول الإدارة، وبعدها بنفتح لك صور محطات الخط الزمني مباشرة.':'إعداد الاتصال غير مكتمل.');
 });
 eventAdminLaunch.addEventListener('click',()=>{window.location.href='./games.html?panel=admin';});
@@ -187,7 +201,7 @@ function fill(d){
  const leaders=content.leaders||[];
  $('e-leaders').innerHTML=leaders.map((m,i)=>`<div class="edit-grid"><div><label>اسم القائد ${i+1}</label><input data-leader="${i}" data-key="name"></div><div><label>الرتبة</label><input data-leader="${i}" data-key="role"></div><div style="grid-column:1/-1"><label>رابط صورة القائد (رابط مباشر)</label><input data-leader="${i}" data-key="image" type="url" placeholder="https://..."></div></div>`).join('');
  $('e-leaders').querySelectorAll('[data-leader]').forEach(el=>el.value=leaders[+el.dataset.leader]?.[el.dataset.key]||'');
- renderSiteTexts();renderMembers();renderKicks();renderGallery();renderArchivePhotos();renderTimelineImages();applyNavCategories();applyNavOrder();applyNavLinkLabels();renderCategoryPencils();
+ renderSiteTexts();renderMembers();renderKicks();renderGallery();renderArchivePhotos();renderArchiveEvents();applyNavCategories();applyNavOrder();applyNavLinkLabels();renderCategoryPencils();
 }
 
 
@@ -340,9 +354,9 @@ function renderArchivePhotos(){
  const list=content.archivePhotos||[];
  $('e-archive-photos').innerHTML=list.map((v,i)=>'<div class="manage-row gallery-row" style="grid-template-columns:1fr auto"><div><label>اختر صورة من جهازك</label><input data-archive-file="'+i+'" type="file" accept="image/*"><label>أو رابط صورة مباشر</label><input data-archive-photo="'+i+'" data-key="image" type="text" placeholder="https://..." value="'+safe(v.image||'')+'"><label>عنوان الصورة</label><input data-archive-photo="'+i+'" data-key="title" placeholder="عنوان الصورة" value="'+safe(v.title||'')+'"><label>وصف الصورة</label><textarea data-archive-photo="'+i+'" data-key="description" placeholder="وصف مختصر">'+safe(v.description||'')+'</textarea></div><button type="button" data-remove-archive-photo="'+i+'">حذف</button></div>').join('');
 }
-function renderTimelineImages(){
- const list=content.timelineImages||[];
- $('e-timeline-images').innerHTML=list.map((v,i)=>'<div class="manage-row gallery-row" style="grid-template-columns:1fr"><div><label>المحطة '+String(i+1).padStart(2,'0')+' — '+safe(v.title||'')+'</label><input data-timeline-image="'+i+'" type="url" placeholder="رابط صورة مباشر https://..." value="'+safe(v.image||'')+'"></div></div>').join('');
+function renderArchiveEvents(){
+ const list=content.archiveEvents||[];
+ $('e-archive-events').innerHTML=list.map((v,i)=>'<div class="manage-row gallery-row" style="grid-template-columns:1fr auto;align-items:start"><div><strong style="display:block;margin:4px 0 8px;color:#e4e9ed">الحدث '+String(i+1).padStart(2,'0')+'</strong><label>عنوان الحدث</label><input data-archive-event="'+i+'" data-key="title" value="'+safe(v.title||'')+'" placeholder="عنوان الفوز أو الحدث"><label>التاريخ</label><input data-archive-event="'+i+'" data-key="date" type="date" value="'+safe(v.date||'')+'"><label>الوصف</label><textarea data-archive-event="'+i+'" data-key="description" placeholder="وصف الحدث">'+safe(v.description||'')+'</textarea><label>رابط الصورة (اختياري)</label><input data-archive-event="'+i+'" data-key="image" type="text" value="'+safe(v.image||'')+'" placeholder="رابط الصورة أو مسارها"></div><button type="button" data-remove-archive-event="'+i+'">حذف</button></div>').join('');
 }
 async function compressArchiveImage(file){
  if(!file||!file.type.startsWith('image/'))throw new Error('اختَر ملف صورة صحيح.');
@@ -368,7 +382,11 @@ function readManageLists(){
  content.kickChannels=[...$('e-kicks').querySelectorAll('[data-kick]')].map(el=>el.value.trim().replace(/^@/,'')).filter(Boolean);
  content.galleryImages=[...$('e-gallery').querySelectorAll('[data-gallery][data-key="image"]')].map((el,i)=>({image:el.value.trim(),title:$('e-gallery').querySelector('[data-gallery="'+i+'"][data-key="title"]')?.value.trim()||'',description:$('e-gallery').querySelector('[data-gallery="'+i+'"][data-key="description"]')?.value.trim()||''}));
  content.archivePhotos=[...$('e-archive-photos').querySelectorAll('[data-archive-photo][data-key="image"]')].map((el,i)=>({image:el.value.trim(),title:$('e-archive-photos').querySelector('[data-archive-photo="'+i+'"][data-key="title"]')?.value.trim()||'',description:$('e-archive-photos').querySelector('[data-archive-photo="'+i+'"][data-key="description"]')?.value.trim()||''})).filter(v=>v.image);
- content.timelineImages=[...$('e-timeline-images').querySelectorAll('[data-timeline-image]')].map((el,i)=>({title:timelineImageDefaults[i]?.title||'',image:el.value.trim()}));
+ content.archiveEvents=[...$('e-archive-events').querySelectorAll('[data-archive-event][data-key="title"]')].map((el,i)=>{
+  const get=key=>$('e-archive-events').querySelector('[data-archive-event="'+i+'"][data-key="'+key+'"]')?.value.trim()||'';
+  const date=get('date');
+  return {title:get('title'),date,dateLabel:date?new Date(date+'T12:00:00').toLocaleDateString('ar-JO',{day:'numeric',month:'long',year:'numeric'}):'',description:get('description'),image:get('image')};
+ }).filter(v=>v.title&&v.date);
 }
 function collect(){
  readManageLists();
@@ -432,7 +450,7 @@ async function loadContent(){
  };
  content.stories.forEach((v,i)=>{if(!v.text||v.text.startsWith('أضف تفاصيل'))v.text=defaults.stories[i].text;});
  fill(content);$('nwa-edit-login').hidden=true;$('nwa-edit-form').hidden=false;
- if(pendingArchiveJump){pendingArchiveJump=false;requestAnimationFrame(()=>$('e-timeline-images-title').scrollIntoView({behavior:'smooth',block:'start'}));}
+ if(pendingArchiveJump){pendingArchiveJump=false;requestAnimationFrame(()=>$('e-archive-events-title').scrollIntoView({behavior:'smooth',block:'start'}));}
  status(data?.content?'تم تحميل بيانات الموقع. عدّل البيانات ثم احفظ.':'لم يوجد سجل بعد؛ ظهرت البيانات الافتراضية. اضغط حفظ التعديلات لإنشاء السجل الأول.');
 }
 
@@ -440,6 +458,8 @@ $('e-add-member').addEventListener('click',()=>{readManageLists();content.member
 $('e-add-kick').addEventListener('click',()=>{readManageLists();content.kickChannels.push('');renderKicks();});
 $('e-add-gallery').addEventListener('click',()=>{readManageLists();content.galleryImages.push({image:'',title:'',description:''});renderGallery();});
 $('e-add-archive-photo').addEventListener('click',()=>{readManageLists();content.archivePhotos=content.archivePhotos||[];content.archivePhotos.push({image:'',title:'',description:''});renderArchivePhotos();});
+$('e-add-archive-event').addEventListener('click',()=>{readManageLists();content.archiveEvents=content.archiveEvents||[];content.archiveEvents.push({title:'',date:'',dateLabel:'',description:'',image:''});renderArchiveEvents();});
+$('e-archive-events').addEventListener('click',e=>{const b=e.target.closest('[data-remove-archive-event]');if(!b)return;if(!confirm('هل تريد حذف هذا الحدث من أرشيف NWA؟'))return;readManageLists();content.archiveEvents.splice(Number(b.dataset.removeArchiveEvent),1);renderArchiveEvents();});
 $('e-archive-photos').addEventListener('click',e=>{const b=e.target.closest('[data-remove-archive-photo]');if(!b)return;readManageLists();content.archivePhotos.splice(Number(b.dataset.removeArchivePhoto),1);renderArchivePhotos();});
 $('e-archive-photos').addEventListener('change',async e=>{
  const fileInput=e.target.closest('[data-archive-file]');if(!fileInput||!fileInput.files?.[0])return;
