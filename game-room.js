@@ -613,6 +613,7 @@ function renderRoom(state) {
   if (elim && state.status === 'active') {
     $('game-room-elimination-count').textContent = 'اللاعبون المتبقون: ' + state.active_count;
     $('game-room-chairs-rules').hidden = state.game_type !== 'chairs';
+    $('game-room-draw-rules').hidden = state.game_type !== 'draw';
     $('game-room-elimination-help').textContent = state.game_type === 'chairs'
       ? (state.chair_round_completed_at
           ? 'اكتملت الجولة ' + state.chair_round + '، الانتقال للجولة التالية تلقائياً بعد 4 ثوانٍ.'
