@@ -586,7 +586,7 @@ function renderRoom(state) {
         $('game-room-question').textContent = q.text;
       }
       let animalImage = $('game-room-animal-image');
-      if (q.image && state.game_type !== 'flags') { if (!animalImage) { animalImage=document.createElement('img'); animalImage.id='game-room-animal-image'; animalImage.alt='صورة الحيوان'; animalImage.style.cssText='display:block;width:min(100%,420px);max-height:260px;object-fit:cover;border-radius:16px;margin:12px auto;border:1px solid #65727d;'; $('game-room-question').insertAdjacentElement('afterend',animalImage); } animalImage.src=q.image; animalImage.hidden=false; }
+      if (q.image && state.game_type !== 'flags') { if (!animalImage) { animalImage=document.createElement('img'); animalImage.id='game-room-animal-image'; animalImage.alt='صورة الحيوان'; animalImage.style.cssText='display:block;width:min(100%,520px);height:auto;max-height:360px;object-fit:contain;object-position:center;background:#101418;border-radius:16px;margin:12px auto;border:1px solid #65727d;'; $('game-room-question').insertAdjacentElement('afterend',animalImage); } animalImage.src=q.image; animalImage.hidden=false; }
       else if(animalImage){animalImage.hidden=true;animalImage.removeAttribute('src');}
       const opts = $('game-room-options');
       const chatAnswerOnly = state.game_type === 'flags';
