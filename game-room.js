@@ -530,7 +530,7 @@ function addPlayerRow(player) {
   const row = document.createElement('div');
   row.className = 'game-room-player';
   const name = document.createElement('span');
-  name.textContent = player.nickname + (player.eliminated ? ' — مستبعد' : '');
+  name.textContent = '#' + (player.number || '—') + ' · ' + player.nickname + (player.eliminated ? ' — مستبعد' : '');
   const score = document.createElement('strong');
   score.textContent = player.eliminated ? '—' : (player.score + ' نقطة');
   row.append(name, score);
@@ -553,7 +553,7 @@ function renderRoom(state) {
   $('game-room-finished').hidden = state.status !== 'finished';
   $('game-room-start').hidden = state.status !== 'lobby';
   $('game-room-next').hidden = state.status !== 'active' || elim || state.game_type === 'fastest';
-  $('game-room-spin').hidden = state.status !== 'active' || state.game_type !== 'draw';
+  $('game-room-spin').hidden = state.status !== 'active' || state.game_type !== 'draw' || !!state.draw_picker_id;
   $('game-room-end').hidden = state.status === 'finished' || state.game_type === 'chairs';
   if (state.status === 'lobby') $('game-room-waiting').textContent = 'بانتظار المتابعين… اكتبوا !دخول في شات KICK للانضمام تلقائياً.';
   if (state.status === 'finished') $('game-room-finished').textContent = state.players?.find(p => !p.eliminated)?.nickname
@@ -618,7 +618,40 @@ function renderRoom(state) {
       ? (state.chair_round_completed_at
           ? 'اكتملت الجولة ' + state.chair_round + '، الانتقال للجولة التالية تلقائياً بعد 4 ثوانٍ.'
           : 'الجولة ' + state.chair_round + ' — انتظر المؤقّت، وبعد انتهائه احجز كرسيك من شات KICK.')
-      : 'اضغط سحب لاختيار لاعب واحد عشوائياً من المشاركين المتبقين.';
+      : 'الروليت تختار لاعباً من الجميع؛ اللاعب المختار وحده يقرر الطرد أو الإنعاش أو الانسحاب.';
+    if (state.game_type === 'draw') {
+      let stage = $('game-room-draw-stage');
+      if (!stage) {
+        stage = document.createElement('div');
+        stage.id = 'game-room-draw-stage';
+        stage.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;margin:16px auto;padding:18px 12px;border:1px solid #56616b;border-radius:16px;background:linear-gradient(145deg,#20262c,#101418);text-align:center;';
+        const wheel = document.createElement('div');
+        wheel.id = 'game-room-draw-wheel';
+        wheel.style.cssText = 'width:148px;height:148px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:7px solid #89939c;background:conic-gradient(#20262c 0 45deg,#89939c 45deg 90deg,#171d22 90deg 135deg,#aeb7bf 135deg 180deg,#20262c 180deg 225deg,#89939c 225deg 270deg,#171d22 270deg 315deg,#aeb7bf 315deg 360deg);box-shadow:0 0 0 5px #252d34,0 8px 22px #0008;';
+        const center = document.createElement('div');
+        center.textContent = 'NWA';
+        center.style.cssText = 'width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#101418;border:2px solid #c0c7ce;color:#f2f4f6;font-weight:900;letter-spacing:2px;';
+        wheel.append(center);
+        const result = document.createElement('strong');
+        result.id = 'game-room-draw-result';
+        result.style.cssText = 'font-size:20px;color:#f2f4f6;';
+        const hint = document.createElement('p');
+        hint.id = 'game-room-draw-turn-hint';
+        hint.style.cssText = 'margin:0;color:#b9c2ca;line-height:1.8;font-size:13px;';
+        stage.append(wheel,result,hint);
+        $('game-room-elimination-help').insertAdjacentElement('beforebegin',stage);
+      }
+      const picker = (state.players || []).find(player => player.id === state.draw_picker_id);
+      $('game-room-draw-result').textContent = picker
+        ? 'اختارت الروليت: ' + picker.nickname + ' (#' + picker.number + ')'
+        : 'الروليت جاهزة لاختيار أول لاعب';
+      $('game-room-draw-turn-hint').textContent = picker
+        ? 'دور ' + picker.nickname + ' وحده: اكتب !طرد رقم أو !انعاش رقم أو !انسحاب في شات KICK.'
+        : 'المضيف يضغط «سحب اسم» لبدء الاختيار العشوائي.';
+    } else {
+      const stage = $('game-room-draw-stage');
+      if (stage) stage.remove();
+    }
     if (state.game_type === 'chairs') {
       let grid = $('game-room-chairs-grid');
       if (!grid) {
