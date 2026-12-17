@@ -670,6 +670,16 @@ function renderRoom(state) {
       if (stage) stage.remove();
     }
     if (state.game_type === 'chairs') {
+      let preview = $('game-room-chairs-design');
+      if (!preview) {
+        preview = document.createElement('iframe');
+        preview.id = 'game-room-chairs-design';
+        preview.src = './chairs-design.png.html';
+        preview.title = 'تصميم لعبة الكراسي NWA';
+        preview.setAttribute('loading','lazy');
+        preview.style.cssText = 'display:block;width:100%;height:680px;border:1px solid #34383e;border-radius:16px;background:#050505;margin:14px 0;';
+        $('game-room-elimination-area').append(preview);
+      }
       let grid = $('game-room-chairs-grid');
       if (!grid) {
         grid = document.createElement('div');
