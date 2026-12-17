@@ -10,7 +10,7 @@ const games = {
   general: { title: 'معلومات عامة', kind: 'quiz' },
   flags: { title: 'أعلام الدول', kind: 'quiz' },
   animals: { title: 'خمن الحيوان من الصورة', kind: 'quiz' },
-  draw: { title: 'قرعة الإقصاء', kind: 'elimination' },
+  draw: { title: 'الروليت', kind: 'elimination' },
   chairs: { title: 'الكراسي', kind: 'elimination' },
   fastest: { title: 'الأسرع', kind: 'quiz' }
 };
