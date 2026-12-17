@@ -420,7 +420,7 @@ function openModal(game) {
   $('game-room-title').textContent = games[selectedGame].title;
   $('game-room-description').textContent = selectedGame === 'draw' || selectedGame === 'chairs'
     ? 'أنشئ الجولة، والمتابعون يدخلون تلقائياً بكتابة دخول في شات KICK.'
-    : 'أنشئ الجولة، والمتابعون يدخلون تلقائياً بكتابة !دخول في شات KICK.';
+    : 'أنشئ الجولة، والمتابعون يدخلون تلقائياً بكتابة دخول في شات KICK.';
   $('game-room-code-input').value = '';
   $('game-room-name-input').value = '';
   $('game-room-host-title').value = 'جولة ' + games[selectedGame].title + ' - NWA';
@@ -557,7 +557,7 @@ function renderRoom(state) {
   $('game-room-next').hidden = state.status !== 'active' || elim || state.game_type === 'fastest';
   $('game-room-spin').hidden = state.status !== 'active' || state.game_type !== 'draw' || !!state.draw_picker_id;
   $('game-room-end').hidden = state.status === 'finished' || state.game_type === 'chairs';
-  if (state.status === 'lobby') $('game-room-waiting').textContent = 'بانتظار المتابعين… اكتبوا ' + (state.game_type === 'draw' ? 'دخول' : '!دخول') + ' في شات KICK للانضمام تلقائياً.';
+  if (state.status === 'lobby') $('game-room-waiting').textContent = 'بانتظار المتابعين… اكتبوا ' + 'دخول' + ' في شات KICK للانضمام تلقائياً.';
   if (state.status === 'finished') $('game-room-finished').textContent = state.players?.find(p => !p.eliminated)?.nickname
     ? 'الفائز: ' + state.players.find(p => !p.eliminated).nickname
     : 'انتهت الجولة. يعطيكم العافية!';
@@ -603,7 +603,7 @@ function renderRoom(state) {
         opts.append(b);
       });
       $('game-room-question-hint').textContent = state.game_type === 'flags'
-        ? 'قبل اللعب اكتب !دخول مرة واحدة، ثم اكتب اسم الدولة في شات KICK. أول إجابة صحيحة تُحتسب لصاحبها.'
+        ? 'قبل اللعب اكتب دخول مرة واحدة، ثم اكتب اسم الدولة في شات KICK. أول إجابة صحيحة تُحتسب لصاحبها.'
         : state.game_type === 'fastest'
           ? 'في لعبة الأسرع، أول إجابة صحيحة تحصل على النقطة.'
           : 'اختر إجابة واحدة فقط لكل سؤال.';
