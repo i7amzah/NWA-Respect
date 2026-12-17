@@ -39,8 +39,9 @@ textarea{width:100%;height:150px;resize:vertical;background:#000;color:var(--tex
 <button id="spin">لف العجلة</button>
 <div class="result" id="result" aria-live="polite"></div>
 <script>
-const cv=document.getElementById('wheel'),ctx=cv.getContext('2d'),NAMES=['خيار 1','خيار 2','خيار 3','خيار 4','خيار 5','خيار 6','خيار 7','خيار 8'],
-btn=document.getElementById('spin'),res=document.getElementById('result');
+const cv=document.getElementById('wheel'),ctx=cv.getContext('2d');
+let NAMES=['خيار 1','خيار 2','خيار 3','خيار 4','خيار 5','خيار 6','خيار 7','خيار 8'];
+const btn=document.getElementById('spin'),res=document.getElementById('result');
 let rot=0,busy=false;
 const COLS=[['#0a0a0a','#f2f3f5'],['#383b40','#f2f3f5'],['#9a9ea4','#000']];
 function items(){return NAMES}
@@ -63,11 +64,11 @@ function draw(){
     ctx.fillText(s,r-36,0);ctx.restore();
   }
 }
-function spin(){
+function spin(targetIndex){
   const list=items();
   if(busy||list.length<2){if(list.length<2)res.textContent='أضف خيارين على الأقل';return}
   busy=true;btn.disabled=true;res.textContent='';
-  const n=list.length,sd=360/n,idx=Math.floor(Math.random()*n),
+  const n=list.length,sd=360/n,idx=Number.isInteger(targetIndex)&&targetIndex>=0&&targetIndex<n?targetIndex:Math.floor(Math.random()*n),
   a=(idx+0.15+0.7*Math.random())*sd,cur=((rot%360)+360)%360,
   delta=(((-a-cur)%360)+360)%360;
   rot+=360*6+delta;
@@ -77,7 +78,17 @@ function spin(){
   cv.addEventListener('transitionend',()=>{if(!fired){fired=true;done()}},{once:true});
   setTimeout(()=>{if(!fired){fired=true;done()}},5600);
 }
-btn.addEventListener('click',spin);
+btn.addEventListener('click',()=>spin());
+window.addEventListener('message',event=>{
+  if(event.origin!==location.origin||!event.data||typeof event.data!=='object')return;
+  if(event.data.type==='nwa-roulette-options'&&Array.isArray(event.data.names)){
+    NAMES=event.data.names.map(name=>String(name).slice(0,28)).filter(Boolean);
+    if(NAMES.length<2)NAMES=['بانتظار اللاعبين','NWA'];
+    draw();res.textContent='';rot=0;cv.style.transition='none';cv.style.transform='rotate(0deg)';
+    requestAnimationFrame(()=>{cv.style.transition='';});
+  }
+  if(event.data.type==='nwa-roulette-spin'&&Number.isInteger(event.data.index))spin(event.data.index);
+});
 draw();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
 </script>
