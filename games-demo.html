@@ -491,8 +491,13 @@ function finishDrawAction(message){
   }
 }
 function renderElimination(id){
+  if(id==='chairs'){
+    content.innerHTML='<p class="muted">تصميم لعبة الكراسي الجديد — تجربة مستقلة داخل موقع التست.</p><iframe src="./chairs-design.png.html" title="تصميم لعبة الكراسي NWA" style="display:block;width:100%;height:700px;border:1px solid #34383e;border-radius:16px;background:#050505"></iframe><div class="rowbtn"><button class="btn alt" id="back">قائمة الألعاب</button></div>';
+    document.getElementById('back').onclick=closeGame;
+    return;
+  }
   const done=remaining.length<=1;
-  content.innerHTML='<p class="muted">جولة كراسي افتراضية. اضغط إيقاف الجولة لإزالة لاعب عشوائي.</p><div class="muted">المشاركون المتبقون: '+remaining.length+'</div><div class="players" id="players"></div>'+(done?'<div class="winner">🏆 الفائز: '+remaining[0]+'</div>':'')+'<div class="rowbtn">'+(done?'<button class="btn" id="again">جولة جديدة</button>':'<button class="btn" id="spin">إيقاف الجولة</button>')+'<button class="btn alt" id="back">قائمة الألعاب</button></div><div class="feedback" id="feedback"></div>';
+  content.innerHTML='<p class="muted">الروليت تختار لاعباً عشوائياً.</p><div class="muted">المشاركون المتبقون: '+remaining.length+'</div><div class="players" id="players"></div>'+(done?'<div class="winner">🏆 الفائز: '+remaining[0]+'</div>':'')+'<div class="rowbtn">'+(done?'<button class="btn" id="again">جولة جديدة</button>':'<button class="btn" id="spin">سحب اسم</button>')+'<button class="btn alt" id="back">قائمة الألعاب</button></div><div class="feedback" id="feedback"></div>';
   const box=document.getElementById('players');const all=['أنت','لاعب 2','لاعب 3','لاعب 4','لاعب 5','لاعب 6'];
   all.forEach(n=>{const d=document.createElement('div');d.className='player'+(remaining.includes(n)?'':' out');d.innerHTML='<span>'+n+'</span><strong>'+(remaining.includes(n)?'مستمر':'خرج')+'</strong>';box.append(d);});
   const spin=document.getElementById('spin');if(spin)spin.onclick=()=>{const out=remaining[Math.floor(Math.random()*remaining.length)];remaining=remaining.filter(x=>x!==out);renderElimination(id);const f=document.getElementById('feedback');if(f)f.textContent='تم اختيار: '+out;};
