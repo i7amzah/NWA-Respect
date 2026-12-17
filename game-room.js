@@ -629,7 +629,7 @@ function renderRoom(state) {
         stage.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;margin:16px auto;padding:12px;border:1px solid #56616b;border-radius:16px;background:linear-gradient(145deg,#20262c,#101418);text-align:center;';
         const frame = document.createElement('iframe');
         frame.id = 'game-room-draw-wheel-frame';
-        frame.src = './nwa-roulette.png.html';
+        frame.src = './nwa-roulette.png.html?v=20261217-restore';
         frame.title = 'عجلة NWA الأصلية';
         frame.loading = 'eager';
         frame.style.cssText = 'display:block;width:min(100%,470px);height:610px;border:0;border-radius:12px;background:#000;';
