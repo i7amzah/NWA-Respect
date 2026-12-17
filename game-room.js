@@ -711,22 +711,10 @@ function renderRoom(state) {
       if (q.image && state.game_type !== 'flags') { if (!animalImage) { animalImage=document.createElement('img'); animalImage.id='game-room-animal-image'; animalImage.alt='صورة الحيوان'; animalImage.style.cssText='display:block;width:min(100%,520px);height:auto;max-height:360px;object-fit:contain;object-position:center;background:#101418;border-radius:16px;margin:12px auto;border:1px solid #65727d;'; $('game-room-question').insertAdjacentElement('afterend',animalImage); } animalImage.src=q.image; animalImage.hidden=false; }
       else if(animalImage){animalImage.hidden=true;animalImage.removeAttribute('src');}
       const opts = $('game-room-options');
-      const chatAnswerOnly = state.game_type === 'flags';
-      opts.hidden = chatAnswerOnly;
+      // Quiz answers are accepted from KICK chat only; no on-site answer buttons.
+      opts.hidden = true;
       opts.replaceChildren();
-      q.options.forEach((option, index) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'game-room-option'; b.textContent = option;
-        const answered = sessionStorage.getItem('nwaGameAnswered:' + roomCode + ':' + state.current_question) === '1';
-        b.disabled = !!hostToken || answered || state.status !== 'active';
-        b.addEventListener('click', () => sendAnswer(index));
-        opts.append(b);
-      });
-      $('game-room-question-hint').textContent = state.game_type === 'flags'
-        ? 'قبل اللعب اكتب دخول مرة واحدة، ثم اكتب اسم الدولة في شات KICK. أول 3 إجابات صحيحة يحصل كل لاعب منها على نقطة، وبعد الثالثة ينتقل السؤال تلقائياً.'
-        : ['general','animals','fastest'].includes(state.game_type)
-          ? 'أول 3 إجابات صحيحة تحصل كل واحدة منها على نقطة، وبعد الإجابة الثالثة ينتقل السؤال تلقائياً.'
-          : 'اختر إجابة واحدة فقط لكل سؤال.';
+      $('game-room-question-hint').textContent = 'اكتب دخول مرة واحدة في شات KICK للانضمام، ثم اكتب إجابتك هناك فقط. أول 3 إجابات صحيحة تحصل كل واحدة منها على نقطة، وبعد الثالثة ينتقل السؤال تلقائياً.';
     } else {
       $('game-room-question').textContent = 'انتهت الأسئلة.';
       $('game-room-options').replaceChildren();
@@ -845,28 +833,7 @@ async function refreshRoom() {
     note(error.message || 'تعذر تحديث الغرفة.', true);
   }
 }
-async function sendAnswer(index) {
-  if (!playerToken || !roomState) return note('انضم إلى الغرفة كلاعب أولاً.', true);
-  const key = 'nwaGameAnswered:' + roomCode + ':' + roomState.current_question;
-  if (sessionStorage.getItem(key) === '1') return;
-  try {
-    const data = await callGameApi('answer', {
-      p_room_code: roomCode,
-      p_player_token: playerToken,
-      p_question_index: roomState.current_question,
-      p_answer_index: index
-    });
-    if (data?.ok || data?.duplicate) {
-      sessionStorage.setItem(key, '1');
-      note(data.duplicate ? 'تم تسجيل إجابتك مسبقاً.' : data.correct
-        ? (data.correct_rank === 1 ? 'إجابة صحيحة! أنت الأول وحصلت على نقطة.' : data.correct_rank === 2 ? 'إجابة صحيحة! أنت الثاني وحصلت على نقطة.' : data.correct_rank === 3 ? 'إجابة صحيحة! أنت الثالث وحصلت على نقطة، وانتقل السؤال تلقائياً.' : 'إجابة صحيحة!')
-        : 'إجابة غير صحيحة. بالتوفيق بالسؤال التالي.');
-      await refreshRoom();
-    } else note(data?.message || 'تعذر تسجيل الإجابة.', true);
-  } catch (error) {
-    note(error.message || 'تعذر إرسال الإجابة.', true);
-  }
-}
+
 async function hostAction(action) {
   if (!hostToken) return note('هذه الأزرار للمضيف فقط.', true);
   const buttons = ['game-room-start','game-room-next','game-room-spin','game-room-end','game-room-pause','game-room-resume'].map($);
