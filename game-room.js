@@ -10,7 +10,6 @@ const games = {
   animals: { title: 'خمن الحيوان من الصورة', kind: 'quiz' },
   draw: { title: 'قرعة الإقصاء', kind: 'elimination' },
   chairs: { title: 'الكراسي', kind: 'elimination' },
-  football: { title: 'كرة القدم', kind: 'quiz' },
   fastest: { title: 'الأسرع', kind: 'quiz' }
 };
 
@@ -371,18 +370,6 @@ general: [
     ["ما اسم هذا الحيوان؟",["القرش","الحوت","الدلفين","الفقمة"],2,"https://images.unsplash.com/photo-1607153333879-c174d265f1d2?auto=format&fit=crop&w=900&q=85"],
     ["ما اسم هذا الحيوان؟",["الصقر","البومة","النسر","الغراب"],1,"https://images.unsplash.com/photo-1543549790-8b5f4a028cfb?auto=format&fit=crop&w=900&q=85"]
   ],
-  football: [
-    ['كم لاعباً يبدأ به كل فريق مباراة كرة القدم داخل الملعب؟',['9','10','11','12'],2],
-    ['ما مدة الشوط الواحد في المباراة الرسمية؟',['30 دقيقة','40 دقيقة','45 دقيقة','50 دقيقة'],2],
-    ['ما اسم البطولة العالمية للمنتخبات؟',['كأس العالم','دوري الأبطال','كأس الاتحاد','كوبا ليبرتادوريس'],0],
-    ['كم دقيقة مدة المباراة الأساسية دون الوقت بدل الضائع؟',['80','90','100','120'],1],
-    ['ما لون البطاقة التي تعني الطرد؟',['الصفراء','الخضراء','الحمراء','الزرقاء'],2],
-    ['ما اسم المنطقة التي يقف فيها حارس المرمى لحماية المرمى؟',['منطقة الجزاء','منتصف الملعب','منطقة التماس','دائرة الوسط'],0],
-    ['كم نقطة يحصل الفريق على الفوز في نظام الدوري المعتاد؟',['1','2','3','4'],2],
-    ['ما اسم الركلة التي تنفذ من علامة تبعد 11 متراً؟',['ركلة ركنية','ركلة جزاء','ركلة مرمى','ركلة حرة غير مباشرة'],1],
-    ['أي جزء من الجسم لا يسمح للاعب الميداني استخدامه عمداً؟',['الرأس','القدم','اليد','الصدر'],2],
-    ['ماذا يسمى تسجيل ثلاثة أهداف للاعب في مباراة واحدة؟',['هاتريك','أسيست','كلين شيت','ديربي'],0]
-  ],
   fastest: [
     ['كم يساوي 8 × 7؟',['54','56','58','64'],1],
     ['ما عاصمة اليابان؟',['بكين','سيول','طوكيو','بانكوك'],2],
@@ -473,8 +460,24 @@ async function createRoom() {
   note('جارٍ إنشاء الغرفة…');
   try {
     const token = crypto.randomUUID();
-    const quiz = banks[selectedGame] || [];
-    const questions = quiz.map(q => ({ text: q[0], options: q[1], ...(q[3] ? { image: q[3] } : {}) }));
+    const quiz = (banks[selectedGame] || []).filter(q =>
+      selectedGame !== 'general' || !/ما ناتج\s+\d+\s*[+×÷-]/.test(q[0])
+    );
+    const questions = quiz.map(q => {
+      let text = q[0], image = q[3] || '';
+      if (selectedGame === 'flags') {
+        const chars = Array.from(text);
+        if (chars.length >= 2) {
+          const a = chars[0].codePointAt(0), b = chars[1].codePointAt(0);
+          if (a >= 0x1F1E6 && a <= 0x1F1FF && b >= 0x1F1E6 && b <= 0x1F1FF) {
+            const code = String.fromCharCode(a - 0x1F1E6 + 65, b - 0x1F1E6 + 65).toLowerCase();
+            image = 'https://flagcdn.com/w320/' + code + '.png';
+            text = chars.slice(2).join('').trim();
+          }
+        }
+      }
+      return { text, options: q[1], ...(image ? { image } : {}) };
+    });
     const keys = quiz.map(q => q[2]);
     const data = await callGameApi('create', {
       p_game_type: selectedGame,
@@ -550,8 +553,8 @@ function renderRoom(state) {
   $('game-room-finished').hidden = state.status !== 'finished';
   $('game-room-start').hidden = state.status !== 'lobby';
   $('game-room-next').hidden = state.status !== 'active' || elim || state.game_type === 'fastest';
-  $('game-room-spin').hidden = state.status !== 'active' || !elim;
-  $('game-room-end').hidden = state.status === 'finished';
+  $('game-room-spin').hidden = state.status !== 'active' || state.game_type !== 'draw';
+  $('game-room-end').hidden = state.status === 'finished' || state.game_type === 'chairs';
   if (state.status === 'lobby') $('game-room-waiting').textContent = 'بانتظار المتابعين… اكتبوا !دخول في شات KICK للانضمام تلقائياً.';
   if (state.status === 'finished') $('game-room-finished').textContent = state.players?.find(p => !p.eliminated)?.nickname
     ? 'الفائز: ' + state.players.find(p => !p.eliminated).nickname
@@ -569,21 +572,21 @@ function renderRoom(state) {
       let flagDisplay = $('game-room-flag-display');
       if (state.game_type === 'flags') {
         if (!flagDisplay) {
-          flagDisplay = document.createElement('div');
+          flagDisplay = document.createElement('img');
           flagDisplay.id = 'game-room-flag-display';
-          flagDisplay.setAttribute('aria-label', 'علم الدولة');
-          flagDisplay.style.cssText = 'font-size:68px;line-height:1.25;text-align:center;margin:12px auto 18px;filter:drop-shadow(0 5px 12px rgba(0,0,0,.28));';
+          flagDisplay.alt = 'علم الدولة';
+          flagDisplay.style.cssText = 'display:block;width:min(260px,80%);height:150px;object-fit:contain;text-align:center;margin:12px auto 18px;border-radius:10px;filter:drop-shadow(0 5px 12px rgba(0,0,0,.28));';
           $('game-room-question').insertAdjacentElement('beforebegin', flagDisplay);
         }
-        flagDisplay.textContent = flagText;
-        flagDisplay.hidden = false;
-        $('game-room-question').textContent = flagText ? leadingChars.slice(2).join('').trim() : q.text;
+        flagDisplay.src = q.image || '';
+        flagDisplay.hidden = !q.image;
+        $('game-room-question').textContent = q.text;
       } else {
         if (flagDisplay) flagDisplay.hidden = true;
         $('game-room-question').textContent = q.text;
       }
       let animalImage = $('game-room-animal-image');
-      if (q.image) { if (!animalImage) { animalImage=document.createElement('img'); animalImage.id='game-room-animal-image'; animalImage.alt='صورة الحيوان'; animalImage.style.cssText='display:block;width:min(100%,420px);max-height:260px;object-fit:cover;border-radius:16px;margin:12px auto;border:1px solid #65727d;'; $('game-room-question').insertAdjacentElement('afterend',animalImage); } animalImage.src=q.image; animalImage.hidden=false; }
+      if (q.image && state.game_type !== 'flags') { if (!animalImage) { animalImage=document.createElement('img'); animalImage.id='game-room-animal-image'; animalImage.alt='صورة الحيوان'; animalImage.style.cssText='display:block;width:min(100%,420px);max-height:260px;object-fit:cover;border-radius:16px;margin:12px auto;border:1px solid #65727d;'; $('game-room-question').insertAdjacentElement('afterend',animalImage); } animalImage.src=q.image; animalImage.hidden=false; }
       else if(animalImage){animalImage.hidden=true;animalImage.removeAttribute('src');}
       const opts = $('game-room-options');
       const chatAnswerOnly = state.game_type === 'flags';
@@ -610,8 +613,39 @@ function renderRoom(state) {
   if (elim && state.status === 'active') {
     $('game-room-elimination-count').textContent = 'اللاعبون المتبقون: ' + state.active_count;
     $('game-room-elimination-help').textContent = state.game_type === 'chairs'
-      ? 'المضيف يوقف الجولة الموسيقية ويختار النظام لاعباً واحداً للاستبعاد.'
+      ? (state.chair_round_completed_at
+          ? 'اكتملت الجولة ' + state.chair_round + '، الانتقال للجولة التالية تلقائياً بعد 4 ثوانٍ.'
+          : 'الجولة ' + state.chair_round + ' — اكتب رقم كرسي واحد من الأرقام الظاهرة في شات KICK. أول من يحجز الكرسي يتأهل.')
       : 'اضغط سحب لاختيار لاعب واحد عشوائياً من المشاركين المتبقين.';
+    if (state.game_type === 'chairs') {
+      let grid = $('game-room-chairs-grid');
+      if (!grid) {
+        grid = document.createElement('div');
+        grid.id = 'game-room-chairs-grid';
+        grid.style.cssText = 'display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px;';
+        $('game-room-elimination-area').append(grid);
+      }
+      grid.replaceChildren();
+      const picks = Array.isArray(state.chair_picks) ? state.chair_picks : [];
+      const occupied = new Set(picks.map(p => Number(p.chair_number)));
+      (Array.isArray(state.chair_numbers) ? state.chair_numbers : []).forEach(number => {
+        const seat = document.createElement('div');
+        seat.textContent = occupied.has(Number(number)) ? '✓ ' + number : String(number);
+        seat.title = occupied.has(Number(number))
+          ? (picks.find(p => Number(p.chair_number) === Number(number))?.nickname || 'محجوز')
+          : 'كرسي متاح';
+        seat.style.cssText = 'padding:10px 4px;text-align:center;border:1px solid ' + (occupied.has(Number(number)) ? '#7b8790' : '#424e58') + ';border-radius:10px;background:' + (occupied.has(Number(number)) ? '#34414a' : '#171d22') + ';color:#eef2f5;font-weight:700;';
+        grid.append(seat);
+      });
+      if (state.chair_round_completed_at) {
+        const deadline = new Date(state.chair_round_completed_at).getTime() + 4000;
+        const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+        $('game-room-elimination-help').textContent = 'اكتملت الجولة ' + state.chair_round + ' — الجولة التالية خلال ' + seconds + ' ثوانٍ.';
+      }
+    } else {
+      const grid = $('game-room-chairs-grid');
+      if (grid) grid.remove();
+    }
   }
 }
 async function refreshRoom() {
