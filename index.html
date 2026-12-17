@@ -1038,17 +1038,16 @@ if ("serviceWorker" in navigator) {
 @media(max-width:760px){#games-hub{scroll-margin-top:82px}}
 </style>
 <script>
-/* NWA direct navigation for every category */
+/* NWA direct games hub navigation */
 (function(){
   document.addEventListener('click',function(event){
-    const link=event.target.closest('.links a.nav-group-title-link[href^="#"]');
+    const link=event.target.closest('a[href="#games-hub"]');
     if(!link)return;
-    const id=link.getAttribute('href').slice(1);
-    const target=document.getElementById(id);
+    const target=document.getElementById('games-hub');
     if(!target)return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
+    if(location.hash!=='#games-hub')history.pushState(null,'','#games-hub');
     target.scrollIntoView({behavior:'smooth',block:'start'});
   },true);
 })();
