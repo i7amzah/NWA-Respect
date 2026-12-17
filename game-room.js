@@ -612,10 +612,11 @@ function renderRoom(state) {
   }
   if (elim && state.status === 'active') {
     $('game-room-elimination-count').textContent = 'اللاعبون المتبقون: ' + state.active_count;
+    $('game-room-chairs-rules').hidden = state.game_type !== 'chairs';
     $('game-room-elimination-help').textContent = state.game_type === 'chairs'
       ? (state.chair_round_completed_at
           ? 'اكتملت الجولة ' + state.chair_round + '، الانتقال للجولة التالية تلقائياً بعد 4 ثوانٍ.'
-          : 'الجولة ' + state.chair_round + ' — اكتب رقم كرسي واحد من الأرقام الظاهرة في شات KICK. أول من يحجز الكرسي يتأهل.')
+          : 'الجولة ' + state.chair_round + ' — انتظر المؤقّت، وبعد انتهائه احجز كرسيك من شات KICK.')
       : 'اضغط سحب لاختيار لاعب واحد عشوائياً من المشاركين المتبقين.';
     if (state.game_type === 'chairs') {
       let grid = $('game-room-chairs-grid');
@@ -641,6 +642,11 @@ function renderRoom(state) {
         const deadline = new Date(state.chair_round_completed_at).getTime() + 4000;
         const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
         $('game-room-elimination-help').textContent = 'اكتملت الجولة ' + state.chair_round + ' — الجولة التالية خلال ' + seconds + ' ثوانٍ.';
+      } else if (state.chair_selection_opens_at) {
+        const seconds = Math.max(0, Math.ceil((new Date(state.chair_selection_opens_at).getTime() - Date.now()) / 1000));
+        $('game-room-elimination-help').textContent = seconds > 0
+          ? 'الجولة ' + state.chair_round + ' — يبدأ حجز الكراسي بعد ' + seconds + ' ثوانٍ. انتظر ولا ترسل رقم الآن.'
+          : 'الجولة ' + state.chair_round + ' — انتهى المؤقّت! اكتب رقم كرسي متاح في شات KICK الآن.';
       }
     } else {
       const grid = $('game-room-chairs-grid');
