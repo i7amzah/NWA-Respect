@@ -43,11 +43,23 @@ create policy "event config public read" on public.nwa_event_config
 for select to anon, authenticated using (true);
 drop policy if exists "event config admin manage" on public.nwa_event_config;
 create policy "event config admin manage" on public.nwa_event_config
-for all to authenticated using (auth.uid() is not null) with check (auth.uid() is not null);
+for all to authenticated using ((select auth.uid()) in (
+  '355c4ab3-3b7e-4d31-a0a4-5dcea8ef8d2c'::uuid,
+  '6db0bfa9-9602-415f-b0da-4bee548b6976'::uuid
+)) with check ((select auth.uid()) in (
+  '355c4ab3-3b7e-4d31-a0a4-5dcea8ef8d2c'::uuid,
+  '6db0bfa9-9602-415f-b0da-4bee548b6976'::uuid
+));
 
 drop policy if exists "event secret admin manage" on public.nwa_event_secret;
 create policy "event secret admin manage" on public.nwa_event_secret
-for all to authenticated using (auth.uid() is not null) with check (auth.uid() is not null);
+for all to authenticated using ((select auth.uid()) in (
+  '355c4ab3-3b7e-4d31-a0a4-5dcea8ef8d2c'::uuid,
+  '6db0bfa9-9602-415f-b0da-4bee548b6976'::uuid
+)) with check ((select auth.uid()) in (
+  '355c4ab3-3b7e-4d31-a0a4-5dcea8ef8d2c'::uuid,
+  '6db0bfa9-9602-415f-b0da-4bee548b6976'::uuid
+));
 
 drop policy if exists "event players public read" on public.nwa_event_players;
 create policy "event players public read" on public.nwa_event_players
@@ -59,17 +71,32 @@ for insert to anon, authenticated with check (
 );
 drop policy if exists "event players admin delete" on public.nwa_event_players;
 create policy "event players admin delete" on public.nwa_event_players
-for delete to authenticated using (auth.uid() is not null);
+for delete to authenticated using ((select auth.uid()) in (
+  '355c4ab3-3b7e-4d31-a0a4-5dcea8ef8d2c'::uuid,
+  '6db0bfa9-9602-415f-b0da-4bee548b6976'::uuid
+));
 drop policy if exists "event players admin update" on public.nwa_event_players;
 create policy "event players admin update" on public.nwa_event_players
-for update to authenticated using (auth.uid() is not null) with check (auth.uid() is not null);
+for update to authenticated using ((select auth.uid()) in (
+  '355c4ab3-3b7e-4d31-a0a4-5dcea8ef8d2c'::uuid,
+  '6db0bfa9-9602-415f-b0da-4bee548b6976'::uuid
+)) with check ((select auth.uid()) in (
+  '355c4ab3-3b7e-4d31-a0a4-5dcea8ef8d2c'::uuid,
+  '6db0bfa9-9602-415f-b0da-4bee548b6976'::uuid
+));
 
 drop policy if exists "event answers admin read" on public.nwa_event_answers;
 create policy "event answers admin read" on public.nwa_event_answers
-for select to authenticated using (auth.uid() is not null);
+for select to authenticated using ((select auth.uid()) in (
+  '355c4ab3-3b7e-4d31-a0a4-5dcea8ef8d2c'::uuid,
+  '6db0bfa9-9602-415f-b0da-4bee548b6976'::uuid
+));
 drop policy if exists "event answers admin delete" on public.nwa_event_answers;
 create policy "event answers admin delete" on public.nwa_event_answers
-for delete to authenticated using (auth.uid() is not null);
+for delete to authenticated using ((select auth.uid()) in (
+  '355c4ab3-3b7e-4d31-a0a4-5dcea8ef8d2c'::uuid,
+  '6db0bfa9-9602-415f-b0da-4bee548b6976'::uuid
+));
 
 create or replace function public.submit_nwa_event_answer(
   p_player_id uuid,
