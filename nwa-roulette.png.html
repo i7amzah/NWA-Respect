@@ -42,7 +42,8 @@ textarea{width:100%;height:150px;resize:vertical;background:#000;color:var(--tex
 const cv=document.getElementById('wheel'),ctx=cv.getContext('2d');
 let NAMES=['خيار 1','خيار 2','خيار 3','خيار 4','خيار 5','خيار 6','خيار 7','خيار 8'];
 const btn=document.getElementById('spin'),res=document.getElementById('result');
-let rot=0,busy=false;
+if(window.parent!==window){btn.hidden=true;document.querySelector('h1').hidden=true;}
+let rot=0,busy=false,namesSignature='';
 const COLS=[['#0a0a0a','#f2f3f5'],['#383b40','#f2f3f5'],['#9a9ea4','#000']];
 function items(){return NAMES}
 function draw(){
@@ -82,10 +83,14 @@ btn.addEventListener('click',()=>spin());
 window.addEventListener('message',event=>{
   if(event.origin!==location.origin||!event.data||typeof event.data!=='object')return;
   if(event.data.type==='nwa-roulette-options'&&Array.isArray(event.data.names)){
-    NAMES=event.data.names.map(name=>String(name).slice(0,28)).filter(Boolean);
-    if(NAMES.length<2)NAMES=['بانتظار اللاعبين','NWA'];
-    draw();res.textContent='';rot=0;cv.style.transition='none';cv.style.transform='rotate(0deg)';
-    requestAnimationFrame(()=>{cv.style.transition='';});
+    const nextNames=event.data.names.map(name=>String(name).slice(0,28)).filter(Boolean);
+    if(nextNames.length<2)nextNames.splice(0,nextNames.length,'بانتظار اللاعبين','NWA');
+    const signature=JSON.stringify(nextNames);
+    if(signature!==namesSignature){
+      namesSignature=signature;NAMES=nextNames;draw();res.textContent='';rot=0;
+      cv.style.transition='none';cv.style.transform='rotate(0deg)';
+      requestAnimationFrame(()=>{cv.style.transition='';});
+    }
   }
   if(event.data.type==='nwa-roulette-spin'&&Number.isInteger(event.data.index))spin(event.data.index);
 });
