@@ -147,17 +147,17 @@ const timelineImageDefaults=[
  {title:'الفوز على عصابة الـ21',image:''}
 ];
 const archiveEventDefaults=[
- {title:'تأسيس البرازيل',date:'2025-01-09',dateLabel:'9 يناير 2025',description:'بداية العصابة باسم البرازيل، باللون الأخضر، في منطقة الجنوب.',image:''},
- {title:'الفوز على الروسيين',date:'2025-08-23',dateLabel:'23 أغسطس 2025',description:'تحقيق الفوز على عصابة الروسيين.',image:'https://pbs.twimg.com/media/Gy_QVu-WUAAoaPl?format=jpg&name=large'},
- {title:'الفوز على 99Street',date:'2025-10-10',dateLabel:'10 أكتوبر 2025',description:'تحقيق الفوز على عصابة 99Street.',image:'https://pbs.twimg.com/media/G27EVo-W0AA2-nm?format=jpg&name=medium'},
- {title:'تحقيق أول بطولة عصابات 🏆',date:'2025-11-30',dateLabel:'30 نوفمبر 2025',description:'تحقيق أول بطولة عصابات في تاريخ الفريق.',image:'https://pbs.twimg.com/media/G7BL4HFWsAAGsv1?format=jpg&name=large'},
- {title:'بداية NWA',date:'2025-12-16',dateLabel:'16 ديسمبر 2025',description:'انتهاء مرحلة البرازيل والانتقال إلى الاسم الجديد NWA، مع اعتماد اللونين الأسود والرصاصي.',image:'https://pbs.twimg.com/media/G8RCQzzXcAUH7_p?format=jpg&name=large'},
- {title:'تحقيق الفوز على عصابة البلس',date:'2026-02-16',dateLabel:'16 فبراير 2026',description:'تحقيق الفوز على عصابة البلس.',image:'./win-al-bals.webp'},
- {title:'الفوز على عصابة الشرق',date:'2026-04-04',dateLabel:'4 أبريل 2026',description:'تحقيق الفوز على عصابة الشرق.',image:'https://pbs.twimg.com/media/HFBy1FVbUAAt8Zb?format=jpg&name=large'},
- {title:'الفوز على الكارتيل',date:'2026-04-10',dateLabel:'10 أبريل 2026',description:'تحقيق الفوز على عصابة الكارتيل.',image:'https://pbs.twimg.com/media/HFkViOEWAAAZ5LS?format=jpg&name=large'},
- {title:'تحقيق ثاني بطولة عصابات 🏆',date:'2026-06-09',dateLabel:'9 يونيو 2026',description:'تحقيق ثاني بطولة عصابات.',image:'https://pbs.twimg.com/media/HKZM1SCWIAALbYj?format=jpg&name=4096x4096'},
- {title:'الفوز على عصابة القلق',date:'2026-09-18',dateLabel:'18 سبتمبر 2026',description:'تحقيق الفوز على عصابة القلق.',image:'https://pbs.twimg.com/media/HZcuvVSXAAA-Mmt?format=jpg&name=4096x4096'},
- {title:'الفوز على عصابة الـ21',date:'2026-12-04',dateLabel:'4 ديسمبر 2026',description:'تحقيق الفوز على عصابة الـ21.',image:'https://pbs.twimg.com/media/HZcua8LWwAEs8aa?format=jpg&name=large'}
+ {title:'تأسيس البرازيل',date:'2025-01-09',dateLabel:'9 January 2025',description:'بداية العصابة باسم البرازيل، باللون الأخضر، في منطقة الجنوب.',image:''},
+ {title:'الفوز على الروسيين',date:'2025-08-23',dateLabel:'23 August 2025',description:'تحقيق الفوز على عصابة الروسيين.',image:'https://pbs.twimg.com/media/Gy_QVu-WUAAoaPl?format=jpg&name=large'},
+ {title:'الفوز على 99Street',date:'2025-10-10',dateLabel:'10 October 2025',description:'تحقيق الفوز على عصابة 99Street.',image:'https://pbs.twimg.com/media/G27EVo-W0AA2-nm?format=jpg&name=medium'},
+ {title:'تحقيق أول بطولة عصابات 🏆',date:'2025-11-30',dateLabel:'30 November 2025',description:'تحقيق أول بطولة عصابات في تاريخ الفريق.',image:'https://pbs.twimg.com/media/G7BL4HFWsAAGsv1?format=jpg&name=large'},
+ {title:'بداية NWA',date:'2025-12-16',dateLabel:'16 December 2025',description:'انتهاء مرحلة البرازيل والانتقال إلى الاسم الجديد NWA، مع اعتماد اللونين الأسود والرصاصي.',image:'https://pbs.twimg.com/media/G8RCQzzXcAUH7_p?format=jpg&name=large'},
+ {title:'تحقيق الفوز على عصابة البلس',date:'2026-02-16',dateLabel:'16 February 2026',description:'تحقيق الفوز على عصابة البلس.',image:'./win-al-bals.webp'},
+ {title:'الفوز على عصابة الشرق',date:'2026-04-04',dateLabel:'4 April 2026',description:'تحقيق الفوز على عصابة الشرق.',image:'https://pbs.twimg.com/media/HFBy1FVbUAAt8Zb?format=jpg&name=large'},
+ {title:'الفوز على الكارتيل',date:'2026-04-10',dateLabel:'10 April 2026',description:'تحقيق الفوز على عصابة الكارتيل.',image:'https://pbs.twimg.com/media/HFkViOEWAAAZ5LS?format=jpg&name=large'},
+ {title:'تحقيق ثاني بطولة عصابات 🏆',date:'2026-06-09',dateLabel:'9 June 2026',description:'تحقيق ثاني بطولة عصابات.',image:'https://pbs.twimg.com/media/HKZM1SCWIAALbYj?format=jpg&name=4096x4096'},
+ {title:'الفوز على عصابة القلق',date:'2026-09-18',dateLabel:'18 September 2026',description:'تحقيق الفوز على عصابة القلق.',image:'https://pbs.twimg.com/media/HZcuvVSXAAA-Mmt?format=jpg&name=4096x4096'},
+ {title:'الفوز على عصابة الـ21',date:'2026-12-04',dateLabel:'4 December 2026',description:'تحقيق الفوز على عصابة الـ21.',image:'https://pbs.twimg.com/media/HZcua8LWwAEs8aa?format=jpg&name=large'}
 ];
 
 if(cfg) db=createClient(window.NWA_SUPABASE_URL,window.NWA_SUPABASE_PUBLISHABLE_KEY);
@@ -385,7 +385,7 @@ function readManageLists(){
  content.archiveEvents=[...$('e-archive-events').querySelectorAll('[data-archive-event][data-key="title"]')].map((el,i)=>{
   const get=key=>$('e-archive-events').querySelector('[data-archive-event="'+i+'"][data-key="'+key+'"]')?.value.trim()||'';
   const date=get('date');
-  return {title:get('title'),date,dateLabel:date?new Date(date+'T12:00:00').toLocaleDateString('ar-JO',{day:'numeric',month:'long',year:'numeric'}):'',description:get('description'),image:get('image')};
+  return {title:get('title'),date,dateLabel:date?new Date(date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'',description:get('description'),image:get('image')};
  }).filter(v=>v.title&&v.date);
 }
 function collect(){
