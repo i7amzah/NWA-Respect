@@ -4,6 +4,8 @@ const db = window.NWA_SUPABASE_URL && window.NWA_SUPABASE_PUBLISHABLE_KEY
   ? createClient(window.NWA_SUPABASE_URL, window.NWA_SUPABASE_PUBLISHABLE_KEY)
   : null;
 
+let lastDrawTurn = null;
+
 const games = {
   general: { title: 'معلومات عامة', kind: 'quiz' },
   flags: { title: 'أعلام الدول', kind: 'quiz' },
@@ -624,22 +626,29 @@ function renderRoom(state) {
       if (!stage) {
         stage = document.createElement('div');
         stage.id = 'game-room-draw-stage';
-        stage.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;margin:16px auto;padding:18px 12px;border:1px solid #56616b;border-radius:16px;background:linear-gradient(145deg,#20262c,#101418);text-align:center;';
-        const wheel = document.createElement('div');
-        wheel.id = 'game-room-draw-wheel';
-        wheel.style.cssText = 'width:148px;height:148px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:7px solid #89939c;background:conic-gradient(#20262c 0 45deg,#89939c 45deg 90deg,#171d22 90deg 135deg,#aeb7bf 135deg 180deg,#20262c 180deg 225deg,#89939c 225deg 270deg,#171d22 270deg 315deg,#aeb7bf 315deg 360deg);box-shadow:0 0 0 5px #252d34,0 8px 22px #0008;';
-        const center = document.createElement('div');
-        center.textContent = 'NWA';
-        center.style.cssText = 'width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#101418;border:2px solid #c0c7ce;color:#f2f4f6;font-weight:900;letter-spacing:2px;';
-        wheel.append(center);
+        stage.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;margin:16px auto;padding:12px;border:1px solid #56616b;border-radius:16px;background:linear-gradient(145deg,#20262c,#101418);text-align:center;';
+        const frame = document.createElement('iframe');
+        frame.id = 'game-room-draw-wheel-frame';
+        frame.src = './nwa-roulette.png.html';
+        frame.title = 'عجلة NWA الأصلية';
+        frame.loading = 'eager';
+        frame.style.cssText = 'display:block;width:min(100%,470px);height:610px;border:0;border-radius:12px;background:#000;';
         const result = document.createElement('strong');
         result.id = 'game-room-draw-result';
         result.style.cssText = 'font-size:20px;color:#f2f4f6;';
         const hint = document.createElement('p');
         hint.id = 'game-room-draw-turn-hint';
         hint.style.cssText = 'margin:0;color:#b9c2ca;line-height:1.8;font-size:13px;';
-        stage.append(wheel,result,hint);
+        stage.append(frame,result,hint);
         $('game-room-elimination-help').insertAdjacentElement('beforebegin',stage);
+      }
+      const activePlayers = (state.players || []).filter(player => !player.eliminated);
+      const frame = $('game-room-draw-wheel-frame');
+      if (frame?.contentWindow) {
+        frame.contentWindow.postMessage({
+          type: 'nwa-roulette-options',
+          names: activePlayers.map(player => player.nickname)
+        }, location.origin);
       }
       const picker = (state.players || []).find(player => player.id === state.draw_picker_id);
       $('game-room-draw-result').textContent = picker
@@ -648,6 +657,14 @@ function renderRoom(state) {
       $('game-room-draw-turn-hint').textContent = picker
         ? 'دور ' + picker.nickname + ' وحده: اكتب !طرد رقم أو !انعاش رقم أو !انسحاب في شات KICK.'
         : 'المضيف يضغط «سحب اسم» لبدء الاختيار العشوائي.';
+      if (picker && state.draw_turn !== lastDrawTurn) {
+        const selectedIndex = activePlayers.findIndex(player => player.id === picker.id);
+        if (selectedIndex >= 0 && frame?.contentWindow) {
+          frame.contentWindow.postMessage({type:'nwa-roulette-spin',index:selectedIndex}, location.origin);
+        }
+        lastDrawTurn = state.draw_turn;
+      }
+      if (!picker) lastDrawTurn = null;
     } else {
       const stage = $('game-room-draw-stage');
       if (stage) stage.remove();
