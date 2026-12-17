@@ -153,11 +153,11 @@ const archiveEventDefaults=[
  {title:'تحقيق أول بطولة عصابات 🏆',date:'2025-11-30',dateLabel:'30 نوفمبر 2025',description:'تحقيق أول بطولة عصابات في تاريخ الفريق.',image:''},
  {title:'بداية NWA',date:'2025-12-16',dateLabel:'16 ديسمبر 2025',description:'انتهاء مرحلة البرازيل والانتقال إلى الاسم الجديد NWA، مع اعتماد اللونين الأسود والرصاصي.',image:''},
  {title:'تحقيق الفوز على عصابة البلس',date:'2026-02-16',dateLabel:'16 فبراير 2026',description:'تحقيق الفوز على عصابة البلس.',image:'./win-al-bals.webp'},
- {title:'الفوز على عصابة الشرق',date:'2026-04-04',dateLabel:'4 أبريل 2026',description:'تحقيق الفوز على عصابة الشرق.',image:''},
- {title:'الفوز على الكارتيل',date:'2026-04-10',dateLabel:'10 أبريل 2026',description:'تحقيق الفوز على عصابة الكارتيل.',image:''},
- {title:'تحقيق ثاني بطولة عصابات 🏆',date:'2026-06-09',dateLabel:'9 يونيو 2026',description:'تحقيق ثاني بطولة عصابات.',image:''},
- {title:'الفوز على عصابة القلق',date:'2026-09-18',dateLabel:'18 سبتمبر 2026',description:'تحقيق الفوز على عصابة القلق.',image:''},
- {title:'الفوز على عصابة الـ21',date:'2026-12-04',dateLabel:'4 ديسمبر 2026',description:'تحقيق الفوز على عصابة الـ21.',image:''}
+ {title:'الفوز على عصابة الشرق',date:'2026-04-04',dateLabel:'4 أبريل 2026',description:'تحقيق الفوز على عصابة الشرق.',image:'https://pbs.twimg.com/media/HFBy1FVbUAAt8Zb?format=jpg&name=large'},
+ {title:'الفوز على الكارتيل',date:'2026-04-10',dateLabel:'10 أبريل 2026',description:'تحقيق الفوز على عصابة الكارتيل.',image:'https://pbs.twimg.com/media/HFkViOEWAAAZ5LS?format=jpg&name=large'},
+ {title:'تحقيق ثاني بطولة عصابات 🏆',date:'2026-06-09',dateLabel:'9 يونيو 2026',description:'تحقيق ثاني بطولة عصابات.',image:'https://pbs.twimg.com/media/HKZM1SCWIAALbYj?format=jpg&name=4096x4096'},
+ {title:'الفوز على عصابة القلق',date:'2026-09-18',dateLabel:'18 سبتمبر 2026',description:'تحقيق الفوز على عصابة القلق.',image:'https://pbs.twimg.com/media/HZcuvVSXAAA-Mmt?format=jpg&name=4096x4096'},
+ {title:'الفوز على عصابة الـ21',date:'2026-12-04',dateLabel:'4 ديسمبر 2026',description:'تحقيق الفوز على عصابة الـ21.',image:'https://pbs.twimg.com/media/HZcua8LWwAEs8aa?format=jpg&name=large'}
 ];
 
 if(cfg) db=createClient(window.NWA_SUPABASE_URL,window.NWA_SUPABASE_PUBLISHABLE_KEY);
