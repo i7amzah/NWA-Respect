@@ -407,6 +407,7 @@ const defaults={
  leaders:[{"name":"كاسبر باتريونس","role":"البوس","image":""},{"name":"أبو محمد (بهلول عكاش)","role":"نائب مسؤول","image":""},{"name":"انزو سلفاتور","role":"كوبوس","image":""},{"name":"ايريك سلفاتور","role":"كوبوس","image":""},{"name":"باتريك كلارك","role":"كوبوس","image":""},{"name":"كارليتو سلفاتور","role":"كوبوس","image":""},{"name":"ولد مكه","role":"كوبوس","image":""},{"name":"ريان","role":"كوبوس","image":"https://raw.githubusercontent.com/i7amzah/NWA-Respect/main/RYAN.png"},{"name":"حمدان (ستارك حمدان)","role":"كوبوس","image":""}],
  archivePhotos:[],
  timelineImages:timelineImageDefaults,
+ archiveEvents:archiveEventDefaults,
  wins:7,eventStatus:'none',achievementTitle:'فوز على عصابات كاملة',achievementText:'حققت NWA حتى الآن 7 انتصارات على عصابات كاملة.',heroImage:''
 };
 async function loadSuggestions(targetId='e-suggestions'){
@@ -444,6 +445,7 @@ async function loadContent(){
  content={...defaults,...saved,
   archivePhotos:mergedArchivePhotos,
   timelineImages:mergedTimelineImages,
+  archiveEvents:Array.isArray(saved.archiveEvents)?saved.archiveEvents:archiveEventDefaults,
   members:mergedMembers,
   stories:defaults.stories.map((v,i)=>({...v,...(saved.stories?.[i]||{})})),
   leaders:defaults.leaders.map(v=>{const savedLeader=(Array.isArray(saved.leaders)?saved.leaders.find(s=>String(s?.name||'').trim()===v.name):null)||{};return {...v,...savedLeader,image:v.name==='ريان'?v.image:(String(savedLeader.image||'').trim()||v.image||'')};})
