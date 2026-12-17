@@ -2,7 +2,42 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://i7amzah.github.io/NWA-Respect/</loc>
-    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://i7amzah.github.io/NWA-Respect/games.html</loc>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://i7amzah.github.io/NWA-Respect/game-rules.html.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://i7amzah.github.io/NWA-Respect/event.html</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://i7amzah.github.io/NWA-Respect/round-nwa.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://i7amzah.github.io/NWA-Respect/flags-design.html.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://i7amzah.github.io/NWA-Respect/general-knowledge-design.html.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://i7amzah.github.io/NWA-Respect/guess-animal-design.html.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://i7amzah.github.io/NWA-Respect/chairs-design.png.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://i7amzah.github.io/NWA-Respect/nwa-roulette.png.html</loc>
+    <priority>0.6</priority>
   </url>
 </urlset>
