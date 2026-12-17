@@ -415,6 +415,75 @@ async function callGameApi(action, payload = {}) {
   }
   return data;
 }
+
+function shuffleQuestions(rows) {
+  const unique = [...new Map(rows.map(q => [String(q[0]).normalize('NFKC').trim(), q])).values()];
+  for (let i = unique.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [unique[i], unique[j]] = [unique[j], unique[i]];
+  }
+  return unique.slice(0, Math.min(15, unique.length));
+}
+
+function renderStatsList(target, rows, kind) {
+  target.replaceChildren();
+  if (!rows?.length) {
+    const empty = document.createElement('p');
+    empty.className = 'game-stats-empty';
+    empty.textContent = kind === 'leaders' ? 'لسه ما في نتائج محفوظة.' : 'ما في جولات سابقة محفوظة.';
+    target.append(empty);
+    return;
+  }
+  rows.forEach((item, index) => {
+    const card = document.createElement('article');
+    card.className = 'game-stats-item';
+    if (kind === 'leaders') {
+      const heading = document.createElement('strong');
+      heading.textContent = (index + 1) + '. ' + (item.nickname || 'لاعب');
+      const meta = document.createElement('span');
+      meta.textContent = (item.points || 0) + ' نقطة · ' + (item.wins || 0) + ' فوز · ' + (item.games_played || 0) + ' جولة';
+      card.append(heading, meta);
+    } else {
+      const heading = document.createElement('strong');
+      heading.textContent = item.title || 'جولة NWA';
+      const meta = document.createElement('span');
+      const when = item.completed_at ? new Date(item.completed_at).toLocaleString('ar-JO-u-nu-latn') : '';
+      meta.textContent = 'الفائز: ' + (item.winner_name || 'لا يوجد') + ' · ' + (item.player_count || 0) + ' مشارك · ' + when;
+      const details = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = 'عرض المشاركين والنتائج';
+      const players = document.createElement('div');
+      players.className = 'game-stats-players';
+      (item.players || []).forEach(player => {
+        const line = document.createElement('div');
+        line.textContent = (player.nickname || 'لاعب') + ' — ' + (player.score || 0) + ' نقطة' + (player.eliminated ? ' — مستبعد' : '');
+        players.append(line);
+      });
+      details.append(summary, players);
+      card.append(heading, meta, details);
+    }
+    target.append(card);
+  });
+}
+
+async function loadGameStats() {
+  const leaders = document.getElementById('game-stats-leaderboard');
+  const history = document.getElementById('game-stats-history');
+  const status = document.getElementById('game-stats-status');
+  if (!leaders || !history || !db) return;
+  if (status) status.textContent = 'جارٍ تحميل النتائج…';
+  try {
+    const data = await callGameApi('stats', { limit: 30 });
+    renderStatsList(leaders, data?.leaderboard || [], 'leaders');
+    renderStatsList(history, data?.history || [], 'history');
+    if (status) status.textContent = 'عدد الجولات المحفوظة: ' + (data?.total_rounds || 0);
+  } catch (error) {
+    if (status) status.textContent = 'تعذر تحميل النتائج: ' + (error.message || 'حاول مرة أخرى.');
+  }
+}
+const statsRefresh = document.getElementById('game-stats-refresh');
+if (statsRefresh) statsRefresh.addEventListener('click', loadGameStats);
+loadGameStats();
 function openModal(game) {
   selectedGame = games[game] ? game : 'general';
   $('game-room-title').textContent = games[selectedGame].title;
@@ -462,9 +531,15 @@ async function createRoom() {
   note('جارٍ إنشاء الغرفة…');
   try {
     const token = crypto.randomUUID();
-    const quiz = (banks[selectedGame] || []).filter(q =>
+    const sourceQuestions = (banks[selectedGame] || []).filter(q =>
       selectedGame !== 'general' || !/ما ناتج\s+\d+\s*[+×÷-]/.test(q[0])
     );
+    const uniqueQuestions = [...new Map(sourceQuestions.map(q => [String(q[0]).normalize('NFKC').trim(), q])).values()];
+    for (let i = uniqueQuestions.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [uniqueQuestions[i], uniqueQuestions[j]] = [uniqueQuestions[j], uniqueQuestions[i]];
+    }
+    const quiz = uniqueQuestions.slice(0, Math.min(15, uniqueQuestions.length));
     const questions = quiz.map(q => {
       let text = q[0], image = q[3] || '';
       if (selectedGame === 'flags') {
@@ -542,7 +617,7 @@ function renderRoom(state) {
   roomState = state;
   $('game-room-live-title').textContent = games[state.game_type]?.title || 'جولة NWA';
   const liveStatus = $('game-room-live-status');
-  liveStatus.textContent = state.status === 'lobby' ? 'بانتظار بدء الجولة' : state.status === 'active' ? 'الجولة جارية' : 'انتهت الجولة';
+  liveStatus.textContent = state.status === 'lobby' ? 'بانتظار بدء الجولة' : state.status === 'active' ? 'الجولة جارية' : state.status === 'paused' ? 'الجولة متوقفة مؤقتاً' : 'انتهت الجولة';
   liveStatus.style.fontSize = state.status === 'finished' ? '21px' : '';
   liveStatus.style.fontWeight = state.status === 'finished' ? '800' : '';
   $('game-room-player-list').replaceChildren();
@@ -556,11 +631,15 @@ function renderRoom(state) {
   $('game-room-elimination-area').hidden = !elim || state.status !== 'active';
   $('game-room-waiting').hidden = state.status !== 'lobby';
   $('game-room-finished').hidden = state.status !== 'finished';
+  $('game-room-paused').hidden = state.status !== 'paused';
   $('game-room-start').hidden = state.status !== 'lobby';
+  $('game-room-pause').hidden = state.status !== 'active' || !hostToken;
+  $('game-room-resume').hidden = state.status !== 'paused' || !hostToken;
   $('game-room-next').hidden = state.status !== 'active' || elim || ['general','flags','animals','fastest'].includes(state.game_type);
   $('game-room-spin').hidden = state.status !== 'active' || state.game_type !== 'draw' || !!state.draw_picker_id;
-  $('game-room-end').hidden = state.status === 'finished' || state.game_type === 'chairs';
+  $('game-room-end').hidden = state.status === 'finished';
   if (state.status === 'lobby') $('game-room-waiting').textContent = 'بانتظار المتابعين… اكتبوا ' + 'دخول' + ' في شات KICK للانضمام تلقائياً.';
+  if (state.status === 'paused') $('game-room-paused').textContent = 'الجولة متوقفة مؤقتاً من المضيف. انتظر حتى يتم استئنافها.';
   if (state.status === 'finished') {
     const finishBox = $('game-room-finished');
     const winner = state.players?.find(p => !p.eliminated);
@@ -781,7 +860,7 @@ async function sendAnswer(index) {
 }
 async function hostAction(action) {
   if (!hostToken) return note('هذه الأزرار للمضيف فقط.', true);
-  const buttons = ['game-room-start','game-room-next','game-room-spin','game-room-end'].map($);
+  const buttons = ['game-room-start','game-room-next','game-room-spin','game-room-end','game-room-pause','game-room-resume'].map($);
   buttons.forEach(b => b.disabled = true);
   try {
     const data = await callGameApi('advance', {
@@ -792,7 +871,7 @@ async function hostAction(action) {
       if (data.eliminated) note('تم اختيار ' + data.eliminated + ' للاستبعاد. المتبقون: ' + data.active_count);
       else if (data.winner) note('الفائز: ' + data.winner);
       if (data.winner) note('الفائز: ' + data.winner);
-    } else note(action === 'start' ? 'بدأت الجولة!' : action === 'next' ? 'تم الانتقال للسؤال التالي.' : 'تم إنهاء الجولة.');
+    } else note(action === 'start' ? 'بدأت الجولة!' : action === 'next' ? 'تم الانتقال للسؤال التالي.' : action === 'pause' ? 'تم إيقاف الجولة مؤقتاً.' : action === 'resume' ? 'تم استئناف الجولة.' : 'تم إنهاء الجولة.');
     await refreshRoom();
   } catch (error) {
     note(error.message || 'تعذر تنفيذ الإجراء.', true);
@@ -804,6 +883,8 @@ $('game-room-start').addEventListener('click', () => hostAction('start'));
 $('game-room-next').addEventListener('click', () => hostAction('next'));
 $('game-room-spin').addEventListener('click', () => hostAction('spin'));
 $('game-room-end').addEventListener('click', () => hostAction('end'));
+$('game-room-pause').addEventListener('click', () => hostAction('pause'));
+$('game-room-resume').addEventListener('click', () => hostAction('resume'));
 $('game-room-copy-code').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(roomCode); note('تم نسخ رمز الغرفة.'); }
   catch { note('رمز الغرفة: ' + roomCode); }
