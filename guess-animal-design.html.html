@@ -55,15 +55,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3
 <form class="try w" id="try"><input id="inp" placeholder="جرّب الإجابة هنا" autocomplete="off"><button class="ghost">إجابة</button></form>
 <script>
 const $=i=>document.getElementById(i),frame=$('frame'),st=$('status'),sub=$('sub'),num=$('num'),fill=$('fill'),win=$('win'),board=$('board'),go=$('go');
-const A=[['🦁','أسد'],['🐘','فيل'],['🦒','زرافة'],['🐪','جمل'],['🐎','حصان'],['🐄','بقرة'],['🐑','خروف|خاروف|غنم'],['🐐','ماعز|عنزة'],
-['🐕','كلب'],['🐈','قطة|قط'],['🐇','أرنب'],['🐢','سلحفاة|سلحفاه'],['🐍','ثعبان|حية'],['🐊','تمساح'],['🦈','قرش'],['🐬','دلفين'],
-['🐋','حوت'],['🐙','أخطبوط'],['🦀','سلطعون|كابوريا|سرطان'],['🦅','نسر'],['🦉','بومة'],['🦜','ببغاء|ببغا'],['🐧','بطريق'],['🦆','بطة'],
-['🐓','ديك'],['🐒','قرد'],['🦍','غوريلا'],['🐼','باندا'],['🐻','دب'],['🐺','ذئب'],['🦊','ثعلب'],['🦓','حمار وحشي|حمار الوحش'],
-['🦘','كنغر'],['🦏','وحيد القرن'],['🦛','فرس النهر'],['🐅','نمر'],['🦇','خفاش'],['🦔','قنفذ'],['🐿️','سنجاب'],['🐝','نحلة'],
-['🦋','فراشة'],['🐜','نملة'],['🦂','عقرب'],['🐌','حلزون'],['🐸','ضفدع'],['🐖','خنزير'],['🦌','غزال'],['🦢','بجعة'],['🦩','فلامنغو']
-].map(([e,n])=>({e,names:n.split('|')}));
-const PHOTO=['lion','elephant','giraffe','camel','horse','cow','sheep','goat','dog','cat','rabbit','turtle','snake','crocodile','shark','dolphin','whale','octopus','crab','eagle','owl','parrot','penguin','duck','rooster','monkey','gorilla','panda','bear','wolf','fox','zebra','kangaroo','rhinoceros','hippopotamus','tiger','bat','hedgehog','squirrel','bee','butterfly','ant','scorpion','snail','frog','pig','deer','swan','flamingo'];
-A.forEach((a,i)=>a.photo=PHOTO[i]||'wild-animal');
+const A=[["🦁","أسد"],["🐘","فيل"],["🦒","زرافة"],["🐪","جمل"],["🐎","حصان"],["🐄","بقرة"],["🐑","خروف|خاروف|غنم"],["🐐","ماعز|عنزة"],["🐕","كلب"],["🐈","قطة|قط"],["🐇","أرنب"],["🐢","سلحفاة|سلحفاه"],["🐍","ثعبان|حية"],["🐊","تمساح"],["🦈","قرش"],["🐬","دلفين"],["🐋","حوت"],["🐙","أخطبوط"],["🦀","سلطعون|كابوريا|سرطان"],["🦅","نسر"],["🦉","بومة"],["🦜","ببغاء|ببغا"],["🐧","بطريق"],["🦆","بطة"],["🐓","ديك"],["🐒","قرد"],["🦍","غوريلا"],["🐼","باندا"],["🐻","دب"],["🐺","ذئب"],["🦊","ثعلب"],["🦓","حمار وحشي|حمار الوحش"],["🦘","كنغر"],["🦏","وحيد القرن"],["🦛","فرس النهر"],["🐅","نمر"],["🦇","خفاش"],["🦔","قنفذ"],["🐿️","سنجاب"],["🐝","نحلة"],["🦋","فراشة"],["🐜","نملة"],["🦂","عقرب"],["🐌","حلزون"],["🐸","ضفدع"],["🐖","خنزير"],["🦌","غزال"],["🦢","بجعة"],["🦩","فلامنغو"],["🦚","طاووس"],["🦃","ديك رومي"],["🦤","طائر الدودو|دودو"],["🦅","صقر"],["🦜","طوقان"],["🦢","نعامة"],["🦩","كركي"],["🐦","عصفور"],["🐦","حمامة"],["🐦","غراب"],["🦉","عقاب"],["🐆","فهد"],["🐆","جاكوار"],["🐈","وشق"],["🐈","أسد الجبل|بوما"],["🐻","دب قطبي"],["🐻","دب بني"],["🦝","راكون"],["🦨","ظربان"],["🦡","غرير"],["🦦","قضاعة"],["🦫","قندس"],["🦥","كسلان"],["🦙","لاما"],["🦙","ألبكة"],["🐃","جاموس"],["🐂","ثور"],["🐗","خنزير بري"],["🦒","أوكابي"],["🦓","تابير"],["🦌","موظ"],["🦌","رنة"],["🦌","ظبي"],["🐏","كبش"],["🐫","لاما؟"],["🦔","نيص"],["🐀","جرذ"],["🐁","فأر"],["🦇","خفاش الفاكهة"],["🐿️","مرموط"],["🐾","يربوع"],["🦎","سحلية"],["🦎","حرباء"],["🐉","إغوانا"],["🐸","سمندر"],["🐸","علجوم"],["🐍","أناكوندا"],["🐍","كوبرا"],["🐊","قاقم؟"],["🐠","سمكة مهرج"],["🐡","سمكة منتفخة"]].map(([e,n])=>({e,names:n.split('|')}));
+const PHOTO=["lion","elephant","giraffe","camel","horse","cow","sheep","goat","dog","cat","rabbit","turtle","snake","crocodile","shark","dolphin","whale","octopus","crab","eagle","owl","parrot","penguin","duck","rooster","monkey","gorilla","panda","bear","wolf","fox","zebra","kangaroo","rhinoceros","hippopotamus","tiger","bat","hedgehog","squirrel","bee","butterfly","ant","scorpion","snail","frog","pig","deer","swan","flamingo","peacock","turkey","dodo","falcon","toucan","ostrich","crane","sparrow","pigeon","crow","hawk","leopard","jaguar","lynx","cougar","polar-bear","brown-bear","raccoon","skunk","badger","otter","beaver","sloth","llama","alpaca","buffalo","bull","boar","okapi","tapir","moose","reindeer","antelope","ram","bactrian-camel","porcupine","rat","mouse","fruit-bat","marmot","jerboa","lizard","chameleon","iguana","salamander","toad","anaconda","cobra","alligator","clownfish","pufferfish"];
+A.forEach((a,i)=>{a.photo=PHOTO[i];a.photoLock=1000+i});
 const norm=s=>String(s).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,'').replace(/^ال/,'').toLowerCase();
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const TOTAL=10,TIME=12000,PTS=[3,2,1];
@@ -87,7 +81,7 @@ function startGame(){
 function next(){
   if(qi>=TOTAL)return finish();
   q=qs[qi];got=[];hinted=false;phase='q';
-  frame.innerHTML='';em=document.createElement('img');em.className='animal-photo';em.alt=q.names[0];em.src='https://loremflickr.com/640/480/'+encodeURIComponent(q.photo)+'?lock='+(qi+1);em.loading='eager';em.decoding='async';frame.appendChild(em);
+  frame.innerHTML='';em=document.createElement('img');em.className='animal-photo';em.alt=q.names[0];em.src='https://loremflickr.com/640/480/'+encodeURIComponent(q.photo)+'?lock='+q.photoLock;em.loading='eager';em.decoding='async';frame.appendChild(em);
   sub.textContent='السؤال '+(qi+1)+' من '+TOTAL;
   st.innerHTML='ما هذا الحيوان؟<small>الصورة تتوضح مع الوقت، واكتبوا الاسم بالشات</small>';
   bots.forEach(b=>later(()=>answer(b,Math.random()<.6?q.names[0]:'غلط'),rnd(3000,TIME-1500)));
