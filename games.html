@@ -207,7 +207,12 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 <section class="game-admin" id="game-admin">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div class="eyebrow">NWA ADMINISTRATION</div><h2>إدارة ساحة الألعاب</h2><p>تحكم بأسماء الألعاب ووصفها وحالتها. التعديلات تنعكس على صفحة الساحة للزوار.</p></div><a class="back" href="./games.html">العودة للساحة</a></div>
 <div class="game-admin-login" id="game-admin-login"><label for="game-admin-email">البريد الإلكتروني للإدارة</label><input id="game-admin-email" type="email" autocomplete="username"><label for="game-admin-password">كلمة المرور</label><input id="game-admin-password" type="password" autocomplete="current-password"><button id="game-admin-login-btn" type="button">تسجيل الدخول</button></div>
-<div id="game-admin-editor" hidden><div class="game-admin-grid" id="game-admin-fields"></div><div class="game-admin-actions"><button id="game-admin-save" type="button">حفظ التعديلات</button><button class="secondary" id="game-admin-reload" type="button">إعادة تحميل</button><button class="secondary" id="game-admin-logout" type="button">تسجيل الخروج</button></div></div><div class="game-admin-status" id="game-admin-status" role="status"></div></section>
+<div id="game-admin-editor" hidden><div class="game-admin-grid" id="game-admin-fields"></div><div class="game-admin-actions"><button id="game-admin-save" type="button">حفظ التعديلات</button><button class="secondary" id="game-admin-reload" type="button">إعادة تحميل</button><button class="secondary" id="game-admin-logout" type="button">تسجيل الخروج</button></div>
+<div class="game-admin-item" style="margin-top:18px;border-color:#75443f">
+<strong>مسح نتائج الألعاب</strong>
+<p>حذف سجل الجولات يمسح معه الترتيب العام؛ لأن الترتيب محسوب من نتائج الجولات. لا يتم حذف الغرف أو إعدادات الألعاب.</p>
+<div class="game-admin-actions"><button id="game-admin-clear-history" type="button" style="background:#7c302a;color:#fff;border-color:#a94d43">حذف سجل الجولات والترتيب العام</button></div>
+</div></div><div class="game-admin-status" id="game-admin-status" role="status"></div></section>
 <div class="game-room-modal" id="game-room-modal" role="dialog" aria-modal="true" aria-labelledby="game-room-title">
 <div class="game-room-card">
   <div class="game-room-head"><div><div class="eyebrow">NWA MULTIPLAYER ARENA</div><h2 id="game-room-title">معلومات عامة</h2></div><button class="game-room-close" id="game-room-close" type="button" aria-label="إغلاق">×</button></div>
@@ -270,6 +275,19 @@ if(adminQuery){root.classList.add('open');document.getElementById('intro').class
 document.getElementById('game-admin-login-btn').addEventListener('click',async()=>{const b=document.getElementById('game-admin-login-btn');b.disabled=true;say('جارٍ تسجيل الدخول...');try{const {error}=await db.auth.signInWithPassword({email:document.getElementById('game-admin-email').value.trim(),password:document.getElementById('game-admin-password').value});if(error)throw error;document.getElementById('game-admin-login').hidden=true;document.getElementById('game-admin-editor').hidden=false;await load()}catch(e){say('تعذر تسجيل الدخول: '+e.message)}finally{b.disabled=false}});
 document.getElementById('game-admin-save').addEventListener('click',async()=>{collect();const b=document.getElementById('game-admin-save');b.disabled=true;say('جارٍ حفظ التعديلات...');try{const {error}=await db.from('nwa_content').upsert({id:1,content:{...content,gameHub:{...(content.gameHub||{}),games:entries}}},{onConflict:'id'});if(error)throw error;content={...content,gameHub:{...(content.gameHub||{}),games:entries}};renderCards(entries);say('تم حفظ إعدادات ساحة الألعاب بنجاح.')}catch(e){say('فشل الحفظ: '+e.message)}finally{b.disabled=false}});
 document.getElementById('game-admin-reload').addEventListener('click',()=>load().catch(e=>say('تعذر التحميل: '+e.message)));document.getElementById('game-admin-logout').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
+document.getElementById('game-admin-clear-history').addEventListener('click',async()=>{
+  const button=document.getElementById('game-admin-clear-history');
+  if(!window.confirm('تأكيد حذف جميع سجلات الجولات والنتائج؟ سيُمسح الترتيب العام أيضاً، ولا يمكن التراجع عن هذا الإجراء.'))return;
+  button.disabled=true;say('جارٍ حذف سجل الجولات والنتائج...');
+  try{
+    const {data,error}=await db.rpc('admin_clear_nwa_game_history');
+    if(error)throw error;
+    say('تم حذف '+(Number(data)||0)+' سجل جولة، وتم مسح الترتيب العام.');
+    document.getElementById('game-stats-refresh')?.click();
+  }catch(e){
+    say('تعذر حذف السجل: '+(e.message||'تحقق من صلاحيات الإدارة.'));
+  }finally{button.disabled=false;}
+});
 }else if(db){try{const {data}=await db.from('nwa_content').select('content').eq('id',1).maybeSingle();if(data?.content?.gameHub?.games)renderCards(data.content.gameHub.games)}catch(_){}}
 </script>
 <script>
