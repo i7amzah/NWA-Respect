@@ -200,7 +200,7 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
     <div><h2>ترتيب ونتائج NWA</h2><p>الترتيب حسب عدد مرات الفوز أولاً، ثم مجموع النقاط. لا يُسجّل الفوز إلا للفائز الفعلي في الجولة.</p></div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <button class="secondary" id="game-stats-refresh" type="button">تحديث النتائج</button>
-      <button id="game-admin-clear-history" type="button" hidden style="padding:10px 14px;border:1px solid #a94d43;border-radius:7px;background:#7c302a;color:#fff;font-weight:800;cursor:pointer">حذف السجل والترتيب العام</button>
+      <button id="game-admin-toggle-history" type="button" hidden style="padding:10px 14px;border:1px solid #64748b;border-radius:7px;background:#27313b;color:#fff;font-weight:800;cursor:pointer">إخفاء سجل الجولات من الموقع</button>
     </div>
   </div>
   <div class="game-stats-grid">
@@ -258,6 +258,7 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const adminQuery=new URLSearchParams(location.search).get('panel')==='admin',root=document.getElementById('game-admin'),statusBox=document.getElementById('game-admin-status');
+function applyGameHistoryVisibility(){const panel=document.getElementById('game-stats-history')?.closest('.game-stats-panel');if(!panel)return;const visible=content.gameHub?.historyVisible!==false;panel.hidden=!visible&&!adminQuery;const toggle=document.getElementById('game-admin-toggle-history');if(toggle)toggle.textContent=visible?'إخفاء سجل الجولات من الموقع':'إظهار سجل الجولات في الموقع';}
 const say=s=>{statusBox.textContent=s};let db=null,content={},entries=[];
 const defaults=[
 {title:'معلومات عامة',description:'أسئلة متنوعة، نقاط وترتيب مباشر بين المشاركين.',status:'متاحة'},
@@ -270,26 +271,26 @@ function renderCards(list){document.querySelectorAll('.games .game').forEach((ca
 function draw(){const box=document.getElementById('game-admin-fields');box.replaceChildren();entries.forEach((x,i)=>{const w=document.createElement('div');w.className='game-admin-item';const h=document.createElement('strong');h.textContent='اللعبة '+(i+1);w.append(h);
 for(const [key,label,tag] of [['title','اسم اللعبة','input'],['description','وصف اللعبة','textarea'],['status','الحالة','select']]){const l=document.createElement('label');l.textContent=label;const el=document.createElement(tag);el.dataset.field=key;el.dataset.index=i;if(key==='status'){['متاحة','قريباً'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.append(o)});}el.value=x[key]||'';w.append(l,el);}box.append(w);});}
 function collect(){document.querySelectorAll('#game-admin-fields [data-field]').forEach(el=>entries[+el.dataset.index][el.dataset.field]=el.value.trim());}
-async function load(){const {data,error}=await db.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;content=data?.content||{};const saved=content.gameHub?.games;entries=Array.isArray(saved)&&saved.length===defaults.length?saved.map((x,i)=>({...defaults[i],...x})):defaults.map(x=>({...x}));draw();renderCards(entries);say('تم تحميل إعدادات ساحة الألعاب.');}
+async function load(){const {data,error}=await db.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;content=data?.content||{};const saved=content.gameHub?.games;entries=Array.isArray(saved)&&saved.length===defaults.length?saved.map((x,i)=>({...defaults[i],...x})):defaults.map(x=>({...x}));draw();renderCards(entries);applyGameHistoryVisibility();say('تم تحميل إعدادات ساحة الألعاب.');}
 const url=window.NWA_SUPABASE_URL,key=window.NWA_SUPABASE_PUBLISHABLE_KEY;if(url&&key)db=createClient(url,key);
-if(adminQuery){root.classList.add('open');document.getElementById('intro').classList.add('hide');document.getElementById('channel-gate').classList.remove('show');document.body.style.overflow='auto';if(!db)say('إعداد الاتصال بقاعدة البيانات غير مكتمل.');else{const {data}=await db.auth.getSession();if(data.session){document.getElementById('game-admin-login').hidden=true;document.getElementById('game-admin-editor').hidden=false;document.getElementById('game-admin-clear-history').hidden=false;try{await load()}catch(e){say('تعذر التحميل: '+e.message)}}}
-document.getElementById('game-admin-login-btn').addEventListener('click',async()=>{const b=document.getElementById('game-admin-login-btn');b.disabled=true;say('جارٍ تسجيل الدخول...');try{const {error}=await db.auth.signInWithPassword({email:document.getElementById('game-admin-email').value.trim(),password:document.getElementById('game-admin-password').value});if(error)throw error;document.getElementById('game-admin-login').hidden=true;document.getElementById('game-admin-editor').hidden=false;document.getElementById('game-admin-clear-history').hidden=false;await load()}catch(e){say('تعذر تسجيل الدخول: '+e.message)}finally{b.disabled=false}});
+if(adminQuery){root.classList.add('open');document.getElementById('intro').classList.add('hide');document.getElementById('channel-gate').classList.remove('show');document.body.style.overflow='auto';if(!db)say('إعداد الاتصال بقاعدة البيانات غير مكتمل.');else{const {data}=await db.auth.getSession();if(data.session){document.getElementById('game-admin-login').hidden=true;document.getElementById('game-admin-editor').hidden=false;document.getElementById('game-admin-toggle-history').hidden=false;try{await load()}catch(e){say('تعذر التحميل: '+e.message)}}}
+document.getElementById('game-admin-login-btn').addEventListener('click',async()=>{const b=document.getElementById('game-admin-login-btn');b.disabled=true;say('جارٍ تسجيل الدخول...');try{const {error}=await db.auth.signInWithPassword({email:document.getElementById('game-admin-email').value.trim(),password:document.getElementById('game-admin-password').value});if(error)throw error;document.getElementById('game-admin-login').hidden=true;document.getElementById('game-admin-editor').hidden=false;document.getElementById('game-admin-toggle-history').hidden=false;await load()}catch(e){say('تعذر تسجيل الدخول: '+e.message)}finally{b.disabled=false}});
 document.getElementById('game-admin-save').addEventListener('click',async()=>{collect();const b=document.getElementById('game-admin-save');b.disabled=true;say('جارٍ حفظ التعديلات...');try{const {error}=await db.from('nwa_content').upsert({id:1,content:{...content,gameHub:{...(content.gameHub||{}),games:entries}}},{onConflict:'id'});if(error)throw error;content={...content,gameHub:{...(content.gameHub||{}),games:entries}};renderCards(entries);say('تم حفظ إعدادات ساحة الألعاب بنجاح.')}catch(e){say('فشل الحفظ: '+e.message)}finally{b.disabled=false}});
 document.getElementById('game-admin-reload').addEventListener('click',()=>load().catch(e=>say('تعذر التحميل: '+e.message)));document.getElementById('game-admin-logout').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
-document.getElementById('game-admin-clear-history').addEventListener('click',async()=>{
-  const button=document.getElementById('game-admin-clear-history');
-  if(!window.confirm('تأكيد حذف جميع سجلات الجولات والنتائج؟ سيُمسح الترتيب العام أيضاً، ولا يمكن التراجع عن هذا الإجراء.'))return;
-  button.disabled=true;say('جارٍ حذف سجل الجولات والنتائج...');
-  try{
-    const {data,error}=await db.rpc('admin_clear_nwa_game_history');
-    if(error)throw error;
-    say('تم حذف '+(Number(data)||0)+' سجل جولة، وتم مسح الترتيب العام.');
-    document.getElementById('game-stats-refresh')?.click();
-  }catch(e){
-    say('تعذر حذف السجل: '+(e.message||'تحقق من صلاحيات الإدارة.'));
-  }finally{button.disabled=false;}
-});
-}else if(db){try{const {data}=await db.from('nwa_content').select('content').eq('id',1).maybeSingle();if(data?.content?.gameHub?.games)renderCards(data.content.gameHub.games)}catch(_){}}
+document.getElementById('game-admin-toggle-history').addEventListener('click',async()=>{
+   const button=document.getElementById('game-admin-toggle-history');
+   const nextVisible=content.gameHub?.historyVisible===false;
+   const nextContent={...content,gameHub:{...(content.gameHub||{}),historyVisible:nextVisible}};
+   button.disabled=true;say('جارٍ حفظ إعداد ظهور سجل الجولات...');
+   try{
+     const {error}=await db.from('nwa_content').update({content:nextContent}).eq('id',1);
+     if(error)throw error;
+     content=nextContent;applyGameHistoryVisibility();
+     say(nextVisible?'تم إظهار سجل الجولات في الموقع.':'تم إخفاء سجل الجولات من الموقع، والبيانات ما زالت محفوظة في Supabase.');
+   }catch(e){say('تعذر حفظ الإعداد: '+(e.message||'تحقق من صلاحيات الإدارة.'));}
+   finally{button.disabled=false;}
+ });
+}else if(db){try{const {data}=await db.from('nwa_content').select('content').eq('id',1).maybeSingle();content=data?.content||{};if(content.gameHub?.games)renderCards(content.gameHub.games);applyGameHistoryVisibility();}catch(_){}}
 </script>
 <script>
 const intro=document.getElementById('intro');
