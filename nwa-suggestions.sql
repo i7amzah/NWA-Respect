@@ -25,11 +25,17 @@ create policy "Signed-in admins can read NWA suggestions"
 on public.nwa_suggestions
 for select
 to authenticated
-using (auth.uid() is not null);
+using ((select auth.uid()) in (
+  '355c4ab3-3b7e-4d31-a0a4-5dcea8ef8d2c'::uuid,
+  '6db0bfa9-9602-415f-b0da-4bee548b6976'::uuid
+));
 
 drop policy if exists "Signed-in admins can delete NWA suggestions" on public.nwa_suggestions;
 create policy "Signed-in admins can delete NWA suggestions"
 on public.nwa_suggestions
 for delete
 to authenticated
-using (auth.uid() is not null);
+using ((select auth.uid()) in (
+  '355c4ab3-3b7e-4d31-a0a4-5dcea8ef8d2c'::uuid,
+  '6db0bfa9-9602-415f-b0da-4bee548b6976'::uuid
+));
