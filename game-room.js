@@ -655,7 +655,7 @@ function renderRoom(state) {
         ? 'اختارت الروليت: ' + picker.nickname + ' (#' + picker.number + ')'
         : 'الروليت جاهزة لاختيار أول لاعب';
       $('game-room-draw-turn-hint').textContent = picker
-        ? 'دور ' + picker.nickname + ' وحده: اكتب طرد رقم أو إنعاش رقم أو انسحاب في شات KICK، بدون علامة تعجب.'
+        ? 'دور ' + picker.nickname + ' وحده: اكتب طرد رقم أو انعاش رقم أو انسحاب في شات KICK، بدون علامة تعجب.'
         : 'المضيف يضغط «سحب اسم» لبدء الاختيار العشوائي.';
       if (picker && state.draw_turn !== lastDrawTurn) {
         const selectedIndex = activePlayers.findIndex(player => player.id === picker.id);
