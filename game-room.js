@@ -442,7 +442,7 @@ function renderStatsList(target, rows, kind) {
       const heading = document.createElement('strong');
       heading.textContent = (index + 1) + '. ' + (item.nickname || 'لاعب');
       const meta = document.createElement('span');
-      meta.textContent = (item.points || 0) + ' نقطة · ' + (item.wins || 0) + ' فوز · ' + (item.games_played || 0) + ' جولة';
+      meta.textContent = (item.wins || 0) + ' فوز · ' + (item.points || 0) + ' نقطة · ' + (item.games_played || 0) + ' جولة';
       card.append(heading, meta);
     } else {
       const heading = document.createElement('strong');
@@ -651,7 +651,16 @@ function renderRoom(state) {
   if (state.status === 'paused') $('game-room-paused').textContent = 'الجولة متوقفة مؤقتاً من المضيف. انتظر حتى يتم استئنافها.';
   if (state.status === 'finished') {
     const finishBox = $('game-room-finished');
-    const winner = state.players?.find(p => !p.eliminated);
+    const players = state.players || [];
+    let winner = null;
+    if (['draw','chairs'].includes(state.game_type)) {
+      const remaining = players.filter(p => !p.eliminated);
+      winner = remaining.length === 1 ? remaining[0] : null;
+    } else if (players.length) {
+      const topScore = Math.max(...players.map(p => Number(p.score) || 0));
+      const topPlayers = players.filter(p => (Number(p.score) || 0) === topScore);
+      winner = topScore > 0 && topPlayers.length === 1 ? topPlayers[0] : null;
+    }
     finishBox.replaceChildren();
     finishBox.style.textAlign = 'center';
     finishBox.style.padding = '22px 14px';
@@ -667,7 +676,7 @@ function renderRoom(state) {
 
     if (winner) {
       const label = document.createElement('div');
-      label.textContent = 'الفائز';
+      label.textContent = 'الفائز بالجولة';
       label.style.cssText = 'font-size:15px;color:#aeb9c2;';
       const name = document.createElement('strong');
       const kickUsername = (winner.kick_username || '').replace(/^@/, '').trim();
@@ -676,7 +685,7 @@ function renderRoom(state) {
       finishBox.append(label, name);
     } else {
       const note = document.createElement('div');
-      note.textContent = 'يعطيكم العافية!';
+      note.textContent = 'لا يوجد فائز منفرد في هذه الجولة.';
       note.style.cssText = 'font-size:16px;color:#c7d0d7;';
       finishBox.append(note);
     }
