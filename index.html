@@ -767,7 +767,7 @@ if(url && key && !key.includes('PASTE_')) {
     if(Array.isArray(c.kickChannels)){
       const wrap=document.querySelector('#kick-channels .features');
       if(wrap){wrap.replaceChildren();c.kickChannels.forEach(item=>{
-        const handle=String(item||'').trim().replace(/^@/,'');if(!handle)return;
+        const handle=String(item||'').trim().replace(/^@/,'');if(!handle||handle.toLowerCase()==='i7amzzah')return;
         const card=document.createElement('article');card.className='feature';
         const h=document.createElement('h3');const logo=document.createElement('img');
         logo.src='https://cdn.simpleicons.org/kick/53FC18';logo.alt='Kick';logo.title='Kick';logo.loading='lazy';logo.decoding='async';
