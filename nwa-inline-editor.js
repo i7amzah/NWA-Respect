@@ -385,7 +385,7 @@ function readManageLists(){
  content.archiveEvents=[...$('e-archive-events').querySelectorAll('[data-archive-event][data-key="title"]')].map((el,i)=>{
   const get=key=>$('e-archive-events').querySelector('[data-archive-event="'+i+'"][data-key="'+key+'"]')?.value.trim()||'';
   const date=get('date');
-  return {title:get('title'),date,dateLabel:date?new Date(date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'',description:get('description'),image:get('image')};
+  return {title:get('title'),date,dateLabel:date?new Date(date+'T12:00:00').toLocaleDateString('ar-JO-u-nu-latn',{day:'numeric',month:'long',year:'numeric'}):'',description:get('description'),image:get('image')};
  }).filter(v=>v.title&&v.date);
 }
 function collect(){
