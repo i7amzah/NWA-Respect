@@ -397,6 +397,7 @@ let playerToken = '';
 let roomState = null;
 let pollHandle = null;
 let lastAction = '';
+let lastStatsRoomCode = '';
 
 function note(message, bad = false) {
   const el = $('game-room-note');
@@ -615,13 +616,21 @@ function addPlayerRow(player) {
 }
 function renderRoom(state) {
   roomState = state;
+  if (state.status === 'finished' && lastStatsRoomCode !== roomCode) {
+    lastStatsRoomCode = roomCode;
+    loadGameStats();
+  }
   $('game-room-live-title').textContent = games[state.game_type]?.title || 'جولة NWA';
   const liveStatus = $('game-room-live-status');
   liveStatus.textContent = state.status === 'lobby' ? 'بانتظار بدء الجولة' : state.status === 'active' ? 'الجولة جارية' : state.status === 'paused' ? 'الجولة متوقفة مؤقتاً' : 'انتهت الجولة';
   liveStatus.style.fontSize = state.status === 'finished' ? '21px' : '';
   liveStatus.style.fontWeight = state.status === 'finished' ? '800' : '';
   $('game-room-player-list').replaceChildren();
-  (state.players || []).forEach(player => $('game-room-player-list').append(addPlayerRow(player)));
+  const displayPlayers = [...(state.players || [])];
+  if (['general','flags','animals','fastest','football'].includes(state.game_type)) {
+    displayPlayers.sort((a,b) => (Number(b.score)||0) - (Number(a.score)||0) || (Number(a.number)||0) - (Number(b.number)||0));
+  }
+  displayPlayers.forEach(player => $('game-room-player-list').append(addPlayerRow(player)));
   if (!state.players?.length) {
     const empty = document.createElement('p'); empty.className = 'game-room-muted'; empty.textContent = 'بانتظار انضمام اللاعبين…';
     $('game-room-player-list').append(empty);
