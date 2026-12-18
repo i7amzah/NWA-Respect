@@ -327,53 +327,65 @@ function createWorld(){
   player=createAvatar(0x20262c,0xb9c4cc);scene.add(player);player.position.copy(checkpoint);
   updateDayNight(0);
 }
-function createAvatar(bodyColor=0x20262c,chestColor=0xb9c4cc){
-  // A readable low-poly human climber silhouette (not a capsule-only placeholder).
-  const group=new THREE.Group();
-  const suit=makeMaterial(bodyColor,.72,.12), jacket=makeMaterial(chestColor,.58,.18);
-  const dark=makeMaterial(0x111820,.68,.12), glove=makeMaterial(0x20262a,.7,.08);
-  const skin=makeMaterial(0xb9a18c,.78,.02), boot=makeMaterial(0x101418,.82,.04);
-  const helmet=makeMaterial(0xdce4e9,.32,.28), accent=makeMaterial(0x91a5b1,.38,.45);
-  const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m;};
-  const limb=(a,b,r1,r2,mat)=>{
-    const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),v=B.clone().sub(A);
-    const m=add(new THREE.CylinderGeometry(r2,r1,v.length(),10),mat,...A.clone().add(B).multiplyScalar(.5).toArray());
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());return m;
-  };
-  // Hips, torso and chest panel.
-  add(new THREE.BoxGeometry(.38,.25,.27),dark,0,.78,0);
-  const torso=add(new THREE.CapsuleGeometry(.245,.48,5,12),suit,0,1.08,0);torso.scale.set(1,.92,.82);
-  add(new THREE.BoxGeometry(.39,.31,.075),jacket,0,1.15,-.205);
-  add(new THREE.BoxGeometry(.07,.27,.035),accent,0,1.15,-.25);
-  add(new THREE.BoxGeometry(.3,.055,.035),dark,0,.96,-.25);
-  // Neck and head.
-  add(new THREE.CylinderGeometry(.075,.085,.13,10),skin,0,1.43,0);
-  add(new THREE.SphereGeometry(.19,18,14),skin,0,1.59,-.015);
-  add(new THREE.SphereGeometry(.205,18,12,0,Math.PI*2,0,Math.PI*.55),helmet,0,1.68,-.015);
-  add(new THREE.CylinderGeometry(.22,.22,.045,18),helmet,0,1.665,-.015);
-  add(new THREE.BoxGeometry(.245,.075,.045),dark,0,1.59,-.19);
-  add(new THREE.BoxGeometry(.18,.035,.025),accent,0,1.59,-.218);
-  // Backpack and climbing harness.
-  add(new THREE.BoxGeometry(.29,.39,.16),dark,0,1.12,.19);
-  add(new THREE.BoxGeometry(.22,.08,.045),accent,0,1.22,.285);
-  add(new THREE.TorusGeometry(.115,.025,6,16),accent,0,.91,-.155,0,0,0);
-  // Arms, elbows and gloves, angled naturally beside the torso.
-  for(const side of [-1,1]){
-    const shoulder=[side*.27,1.28,0],elbow=[side*.36,1.02,-.015],wrist=[side*.34,.83,-.055];
-    add(new THREE.SphereGeometry(.105,10,8),jacket,...shoulder);
-    limb(shoulder,elbow,.085,.07,suit);
-    add(new THREE.SphereGeometry(.073,10,8),dark,...elbow);
-    limb(elbow,wrist,.067,.052,jacket);
-    add(new THREE.SphereGeometry(.065,10,8),glove,...wrist);
-    // Legs and boots.
-    const hip=[side*.115,.78,0],knee=[side*.14,.43,-.015],ankle=[side*.15,.13,-.035];
-    limb(hip,knee,.105,.085,suit);
-    add(new THREE.SphereGeometry(.09,10,8),dark,...knee);
-    limb(knee,ankle,.078,.06,dark);
-    add(new THREE.BoxGeometry(.17,.12,.31),boot,side*.15,.075,-.09);
-    add(new THREE.BoxGeometry(.17,.035,.08),accent,side*.15,.105,-.235);
+function createAvatar(bodyColor=0x111214,chestColor=0xb9c4cc){
+  // NWA's blocky Roblox-inspired climber, matching the saved concept character.
+  const root=new THREE.Group();
+  const mat=(c,r=.82,m=.04)=>makeMaterial(c,r,m);
+  const black=mat(0x111214),black2=mat(0x202124),pants=mat(0x090a0c),skin=mat(0xd0a98f),
+    white=mat(0xe4e5e6),sole=mat(0xf1f1f1),metal=mat(0x9ba0a5,.38,.72),hair=mat(0x090a0d);
+  const part=(parent,geo,material,x,y,z)=>{const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;};
+  const torso=part(root,new THREE.BoxGeometry(.78,.72,.38),black,0,1.22,0);
+  part(root,new THREE.BoxGeometry(.82,.12,.4),black2,0,1.57,0);
+  // White NWA mark on the back, facing the trailing third-person camera.
+  const logoCanvas=document.createElement("canvas");logoCanvas.width=512;logoCanvas.height=256;
+  const ctx=logoCanvas.getContext("2d");ctx.clearRect(0,0,512,256);ctx.fillStyle="#e7e8e9";
+  ctx.font="italic 900 142px Arial Black, Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("NWA",256,132);
+  const logoTex=new THREE.CanvasTexture(logoCanvas);
+  const logo=part(root,new THREE.PlaneGeometry(.58,.29),new THREE.MeshBasicMaterial({map:logoTex,transparent:true,side:THREE.DoubleSide}),0,1.24,.196);
+  logo.rotation.y=Math.PI;
+  // Square head, pale neck and messy black hair.
+  part(root,new THREE.BoxGeometry(.23,.18,.22),skin,0,1.69,0);
+  const head=part(root,new THREE.BoxGeometry(.52,.48,.48),skin,0,1.98,0);
+  part(root,new THREE.BoxGeometry(.54,.12,.5),hair,0,2.22,0);
+  part(root,new THREE.BoxGeometry(.56,.19,.5),hair,0,2.12,.005);
+  for(let i=0;i<9;i++){
+    const x=((i%3)-1)*.17,z=(i<3?-.13:i<6?.02:.14);
+    const spike=part(root,new THREE.ConeGeometry(.105,.28,5),hair,x,2.31+(i%2)*.055,z);
+    spike.rotation.z=(i%3-1)*.38;spike.rotation.x=(i%2?-.28:.22);
   }
-  return group;
+  // Face is intentionally subtle: simple dark eyes, no realistic facial detail.
+  for(const x of [-.12,.12])part(root,new THREE.BoxGeometry(.055,.045,.025),black2,x,1.99,-.247);
+  // Belt and small silver chain details.
+  part(root,new THREE.BoxGeometry(.78,.11,.4),black2,0,.82,0);
+  part(root,new THREE.BoxGeometry(.12,.1,.035),metal,0,.82,-.216);
+  const chain=part(root,new THREE.TorusGeometry(.16,.018,6,24,.95*Math.PI),metal,0,.79,-.23);
+  chain.rotation.z=Math.PI;
+  // Separate pivot groups let the arms and legs swing during locomotion.
+  const pivots={};
+  for(const side of [-1,1]){
+    const arm=new THREE.Group();arm.position.set(side*.49,1.49,0);root.add(arm);pivots[side<0?"leftArm":"rightArm"]=arm;
+    part(arm,new THREE.BoxGeometry(.3,.48,.34),black,0,-.23,0);
+    part(arm,new THREE.BoxGeometry(.3,.2,.34),black2,0,-.06,0);
+    part(arm,new THREE.BoxGeometry(.28,.2,.32),skin,0,-.55,0);
+    const leg=new THREE.Group();leg.position.set(side*.21,.86,0);root.add(leg);pivots[side<0?"leftLeg":"rightLeg"]=leg;
+    part(leg,new THREE.BoxGeometry(.31,.57,.34),pants,0,-.29,0);
+    part(leg,new THREE.BoxGeometry(.33,.13,.43),black2,0,-.57,-.025);
+    part(leg,new THREE.BoxGeometry(.34,.12,.48),sole,0,-.64,-.055);
+    part(leg,new THREE.BoxGeometry(.3,.055,.44),white,0,-.68,-.055);
+  }
+  root.userData.rig={pivots,logo,head,phase:0};
+  return root;
+}
+function animateAvatar(avatar,dt,moving=false,sprinting=false,jumping=false){
+  const rig=avatar?.userData?.rig;if(!rig)return;
+  rig.phase=(rig.phase||0)+dt*(sprinting?13:moving?9:2.2);
+  const swing=moving?Math.sin(rig.phase)*(sprinting?.82:.58):Math.sin(rig.phase)*.035;
+  const lift=jumping?-.72:0;
+  rig.pivots.leftArm.rotation.x=-swing*.82+lift;
+  rig.pivots.rightArm.rotation.x=swing*.82+lift;
+  rig.pivots.leftLeg.rotation.x=swing;
+  rig.pivots.rightLeg.rotation.x=-swing;
+  avatar.position.y+=moving&&!jumping?Math.abs(Math.sin(rig.phase*2))*.018:0;
 }
 function makeNameTag(name){
   const c=document.createElement("canvas");c.width=512;c.height=128;const ctx=c.getContext("2d");
@@ -425,6 +437,8 @@ function movePlayer(dt){
     if(hit.p.mesh.name==="summit"&&!gameOver){gameOver=true;showToast("وصلت إلى القمة! أحسنت — NWA CLIMB",6500);sound(880,.4,"triangle");finishRace();}
   }else{grounded=false;groundedPlatform=null;}
   player.position.y=nextY;
+  const movingNow=(keys.has("KeyW")||keys.has("KeyA")||keys.has("KeyS")||keys.has("KeyD")||Math.abs(moveInput.x)+Math.abs(moveInput.z)>.1);
+  animateAvatar(player,dt,movingNow,keys.has("ShiftLeft")||keys.has("ShiftRight")||sprintTouch,!grounded);
   highestY=Math.max(highestY,player.position.y);heightEl.textContent=Math.max(0,Math.floor(player.position.y))+" m";
   if(player.position.y < -15||Math.abs(player.position.x)>WORLD_LIMIT||Math.abs(player.position.z)>WORLD_LIMIT)respawn();
 }
@@ -578,7 +592,7 @@ function syncHostSettings(){const a=$("#streamer-mode");if(a)a.checked=streamerM
 function syncHostPanel(){const panel=$("#host-panel");panel.hidden=!roomCode||!isHost;raceStartButton.hidden=!roomCode||!isHost;if(!panel.hidden)renderHostPlayers();}
 function renderHostPlayers(){const list=$("#host-player-list");if(!list)return;list.replaceChildren();const players=[{id:multiplayerSocket?.id,name:playerName},...Array.from(remotePlayers,([id,p])=>({id,name:p.name}))];for(const p of players){const row=document.createElement("div");row.className="host-player-row";const label=document.createElement("span");label.textContent=p.name||"لاعب";row.append(label);if(p.id&&p.id!==multiplayerSocket?.id){for(const action of ["kick-player","ban-player"]){const btn=document.createElement("button");btn.type="button";btn.textContent=action==="kick-player"?"طرد":"حظر";btn.addEventListener("click",()=>{if(confirm(action==="kick-player"?"طرد هذا اللاعب؟":"حظر هذا اللاعب من الغرفة؟"))multiplayerSocket.emit(action,{playerId:p.id});});row.append(btn);}}list.append(row);}}
 function bindKeyboard(){
-  addEventListener("keydown",e=>{keys.add(e.code);if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();if(e.code==="Space")jumpQueued=true;});
+  addEventListener("keydown",e=>{keys.add(e.code);if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS","KeyD","KeyR"].includes(e.code))e.preventDefault();if(e.code==="Space")jumpQueued=true;if(e.code==="KeyR"&&!e.repeat)respawn();});
   addEventListener("keyup",e=>keys.delete(e.code));addEventListener("blur",()=>keys.clear());
   canvas.addEventListener("click",()=>{if(!isTouch&&document.pointerLockElement!==canvas)canvas.requestPointerLock?.();});
   document.addEventListener("mousemove",e=>{if(document.pointerLockElement===canvas){yaw-=e.movementX*.0025;pitch=Math.max(-.78,Math.min(.45,pitch-e.movementY*.002));}});
