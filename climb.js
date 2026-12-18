@@ -44,60 +44,150 @@ function box(name,x,y,z,w,h,d,material,options={}){
   platforms.push(data);if(data.moving)movingPlatforms.push(data);return mesh;
 }
 function createWorld(){
-  scene=new THREE.Scene();scene.background=new THREE.Color(0x8da3b5);scene.fog=new THREE.Fog(0x8da3b5,55,190);
-  camera=new THREE.PerspectiveCamera(67,innerWidth/innerHeight,.1,450);
+  // NWA CLIMB: original vertical city course, built around stacked urban objects.
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x9aaab6);
+  scene.fog=new THREE.Fog(0x9aaab6,95,360);
+  camera=new THREE.PerspectiveCamera(67,innerWidth/innerHeight,.1,650);
   renderer=new THREE.WebGLRenderer({canvas,antialias:!isTouch,powerPreference:"high-performance"});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,isTouch?1:1.5));renderer.setSize(innerWidth,innerHeight,false);
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
-  // Adaptive quality: keep visuals sharp while reducing GPU load when frame times rise.
+  renderer.setPixelRatio(Math.min(devicePixelRatio,isTouch?1:1.5));
+  renderer.setSize(innerWidth,innerHeight,false);
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=true;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
   renderer.domElement.dataset.quality="balanced";
-  const hemi=new THREE.HemisphereLight(0xc9e3ff,0x252a30,2);scene.add(hemi);
-  const sun=new THREE.DirectionalLight(0xffedcf,3.2);sun.position.set(-35,65,28);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-75;scene.add(sun);
+
+  const hemi=new THREE.HemisphereLight(0xd9eaff,0x34343a,2.1);scene.add(hemi);
+  const sun=new THREE.DirectionalLight(0xffe2bd,3.1);
+  sun.position.set(-55,105,65);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);
+  sun.shadow.camera.left=-110;sun.shadow.camera.right=110;sun.shadow.camera.top=140;sun.shadow.camera.bottom=-110;scene.add(sun);
   scene.userData.sun=sun;scene.userData.hemi=hemi;
-  const concrete=makeMaterial(0x68737b),dark=makeMaterial(0x303a42),light=makeMaterial(0x9aa5ad),rust=makeMaterial(0x795b4b),yellow=makeMaterial(0xc4a65c),blue=makeMaterial(0x536b7a),glass=new THREE.MeshStandardMaterial({color:0x9ab7c6,metalness:.45,roughness:.22,transparent:true,opacity:.48});
-  // Original vertical rooftop route.
-  box("start-roof",0,-.35,0,15,.7,15,concrete,{checkpoint:true});
-  box("roof-a",-3,1.15,-3,9,.7,9,light,{checkpoint:true});
-  box("container-1",2,2.2,-7,5,2,3,rust);
-  box("container-2",7,4.1,-9,5,1.8,4,concrete);
-  box("bridge-1",5,5.1,-7,5.6,.35,1.2,yellow);
-  box("roof-b",11,6.05,-3,8,.7,8,dark,{checkpoint:true});
-  box("beam-1",13,7.1,3,1.1,.3,6,light);
-  box("roof-c",10,8.25,8,7,.7,7,concrete);
-  box("crane-platform",4,9.35,12,6,.45,6,yellow);
-  box("narrow-bridge",-2,10.25,14,7,.3,1.15,light);
-  box("roof-d",-7,11.35,10,8,.7,8,dark,{checkpoint:true});
-  box("container-3",-11,12.55,4,4,1.8,4,rust);
-  box("moving-a",-10,14.15,-2,4,.4,4,yellow,{moving:{axis:"x",range:3.2,speed:1.05,phase:0}});
-  box("roof-e",-6,15.45,-7,8,.7,8,concrete,{checkpoint:true});
-  box("beam-2",1,16.45,-10,9,.3,1.05,light);
-  box("roof-f",8,17.45,-6,7,.7,7,dark);
-  box("moving-b",12,18.55,0,4,.4,4,yellow,{moving:{axis:"z",range:3.1,speed:.92,phase:1.4}});
-  box("roof-g",9,19.65,6,9,.7,9,concrete,{checkpoint:true});
-  box("crane-top",2,20.55,12,6,.45,6,yellow);
-  box("final-beam",-5,21.45,8,1,.3,9,light);
-  box("summit",-12,22.65,5,10,1,10,light,{checkpoint:true});
-  // Side route: a lower, longer alternate way with smaller jumps.
-  box("alt-1",-13,3, -4,4,.45,4,blue);
-  box("alt-2",-18,5.2,-7,4,.45,4,blue);
-  box("alt-3",-19,7.1,-2,4,.45,4,blue);
-  box("alt-4",-14,9.1,1,4,.45,4,blue);
-  box("alt-5",-10,10.7,5,3,.45,3,blue);
-  // Industrial scenery, rooftop machinery, antennas and crane structures.
-  for(let i=0;i<42;i++){
-    const x=((i*17)%83)-41,z=((i*29)%87)-43,h=5+(i*7%17),w=3+(i%4);
-    if(Math.abs(x)<13&&Math.abs(z)<13)continue;
-    const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),i%3===0?dark:concrete);b.position.set(x,h/2-1,z);b.castShadow=false;b.receiveShadow=false;scene.add(b);
-    const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.25,.3,w+.25),light);roof.position.set(x,h-.8,z);roof.castShadow=false;roof.receiveShadow=false;scene.add(roof);
-    if(i%4===0){const unit=new THREE.Mesh(new THREE.BoxGeometry(1,.7,1),blue);unit.position.set(x,h+.2,z);unit.castShadow=false;unit.receiveShadow=false;scene.add(unit);}
+
+  const concrete=makeMaterial(0x777d80),pale=makeMaterial(0xb6b5ad),dark=makeMaterial(0x30383d),
+    rust=makeMaterial(0x985d42),blue=makeMaterial(0x426d83),red=makeMaterial(0x9d4840),
+    yellow=makeMaterial(0xc4a04e),wood=makeMaterial(0x80664a),rubber=makeMaterial(0x17191b),
+    glass=new THREE.MeshStandardMaterial({color:0x9fc4d5,metalness:.35,roughness:.18,transparent:true,opacity:.5});
+  const detail=(geometry,material,x,y,z,rx=0,ry=0,rz=0)=>{
+    const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);
+    m.castShadow=false;m.receiveShadow=false;scene.add(m);return m;
+  };
+  const solid=(name,x,y,z,w,h,d,mat,opts={})=>box(name,x,y,z,w,h,d,mat,opts);
+  const building=(x,z,w,d,h,mat)=>{
+    const b=detail(new THREE.BoxGeometry(w,h,d),mat,x,h/2-1,z);
+    const roof=detail(new THREE.BoxGeometry(w+.35,.35,d+.35),pale,x,h-.9,z);
+    for(let yy=2;yy<h-1;yy+=3.2){
+      for(let xx=-w/2+1;xx<w/2-0.5;xx+=2.2){
+        detail(new THREE.BoxGeometry(.85,1.15,.08),glass,x+xx,yy,z-d/2-.045);
+      }
+    }
+    return b;
+  };
+  const crate=(x,y,z,w=2.2,h=1.6,d=2,mat=wood)=>{
+    solid("stacked-crate",x,y,z,w,h,d,mat);
+    for(let xx=-w/2+.22;xx<w/2;xx+=.55)
+      detail(new THREE.BoxGeometry(.07,h-.12,d+.025),dark,x+xx,y,z);
+    detail(new THREE.BoxGeometry(w+.04,.08,d+.04),pale,x,y+h/2-.08,z);
+  };
+  const barrel=(x,y,z,mat=red)=>{
+    detail(new THREE.CylinderGeometry(.42,.42,1.05,12),mat,x,y,z);
+    detail(new THREE.TorusGeometry(.43,.045,6,16),dark,x,y-.28,z,Math.PI/2);
+    detail(new THREE.TorusGeometry(.43,.045,6,16),dark,x,y+.28,z,Math.PI/2);
+  };
+  const aircon=(x,y,z)=>{
+    solid("air-conditioning-unit",x,y,z,1.45,.85,.9,pale);
+    detail(new THREE.CylinderGeometry(.29,.29,.1,16),dark,x,y,z-.47,Math.PI/2);
+    detail(new THREE.CylinderGeometry(.23,.23,.12,12),blue,x,y,z-.54,Math.PI/2);
+  };
+  const car=(x,y,z,color=red)=>{
+    const body=detail(new THREE.BoxGeometry(3.4,.78,1.65),makeMaterial(color),x,y+.55,z);
+    detail(new THREE.BoxGeometry(1.7,.72,1.4),glass,x-.12,y+1.22,z);
+    for(const wx of [-1.05,1.05])for(const wz of [-.78,.78])
+      detail(new THREE.CylinderGeometry(.34,.34,.2,14),rubber,x+wx,y+.32,z+wz,0,0,Math.PI/2);
+  };
+  const checkpointRoof=(name,x,y,z,w=7,d=7)=>{
+    return solid(name,x,y-.25,z,w,.5,d,concrete,{checkpoint:true});
+  };
+
+  // Ground-level city blocks surrounding the climb.
+  solid("city-ground",0,-1.45,0,280,1,280,makeMaterial(0x30383b));
+  for(let i=0;i<58;i++){
+    const angle=i*2.399,rad=36+(i%7)*9,x=Math.cos(angle)*rad,z=Math.sin(angle)*rad;
+    const w=7+(i%4)*2,d=7+((i*3)%5)*2,h=12+(i*13%48);
+    building(x,z,w,d,h,i%4===0?dark:i%4===1?blue:concrete);
   }
-  for(const x of [-25,25]){
-    const tower=new THREE.Mesh(new THREE.BoxGeometry(.55,34,.55),yellow);tower.position.set(x,19,-12);scene.add(tower);
-    const arm=new THREE.Mesh(new THREE.BoxGeometry(17,.45,.45),yellow);arm.position.set(x+8.5,36,-12);scene.add(arm);
-    const cable=new THREE.Mesh(new THREE.BoxGeometry(.08,12,.08),dark);cable.position.set(x+14,30,-12);scene.add(cable);
+  // Tall tower silhouettes, water tanks, antennae and construction cranes.
+  for(let i=0;i<12;i++){
+    const x=((i*31)%150)-75,z=((i*47)%150)-75,h=48+(i*17%65),w=8+(i%3)*3;
+    building(x,z,w,w,h,i%2?dark:concrete);
+    detail(new THREE.CylinderGeometry(1.7,1.9,4,12),dark,x,h+1,z);
+    detail(new THREE.CylinderGeometry(.12,.12,10,8),yellow,x+2,h+7,z);
   }
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),makeMaterial(0x242c32));ground.rotation.x=-Math.PI/2;ground.position.y=-1.2;ground.receiveShadow=true;scene.add(ground);
-  // Player avatar.
+  for(const x of [-42,42]){
+    detail(new THREE.BoxGeometry(1,42,1),yellow,x,42,-35);
+    detail(new THREE.BoxGeometry(27,.7,.7),yellow,x+13,62,-35);
+    detail(new THREE.BoxGeometry(.12,17,.12),dark,x+24,53,-35);
+  }
+
+  // A long, twisting route made from rooftops and recognizable oversized city objects.
+  checkpointRoof("start-roof",0,0,0,14,14);
+  solid("first-container",-3,1.55,-5,6,2.5,4,rust);
+  solid("container-top",-3,2.95,-5,5.2,.3,3.3,blue,{checkpoint:true});
+  crate(1,3.8,-8,2.2,1.6,2,wood);
+  solid("loading-dock",4,4.65,-9,5,.45,5,pale);
+  car(4,4.9,-9,0x6e7880);
+  solid("bus-roof",9,6.55,-5,7,.5,4,blue,{checkpoint:true});
+  solid("bus-body",9,5.05,-5,7,2.6,4,blue);
+  for(let x=6.4;x<=11.7;x+=1.75)detail(new THREE.BoxGeometry(1.35,1.05,.08),glass,x,6.05,-7.04);
+  solid("scaffold-step",13,8.15,1,3,.35,4,yellow);
+  solid("scaffold-step-2",10,9.8,5,3,.35,3,yellow);
+  checkpointRoof("tower-roof",5,11.6,9,8,8);
+  aircon(3,12.45,8);aircon(7,12.45,10);
+  solid("billboard-base",-1,13.75,12,5,.5,4,dark);
+  solid("billboard-platform",-1,14.8,12,3.5,.35,3,yellow);
+  detail(new THREE.BoxGeometry(4.8,3,.25),red,-1,17,13.8);
+  detail(new THREE.BoxGeometry(.18,2,.18),dark,-2.8,15.1,12);
+  detail(new THREE.BoxGeometry(.18,2,.18),dark,.8,15.1,12);
+  crate(-6,16.1,10,2.2,1.8,2.2,rust);
+  solid("narrow-beam",-10,17.35,7,7,.28,1.05,yellow);
+  checkpointRoof("warehouse-roof",-14,18.9,2,8,8);
+  barrel(-15,19.85,0);barrel(-12,19.85,4,blue);
+  solid("warehouse-ledge",-12,21.1,-5,4,.35,4,pale);
+  car(-12,21.3,-5,0x9b5548);
+  solid("crane-platform",-7,23.35,-10,5,.4,5,yellow);
+  solid("moving-a",-1,25.3,-12,3.6,.38,3.6,yellow,{moving:{axis:"x",range:2.8,speed:1.05,phase:0}});
+  solid("high-rise-roof",5,27.2,-9,8,.55,8,dark,{checkpoint:true});
+  crate(8,28.55,-12,2.4,2,2.2,wood);
+  solid("steel-beam",12,29.9,-7,7,.3,1,light);
+  checkpointRoof("water-tower-roof",15,32.1,-1,7,7);
+  detail(new THREE.CylinderGeometry(1.7,1.9,3.2,16),blue,15,34.2,-1);
+  detail(new THREE.CylinderGeometry(.13,.13,4,8),dark,15,37.8,-1);
+  solid("moving-b",10,35.4,6,3.5,.38,3.5,red,{moving:{axis:"z",range:3,speed:.9,phase:1.2}});
+  solid("roof-jump",4,37.1,10,6,.5,6,concrete);
+  solid("stacked-pallet",-2,39.05,13,4,.35,4,wood);
+  for(let i=0;i<3;i++)detail(new THREE.BoxGeometry(3,.22,3),wood,-2,39.35+i*.25,13);
+  checkpointRoof("upper-roof",-9,41.4,10,8,8);
+  car(-9,41.65,10,0x3d6477);
+  solid("girder",-14,43.6,5,7,.3,1, yellow);
+  solid("moving-c",-18,45.45,0,3.5,.4,3.5,blue,{moving:{axis:"x",range:3.2,speed:1.1,phase:2}});
+  checkpointRoof("sky-bridge",-14,47.4,-7,7,7);
+  solid("antenna-base",-9,49.2,-11,4,.35,4,dark);
+  detail(new THREE.CylinderGeometry(.16,.16,8,8),yellow,-9,53.3,-11);
+  solid("final-crane",-3,51.3,-15,5,.4,5,yellow);
+  solid("moving-d",3,53.15,-12,3.4,.4,3.4,red,{moving:{axis:"z",range:3.4,speed:.82,phase:.5}});
+  checkpointRoof("summit-approach",9,55.2,-7,8,8);
+  crate(11,56.65,-10,2.2,2,2,wood);
+  solid("summit-beam",14,58.1,-3,6,.3,1.1,light);
+  solid("summit",18,60.2,3,12,.8,12,pale,{checkpoint:true});
+  // Rooftop clutter: pipes, vents, pallets and safety rails make the route feel inhabited.
+  for(let i=0;i<34;i++){
+    const x=((i*19)%54)-27,z=((i*23)%48)-24,y=1.2+(i%9)*6.2;
+    if((x> -18&&x<20&&z> -17&&z<17)||y>59)continue;
+    if(i%3===0)aircon(x,y,z);
+    else if(i%3===1)barrel(x,y,z,i%2?red:blue);
+    else crate(x,y,z,1.5,1.2,1.5,wood);
+  }
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(420,420),makeMaterial(0x242a2e));
+  ground.rotation.x=-Math.PI/2;ground.position.y=-.94;ground.receiveShadow=true;scene.add(ground);
+
   player=createAvatar(0x20262c,0xb9c4cc);scene.add(player);player.position.copy(checkpoint);
   updateDayNight(0);
 }
