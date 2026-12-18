@@ -453,7 +453,31 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 .ml-mq-group i{color:#aeb5bb;font-style:normal;font-size:.6em}
 @media(max-width:900px) and (min-width:761px){.ml-mq{width:calc(100% - 190px);margin-right:190px}}
 @media(max-width:760px){.ml-mq{width:100%;margin:0;padding:13px 0}.ml-mq-group{font-size:clamp(1.5rem,7vw,2.1rem);gap:20px;padding-right:20px}}
-@media(prefers-reduced-motion:reduce){.ml-mq-track{transform:none!important}}
+.ml-mq-track.is-ready{animation:mlMqScroll var(--ml-mq-duration,20s) linear infinite}
+@keyframes mlMqScroll{to{transform:translate3d(var(--ml-mq-distance,-400px),0,0)}}
+@media(prefers-reduced-motion:reduce){.ml-mq-track{animation:none!important;transform:none!important}}
+</style>
+<style id="nwa-community-gallery-style">
+.nwa-community-gallery{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:22px 0}
+.nwa-community-photo{width:200px;max-width:calc(50vw - 28px);margin:0;padding:8px;border:1px solid #68717a70;border-radius:10px;background:linear-gradient(145deg,#20262b,#090b0d);box-shadow:0 8px 24px #0005}
+.nwa-community-photo img{display:block;width:200px;height:200px;max-width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:6px}
+.nwa-community-photo figcaption{padding:8px 2px 2px;color:#cbd1d6;font-size:12px;text-align:center}
+.nwa-gallery-upload-card{display:flex;align-items:center;justify-content:space-between;gap:18px;max-width:640px;margin:28px auto 4px;padding:18px;border:1px solid #70798280;border-radius:12px;background:linear-gradient(120deg,#080a0c,#252b31 55%,#101316);box-shadow:0 12px 30px #0005}
+.nwa-gallery-upload-copy{min-width:0}
+.nwa-gallery-upload-title{display:block;color:#f4f6f8;font-size:19px;font-weight:900;letter-spacing:.4px}
+.nwa-gallery-upload-copy p{margin:8px 0;color:#e2e6e9;font-weight:800}
+.nwa-gallery-upload-copy small{display:block;color:#aeb7bf;font-size:11px;line-height:1.7}
+.nwa-gallery-upload-form{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:145px}
+.nwa-gallery-arrow{color:#d4d9de;font-size:25px;line-height:1;animation:nwaGalleryArrow 1.2s ease-in-out infinite}
+.nwa-gallery-button{min-width:135px;padding:10px 14px;border:1px solid #9da7b0;border-radius:8px;background:linear-gradient(100deg,#303840,#111518);color:#fff;font-weight:800;cursor:pointer}
+.nwa-gallery-button:disabled{opacity:.45;cursor:not-allowed}
+.nwa-gallery-status{max-width:230px;color:#c4ccd3;font-size:11px;text-align:center;line-height:1.6}
+.nwa-gallery-preview{width:200px;height:200px;border:1px solid #78838d;border-radius:8px;overflow:hidden}
+.nwa-gallery-preview img{width:100%;height:100%;object-fit:cover}
+.nwa-gallery-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;opacity:0!important}
+@keyframes nwaGalleryArrow{50%{transform:translateY(5px)}}
+@media(max-width:600px){.nwa-gallery-upload-card{margin:22px 4px 0;padding:14px;flex-direction:column;text-align:center}.nwa-gallery-upload-form{width:100%}.nwa-gallery-upload-copy small{max-width:290px;margin:auto}}
+@media(prefers-reduced-motion:reduce){.nwa-gallery-arrow{animation:none}}
 </style>
 </head>
 <body>
@@ -479,28 +503,28 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
   var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.querySelectorAll(".ml-mq").forEach(function(root){
     var track=root.querySelector(".ml-mq-track");
-    var group=track.querySelector(".ml-mq-group");
-    var anim=null;
+    var group=track&&track.querySelector(".ml-mq-group");
+    if(!track||!group)return;
+    var baseDuration=0;
     function build(){
       track.querySelectorAll(".ml-mq-clone").forEach(function(c){c.remove();});
-      var gw=group.getBoundingClientRect().width;
-      if(!gw)return;
-      var need=Math.ceil(root.clientWidth/gw)+1;
-      for(var i=1;i<need;i++){
-        var c=group.cloneNode(true);
-        c.classList.add("ml-mq-clone");
-        c.setAttribute("aria-hidden","true");
-        track.appendChild(c);
+      var groupWidth=group.getBoundingClientRect().width;
+      if(!groupWidth)return;
+      var copies=Math.ceil(root.clientWidth/groupWidth)+1;
+      for(var i=1;i<copies;i++){
+        var clone=group.cloneNode(true);
+        clone.classList.add("ml-mq-clone");
+        clone.setAttribute("aria-hidden","true");
+        track.appendChild(clone);
       }
-      if(anim)anim.cancel();
-      if(reduce)return;
-      anim=track.animate(
-        [{transform:"translateX(0)"},{transform:"translateX("+(-gw)+"px)"}],
-        {duration:(gw/SPEED)*1000,iterations:Infinity}
-      );
+      baseDuration=groupWidth/SPEED;
+      track.style.setProperty("--ml-mq-distance",(-groupWidth)+"px");
+      track.style.setProperty("--ml-mq-duration",baseDuration+"s");
+      track.style.animationDuration=baseDuration+"s";
+      track.classList.toggle("is-ready",!reduce);
     }
-    root.addEventListener("mouseenter",function(){if(anim)anim.updatePlaybackRate(HOVER);});
-    root.addEventListener("mouseleave",function(){if(anim)anim.updatePlaybackRate(1);});
+    root.addEventListener("mouseenter",function(){if(baseDuration&&!reduce)track.style.animationDuration=(baseDuration/HOVER)+"s";});
+    root.addEventListener("mouseleave",function(){if(baseDuration&&!reduce)track.style.animationDuration=baseDuration+"s";});
     if("ResizeObserver" in window)new ResizeObserver(build).observe(root);
     else window.addEventListener("resize",build);
     build();
@@ -574,7 +598,21 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 <details class="member-id"><summary><span class="member-id-mark">NWA</span><span class="member-id-info"><strong>كريم</strong><small>عضو</small></span><span class="member-id-open">عرض البطاقة +</span></summary><div class="member-id-details"><b>NWA RESPECT RP</b><span>الرتبة: عضو</span><span>الحالة: ضمن قائمة الأعضاء</span></div></details>
 </div></section>
 <section id="kick-channels"><div class="section-head"><div class="eyebrow">08 / STREAMERS</div><h2>قنوات شباب NWA على Kick</h2><p>تابع بثوث أعضاء NWA على منصة Kick.</p></div><div class="features"><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> mousache</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/mousache" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> klash</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/klash" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> ZAiKRx</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/ZAiKRx" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> T_HR</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/T_HR" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> ABO_ZHRHx</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/ABO_ZHRHx" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> iiAz77</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/iiAz77" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> 7OUDA_11</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/7OUDA_11" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> OGxHusni</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/OGxHusni" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> Wj7x</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/Wj7x" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> xmo3az</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/xmo3az" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> IRYAN1</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/IRYAN1" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> ABU2LI</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/ABU2LI" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> Falcon212c</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/Falcon212c" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> iZ3ETR</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/iZ3ETR" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> OGzSTARK</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/OGzSTARK" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> PrimeBasil</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/PrimeBasil" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> AboBander_1</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/AboBander_1" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> F2_RT</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/F2_RT" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> OGsBuLLet</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/OGsBuLLet" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> 3jmiRT</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/3jmiRT" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> Abu3tb12</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/Abu3tb12" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> NEXT_3</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/NEXT_3" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> 0NrD</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/0NrD" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> ALAWER</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/ALAWER" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> xASAD</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/xASAD" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article><article class="feature"><h3><img loading="lazy" decoding="async" src="https://cdn.simpleicons.org/kick/53FC18" alt="Kick" title="Kick" style="width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px"> IK4REM</h3><p>قناة عضو NWA على Kick</p><a class="btn" href="https://kick.com/IK4REM" target="_blank" rel="noopener noreferrer">زيارة القناة</a></article></div></section>
-<section id="gallery"><div class="section-head"><div class="eyebrow">05 / GALLERY</div><h2>معرض الذكريات</h2><p>مجموعة من اللحظات والذكريات التي توثق حضور NWA داخل مدينة Respect RP.</p></div><div class="grid"><article class="photo"><div class="visual">NWA MOMENTS</div><div class="photo-info"><h3>لقطة من المدينة</h3><p>أضف وصف الصورة</p></div></article><article class="photo"><div class="visual" style="background-image:linear-gradient(#0002,#0002),url('./assets/members-meeting.png.png');background-size:cover;background-position:center"></div><div class="photo-info"><h3>اجتماع الأعضاء</h3><p>اجتماع أعضاء NWA</p></div></article><article class="photo"><div class="visual">NWA MOMENTS</div><div class="photo-info"><h3>ذكرى مميزة</h3><p>أضف وصف الصورة</p></div></article></div></section>
+<section id="gallery"><div class="section-head"><div class="eyebrow">05 / GALLERY</div><h2>معرض الذكريات</h2><p>مجموعة من اللحظات والذكريات التي توثق حضور NWA داخل مدينة Respect RP.</p></div><div class="grid"><article class="photo"><div class="visual">NWA MOMENTS</div><div class="photo-info"><h3>لقطة من المدينة</h3><p>أضف وصف الصورة</p></div></article><article class="photo"><div class="visual" style="background-image:linear-gradient(#0002,#0002),url('./assets/members-meeting.png.png');background-size:cover;background-position:center"></div><div class="photo-info"><h3>اجتماع الأعضاء</h3><p>اجتماع أعضاء NWA</p></div></article><article class="photo"><div class="visual">NWA MOMENTS</div><div class="photo-info"><h3>ذكرى مميزة</h3><p>أضف وصف الصورة</p></div></article></div>
+  <div id="nwa-community-gallery" class="nwa-community-gallery" aria-live="polite"></div>
+  <div class="nwa-gallery-upload-card">
+    <div class="nwa-gallery-upload-copy"><span class="nwa-gallery-upload-title">صور NWA</span><p>ابعث صورتك المفضلة هون 👇</p><small>الصورة بتظهر في المعرض بعد مراجعة الإدارة. الصيغ المقبولة JPG وPNG وWEBP، والحد الأعلى 5MB.</small></div>
+    <form id="nwa-gallery-upload-form" class="nwa-gallery-upload-form">
+      <input id="nwa-gallery-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      <input id="nwa-gallery-website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="nwa-gallery-honeypot">
+      <div id="nwa-gallery-preview" class="nwa-gallery-preview" hidden></div>
+      <div class="nwa-gallery-arrow" aria-hidden="true">↓</div>
+      <button id="nwa-gallery-choose" type="button" class="nwa-gallery-button">اختيار صورة</button>
+      <button id="nwa-gallery-send" type="submit" class="nwa-gallery-button" disabled>إرسال الصورة</button>
+      <div id="nwa-gallery-status" class="nwa-gallery-status" role="status" aria-live="polite">اختر صورة من جهازك لإرسالها.</div>
+    </form>
+  </div>
+</section>
 
 <section id="timeline">
   <div class="section-head">
@@ -661,6 +699,69 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const url=window.NWA_SUPABASE_URL, key=window.NWA_SUPABASE_PUBLISHABLE_KEY;
 if(url && key && !key.includes('PASTE_')) {
   const db=createClient(url,key);
+  const communityGallery=document.getElementById('nwa-community-gallery');
+  async function loadNwaCommunityGallery(){
+    if(!communityGallery)return;
+    const {data,error}=await db.from('nwa_gallery_submissions').select('id,public_path,approved_at').eq('status','approved').order('approved_at',{ascending:false}).limit(60);
+    if(error){console.warn('NWA gallery load:',error);return;}
+    communityGallery.replaceChildren();
+    (data||[]).forEach(item=>{
+      if(!item.public_path)return;
+      const publicUrl=db.storage.from('nwa-gallery-approved').getPublicUrl(item.public_path).data.publicUrl;
+      const figure=document.createElement('figure');figure.className='nwa-community-photo';
+      const img=document.createElement('img');img.src=publicUrl;img.alt='صورة من صور NWA';img.loading='lazy';img.decoding='async';
+      const caption=document.createElement('figcaption');caption.textContent='ذكرى من NWA';
+      figure.append(img,caption);communityGallery.append(figure);
+    });
+  }
+  loadNwaCommunityGallery();
+  const galleryForm=document.getElementById('nwa-gallery-upload-form');
+  if(galleryForm){
+    const fileInput=document.getElementById('nwa-gallery-file');
+    const chooseButton=document.getElementById('nwa-gallery-choose');
+    const sendButton=document.getElementById('nwa-gallery-send');
+    const preview=document.getElementById('nwa-gallery-preview');
+    const statusNode=document.getElementById('nwa-gallery-status');
+    let selectedGalleryFile=null,previewUrl='';
+    chooseButton.addEventListener('click',()=>fileInput.click());
+    fileInput.addEventListener('change',()=>{
+      selectedGalleryFile=fileInput.files?.[0]||null;
+      sendButton.disabled=!selectedGalleryFile;
+      preview.replaceChildren();preview.hidden=true;
+      if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl='';}
+      if(!selectedGalleryFile){statusNode.textContent='اختر صورة من جهازك لإرسالها.';return;}
+      if(!['image/jpeg','image/png','image/webp'].includes(selectedGalleryFile.type)){selectedGalleryFile=null;sendButton.disabled=true;fileInput.value='';statusNode.textContent='اختر صورة JPG أو PNG أو WEBP فقط.';return;}
+      if(selectedGalleryFile.size>5*1024*1024){selectedGalleryFile=null;sendButton.disabled=true;fileInput.value='';statusNode.textContent='حجم الصورة أكبر من 5MB.';return;}
+      previewUrl=URL.createObjectURL(selectedGalleryFile);
+      const img=document.createElement('img');img.src=previewUrl;img.alt='معاينة الصورة قبل الإرسال';preview.append(img);preview.hidden=false;
+      statusNode.textContent='تأكد من الصورة، ثم اضغط إرسال الصورة.';
+    });
+    galleryForm.addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(document.getElementById('nwa-gallery-website').value)return;
+      if(!selectedGalleryFile)return;
+      const last=Number(localStorage.getItem('nwa-gallery-last-upload')||0);
+      if(Date.now()-last<120000){statusNode.textContent='انتظر دقيقتين قبل إرسال صورة ثانية.';return;}
+      sendButton.disabled=true;chooseButton.disabled=true;statusNode.textContent='جارٍ إرسال الصورة...';
+      const ext=selectedGalleryFile.type==='image/png'?'png':selectedGalleryFile.type==='image/webp'?'webp':'jpg';
+      const path=crypto.randomUUID()+'.'+ext;
+      try{
+        const {error:uploadError}=await db.storage.from('nwa-gallery-pending').upload(path,selectedGalleryFile,{cacheControl:'3600',upsert:false,contentType:selectedGalleryFile.type});
+        if(uploadError)throw uploadError;
+        const {error:rowError}=await db.from('nwa_gallery_submissions').insert({object_path:path,status:'pending'});
+        if(rowError){await db.storage.from('nwa-gallery-pending').remove([path]);throw rowError;}
+        localStorage.setItem('nwa-gallery-last-upload',String(Date.now()));
+        selectedGalleryFile=null;fileInput.value='';preview.replaceChildren();preview.hidden=true;
+        if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl='';}
+        statusNode.textContent='وصلت صورتك! ستظهر في معرض صور NWA بعد مراجعة الإدارة.';
+      }catch(err){
+        console.error('NWA gallery upload:',err);
+        statusNode.textContent='تعذّر إرسال الصورة حاليًا. حاول مرة ثانية لاحقًا.';
+        sendButton.disabled=false;
+      }finally{chooseButton.disabled=false;}
+    });
+  }
+
   const suggestionForm=document.getElementById('nwa-suggestion-form');
   if(suggestionForm){
     suggestionForm.addEventListener('submit',async e=>{
