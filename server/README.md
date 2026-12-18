@@ -31,12 +31,11 @@ Create a new Web Service on Render (or another Node.js host), set the root direc
 
 - Desktop/laptop-only game client; touch controls remain disabled.
 - Private rooms use a room name and password; passwords are bcrypt-hashed server-side.
-- Multiplayer position relay, race start/finish events, room chat, and basic host actions (kick, ban, password change, close room).
+- Multiplayer position relay, race start/finish events, and basic host actions (kick, ban, password change, close room).
 - Streamer mode can mask player names in room and chat displays.
 
 ## Remaining production work
 
 - Rooms and bans are held in process memory and disappear after a server restart; configure a persistent database/Redis before relying on long-lived rooms.
 - Movement is relayed with bounds checks but is not authoritative physics/collision validation. Anti-cheat is not complete.
-- Chat moderation/reporting needs a real moderation policy and tooling.
 - Test two real browser sessions after the latest Render deployment before announcing multiplayer as live.
