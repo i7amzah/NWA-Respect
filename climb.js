@@ -11,7 +11,7 @@ const isTouch = matchMedia("(pointer:coarse)").matches || "ontouchstart" in wind
 let scene, camera, renderer, player, clock;
 let yaw = Math.PI, pitch = -0.18, verticalVelocity = 0;
 let grounded = false, jumpQueued = false, sprintTouch = false;
-let checkpoint = new THREE.Vector3(0, 1.05, 0), highestY = 0;
+let checkpoint = new THREE.Vector3(0, 0.02, 0), highestY = 0;
 let toastTimer = 0, dayTime = 0.28, gameOver = false;
 const platforms = [], movingPlatforms = [], keys = new Set();
 const moveInput = {x:0,z:0};
@@ -31,7 +31,7 @@ function box(name,x,y,z,w,h,d,material,options={}){
   mesh.name=name; mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true;
   if(options.rotationY) mesh.rotation.y=options.rotationY;
   scene.add(mesh);
-  const data={mesh,top:y+h/2,bottom:y-h/2,halfX:w/2,halfZ:d/2,checkpoint:!!options.checkpoint,moving:options.moving||null};
+  const data={mesh,topOffset:h/2,bottomOffset:-h/2,halfX:w/2,halfZ:d/2,checkpoint:!!options.checkpoint,moving:options.moving||null};
   platforms.push(data);
   if(data.moving) movingPlatforms.push(data);
   return mesh;
@@ -53,26 +53,26 @@ function createWorld(){
   // Starting rooftop and an original vertical route made from rooftops, containers and cranes.
   box("start-roof",0,-.35,0,15,.7,15,concrete,{checkpoint:true});
   box("building-a",-8,3,-11,9,6,9,dark);
-  box("roof-a",-8,6.35,-11,9,.7,9,light,{checkpoint:true});
-  box("container-1",1.5,8.1,-13,5,3.1,3,rust);
-  box("container-2",8,10.2,-15,5,2.2,4,concrete);
-  box("bridge-1",4.2,11.55,-11.8,5.6,.45,1.2,yellow);
-  box("roof-b",13,13.4,-7,8,.7,8,dark,{checkpoint:true});
-  box("beam-1",15.8,15.2,-1.5,1.1,.35,6,light);
-  box("roof-c",16,18.1,5,7,.7,7,concrete);
-  box("crane-platform",9,21,9,6,.55,6,yellow);
-  box("narrow-bridge",2.8,23.2,12,7,.35,1.15,light);
-  box("roof-d",-5,25.4,14,8,.7,8,dark,{checkpoint:true});
-  box("container-3",-12,28.2,8,4,4.8,4,rust);
-  box("moving-a",-14,31.2,0,4,.5,4,yellow,{moving:{axis:"x",range:5,speed:1.15,phase:0}});
-  box("roof-e",-7,34,-8,8,.7,8,concrete,{checkpoint:true});
-  box("beam-2",1,36.1,-12,9,.35,1.05,light);
-  box("roof-f",10,38.2,-8,7,.7,7,dark);
-  box("moving-b",15,41,-1,4,.5,4,yellow,{moving:{axis:"z",range:5,speed:1.0,phase:1.4}});
-  box("roof-g",9,44,8,9,.7,9,concrete,{checkpoint:true});
-  box("crane-top",0,47,14,6,.55,6,yellow);
-  box("final-beam",-7,49,-?0:0,1,.3,9,light);
-  box("summit",-14,52,5,10,1,10,light,{checkpoint:true});
+  box("roof-a",-8,1.15,-11,9,.7,9,light,{checkpoint:true});
+  box("container-1",1.5,2.65,-13,5,2.5,3,rust);
+  box("container-2",8,4.1,-15,5,1.8,4,concrete);
+  box("bridge-1",4.2,5.1,-11.8,5.6,.35,1.2,yellow);
+  box("roof-b",13,6.05,-7,8,.7,8,dark,{checkpoint:true});
+  box("beam-1",15.8,7.1,-1.5,1.1,.3,6,light);
+  box("roof-c",16,8.25,5,7,.7,7,concrete);
+  box("crane-platform",9,9.35,9,6,.45,6,yellow);
+  box("narrow-bridge",2.8,10.25,12,7,.3,1.15,light);
+  box("roof-d",-5,11.35,14,8,.7,8,dark,{checkpoint:true});
+  box("container-3",-12,12.75,8,4,2.1,4,rust);
+  box("moving-a",-14,14.15,0,4,.4,4,yellow,{moving:{axis:"x",range:4,speed:1.15,phase:0}});
+  box("roof-e",-7,15.45,-8,8,.7,8,concrete,{checkpoint:true});
+  box("beam-2",1,16.45,-12,9,.3,1.05,light);
+  box("roof-f",10,17.45,-8,7,.7,7,dark);
+  box("moving-b",15,18.55,-1,4,.4,4,yellow,{moving:{axis:"z",range:4,speed:1.0,phase:1.4}});
+  box("roof-g",19.65,9,8,9,.7,9,concrete,{checkpoint:true});
+  box("crane-top",0,20.55,14,6,.45,6,yellow);
+  box("final-beam",-7,21.45,5,1,.3,9,light);
+  box("summit",-14,22.65,5,10,1,10,light,{checkpoint:true});
 
   // Rooftop blocks, air-conditioners and tall industrial silhouettes build the skyline.
   for(let i=0;i<34;i++){
@@ -114,7 +114,7 @@ function platformTopAt(x,z,fromY,toY){
   for(const p of platforms){
     const m=p.mesh, px=m.position.x, pz=m.position.z;
     if(x < px-p.halfX-PLAYER_RADIUS || x > px+p.halfX+PLAYER_RADIUS || z < pz-p.halfZ-PLAYER_RADIUS || z > pz+p.halfZ+PLAYER_RADIUS) continue;
-    const top=m.position.y+(p.top-(p.mesh.position.y));
+    const top=m.position.y+p.topOffset;
     if(fromY>=top-.05 && toY<=top && (!best||top>best.top)) best={top,p};
   }
   return best;
@@ -156,7 +156,7 @@ function collidesSide(x,y,z){
   for(const p of platforms){
     const m=p.mesh;
     if(x < m.position.x-p.halfX-PLAYER_RADIUS || x > m.position.x+p.halfX+PLAYER_RADIUS || z < m.position.z-p.halfZ-PLAYER_RADIUS || z > m.position.z+p.halfZ+PLAYER_RADIUS) continue;
-    if(head>p.bottom+.08 && feet<p.top-.08) return true;
+    if(head>m.position.y+p.bottomOffset+.08 && feet<m.position.y+p.topOffset-.08) return true;
   }
   return false;
 }
