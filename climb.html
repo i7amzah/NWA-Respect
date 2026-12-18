@@ -87,7 +87,8 @@
   });
   window.addEventListener("nwa:climb-boot-started",()=>{bootStarted=true;});
   window.addEventListener("error",event=>{if(event.message)showBootError("خطأ أثناء تشغيل اللعبة: "+event.message);});
-  window.addEventListener("unhandledrejection",event=>{const reason=event.reason;showBootError("تعذر إكمال تحميل اللعبة: "+(reason?.message||String(reason||"خطأ غير معروف")));});\n  window.setTimeout(()=>{if(!bootStarted)showBootError("تعذر تحميل ملف اللعبة (climb.js). حدّث الصفحة، وإذا استمرت المشكلة أبلغ إدارة الموقع.");else if(latestProgress<58&&Date.now()-lastProgressAt>=18000)showBootError("توقف التحميل قبل تشغيل عالم اللعبة. افحص اتصال الإنترنت ثم حدّث الصفحة. إذا تكررت المشكلة أرسل صورة لهذه الرسالة.");},22000);
+  window.addEventListener("unhandledrejection",event=>{const reason=event.reason;showBootError("تعذر إكمال تحميل اللعبة: "+(reason?.message||String(reason||"خطأ غير معروف")));});
+  window.setTimeout(()=>{if(!bootStarted)showBootError("تعذر تحميل ملف اللعبة (climb.js). حدّث الصفحة، وإذا استمرت المشكلة أبلغ إدارة الموقع.");else if(latestProgress<58&&Date.now()-lastProgressAt>=18000)showBootError("توقف التحميل قبل تشغيل عالم اللعبة. افحص اتصال الإنترنت ثم حدّث الصفحة. إذا تكررت المشكلة أرسل صورة لهذه الرسالة.");},22000);
   window.__nwaClimbBootLoadError=()=>showBootError("تعذر تحميل ملفات اللعبة. تأكد من اتصال الإنترنت ثم حدّث الصفحة.");
 })();
 </script>
