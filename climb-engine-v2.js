@@ -306,6 +306,8 @@ async function ensureMultiplayerSocket(){
     if(!multiplayerSocket){
       multiplayerSocket=io("https://nwa-respect.onrender.com",{transports:["websocket","polling"],timeout:12000,reconnection:true});
       multiplayerSocket.on("player-state",applyRemoteState);
+      multiplayerSocket.on("race-start",onRaceStart);
+      multiplayerSocket.on("player-finish",onFinish);
       multiplayerSocket.on("player-joined",p=>applyRemoteState({...p,x:0,y:0,z:0}));
       multiplayerSocket.on("player-left",p=>{removeRemote(p.id);renderRaceList();});
       multiplayerSocket.on("room-state",state=>{for(const p of state.players||[])if(p.id!==multiplayerSocket.id)applyRemoteState({...p,x:p.x||0,y:p.y||0,z:p.z||0});});
