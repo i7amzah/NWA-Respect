@@ -1,5 +1,4 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.2";
 
 const $ = (s) => document.querySelector(s);
 const canvas=$("#game-canvas"), errorPanel=$("#error-panel"), toastEl=$("#toast");
@@ -8,7 +7,7 @@ const lobby=$("#lobby"), lobbyMessage=$("#lobby-message"), nameInput=$("#player-
 const codeInput=$("#room-code-input"), roomStatus=$("#room-status"), raceStartButton=$("#race-start");
 const racePanel=$("#race-panel"), raceList=$("#race-list"), isTouch=matchMedia("(pointer:coarse)").matches || "ontouchstart" in window;
 const SUPABASE_URL=window.NWA_SUPABASE_URL, SUPABASE_KEY=window.NWA_SUPABASE_PUBLISHABLE_KEY;
-let supabase=null, roomChannel=null, roomCode="", isHost=false, playerId="";
+let supabase=null, supabaseReady=null, roomChannel=null, roomCode="", isHost=false, playerId="";
 let playerName="", raceStartAt=0, raceStarted=false, finishTime=null, raceTimer=0, lastBroadcast=0;
 const remotePlayers=new Map(), finishers=new Map();
 let scene,camera,renderer,player,clock,audioContext;
@@ -20,7 +19,7 @@ const PLAYER_RADIUS=.34,PLAYER_HEIGHT=1.72,GRAVITY=18.5,JUMP_SPEED=9.3,WORLD_LIM
 const PLAYER_ID_KEY="nwa-climb-player-id",PLAYER_NAME_KEY="nwa-climb-player-name";
 try{playerId=localStorage.getItem(PLAYER_ID_KEY)||crypto.randomUUID();localStorage.setItem(PLAYER_ID_KEY,playerId);}catch{playerId=crypto.randomUUID();}
 try{const saved=localStorage.getItem(PLAYER_NAME_KEY);if(saved)nameInput.value=saved;}catch{}
-if(SUPABASE_URL&&SUPABASE_KEY){try{supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{realtime:{params:{eventsPerSecond:24}}});}catch(e){console.warn("Supabase initialization failed",e);}}
+async function initializeSupabase(){if(!SUPABASE_URL||!SUPABASE_KEY)return false;try{const mod=await import("https://esm.sh/@supabase/supabase-js@2.119.2");supabase=mod.createClient(SUPABASE_URL,SUPABASE_KEY,{realtime:{params:{eventsPerSecond:24}}});return true;}catch(e){console.warn("Supabase initialization failed",e);lobbyMessage.textContent="اللعب الفردي متاح، لكن تعذر تحميل خدمة الغرف عبر الإنترنت.";return false;}}
 
 function showToast(message,duration=2300){toastEl.textContent=message;toastEl.classList.add("show");clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toastEl.classList.remove("show"),duration);}
 function sound(freq=420,duration=.08,type="sine",volume=.035){
@@ -186,7 +185,7 @@ function refreshPresence(){
 }
 function renderRaceList(){
   if(!roomChannel){racePanel.hidden=true;return;}
-  racePanel.hidden=false;const rows=[{id:playerId,name:playerName,time:finishTime},...Array.from(remotePlayers.entries()).map(([id,p])=>({id,name:p.name,time:p.finishedAt}))];
+  racePanel.hidden=false;const rowMap=new Map();rowMap.set(playerId,{id:playerId,name:playerName,time:finishTime});for(const [id,p] of remotePlayers)rowMap.set(id,{id,name:p.name,time:p.finishedAt});for(const [id,p] of finishers)rowMap.set(id,{id,name:p.name,time:p.time});const rows=Array.from(rowMap.values());
   rows.sort((a,b)=>{if(a.time&&b.time)return a.time-b.time;if(a.time)return -1;if(b.time)return 1;return a.name.localeCompare(b.name);});
   raceList.replaceChildren();
   for(const r of rows){const li=document.createElement("li");li.textContent=r.name+(r.time?" — أنهى السباق":" — متصل");raceList.appendChild(li);}
@@ -208,6 +207,7 @@ function onFinish(payload){
   const r=remotePlayers.get(payload.id);if(r)r.finishedAt=Number(payload.time)||Date.now();renderRaceList();
 }
 async function connectRoom(code,host){
+  if(!supabase&&supabaseReady)await supabaseReady;
   if(!supabase){lobbyMessage.textContent="الاتصال بالغرف غير متاح حاليًا. تحقق من اتصال الإنترنت وإعدادات Supabase.";return false;}
   if(roomChannel)await leaveRoom(false);
   roomCode=code;isHost=host;raceStartAt=0;raceStarted=false;finishTime=null;finishers.clear();
@@ -329,7 +329,7 @@ function animate(){
   updateDayNight(dt);updateMovingPlatforms(t);movePlayer(dt);updateCamera(dt);updateOnline(dt);renderer.render(scene,camera);
 }
 function start(){
-  createWorld();for(const p of movingPlatforms)p.mesh.userData.base=p.mesh.position[p.moving.axis==="x"?"x":"z"];
+  supabaseReady=initializeSupabase();createWorld();for(const p of movingPlatforms)p.mesh.userData.base=p.mesh.position[p.moving.axis==="x"?"x":"z"];
   lastCheckpoint=platforms.find(p=>p.mesh.name==="start-roof");bindKeyboard();bindLobby();if(isTouch)bindTouch();
   clock=new THREE.Clock();addEventListener("resize",resize);animate();
   showToast("استكشف الطريق، اقفز بدقة، واحفظ تقدمك.");
