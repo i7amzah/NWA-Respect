@@ -179,12 +179,12 @@ function createWorld(){
   crate(11,56.65,-10,2.2,2,2,wood);
   solid("summit-beam",14,58.1,-3,6,.3,1.1,pale);
   solid("midway-summit",18,60.2,3,12,.8,12,pale,{checkpoint:true});
-  // Upper ascent: five original high-altitude districts extending the climb beyond the first skyline.
+  // Upper ascent: five original high-altitude districts spread across the full 1000-meter climb.
   // Each landing is a real collision platform; checkpoints are spaced throughout the route.
   const upperMaterials=[rust,blue,concrete,dark,yellow];
   const upperNames=["رافعات الميناء","أبراج السحاب","منطقة الإنشاءات","الجسور العالية","القمة العليا"];
   for(let zone=0;zone<5;zone++){
-    const baseY=62+zone*24;
+    const baseY=62+zone*188;
     const towerX=zone%2===0?34:-34,towerZ=zone%2===0?-24:26;
     building(towerX,towerZ,10,10,baseY+28,zone%2?dark:blue);
     detail(new THREE.CylinderGeometry(2.8,3.4,2.2,16),yellow,towerX,baseY+29,towerZ);
@@ -202,12 +202,12 @@ function createWorld(){
     }
   }
   let previousX=18,previousZ=3;
-  for(let i=0;i<72;i++){
-    const topY=62.2+i*1.65;
+  for(let i=0;i<521;i++){
+    const topY=62.2+i*1.8;
     const angle=i*.47;
     const x=18+Math.sin(angle)*4.2;
     const z=3+Math.cos(angle)*4.2;
-    const zone=Math.min(4,Math.floor(i/15));
+    const zone=Math.min(4,Math.floor(i/105));
     const checkpointStep=i>0&&i%12===0;
     const movingStep=!checkpointStep&&i%11===7;
     const width=checkpointStep?5.4:3.15;
@@ -228,10 +228,10 @@ function createWorld(){
     previousX=x;previousZ=z;
   }
   // A broad final summit deck above the five upper districts.
-  solid("summit",18,180.15,3,15,.8,15,pale,{checkpoint:true});
-  detail(new THREE.CylinderGeometry(3.4,4.2,1.2,24),yellow,18,181.15,3);
-  detail(new THREE.CylinderGeometry(.18,.18,9,10),pale,18,186,3);
-  detail(new THREE.TorusGeometry(2.8,.13,10,28),yellow,18,183.15,3,Math.PI/2);
+  solid("summit",18,999.6,3,15,.8,15,pale,{checkpoint:true});
+  detail(new THREE.CylinderGeometry(3.4,4.2,1.2,24),yellow,18,1000.6,3);
+  detail(new THREE.CylinderGeometry(.18,.18,9,10),pale,18,1005.4,3);
+  detail(new THREE.TorusGeometry(2.8,.13,10,28),yellow,18,1002.6,3,Math.PI/2);
 
   // Rooftop clutter: pipes, vents, pallets and safety rails make the route feel inhabited.
   for(let i=0;i<34;i++){
