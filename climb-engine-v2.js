@@ -178,7 +178,7 @@ function createWorld(){
   checkpointRoof("summit-approach",9,55.2,-7,8,8);
   crate(11,56.65,-10,2.2,2,2,wood);
   solid("summit-beam",14,58.1,-3,6,.3,1.1,pale);
-  solid("summit",18,60.2,3,12,.8,12,pale,{checkpoint:true});
+  solid("midway-summit",18,60.2,3,12,.8,12,pale,{checkpoint:true});
   // Upper ascent: five original high-altitude districts extending the climb beyond the first skyline.
   // Each landing is a real collision platform; checkpoints are spaced throughout the route.
   const upperMaterials=[rust,blue,concrete,dark,yellow];
@@ -228,10 +228,10 @@ function createWorld(){
     previousX=x;previousZ=z;
   }
   // A broad final summit deck above the five upper districts.
-  solid("upper-final-summit",18,181.4,3,15,.8,15,pale,{checkpoint:true});
-  detail(new THREE.CylinderGeometry(3.4,4.2,1.2,24),yellow,18,182.4,3);
-  detail(new THREE.CylinderGeometry(.18,.18,9,10),pale,18,187.2,3);
-  detail(new THREE.TorusGeometry(2.8,.13,10,28),yellow,18,184.4,3,Math.PI/2);
+  solid("summit",18,180.15,3,15,.8,15,pale,{checkpoint:true});
+  detail(new THREE.CylinderGeometry(3.4,4.2,1.2,24),yellow,18,181.15,3);
+  detail(new THREE.CylinderGeometry(.18,.18,9,10),pale,18,186,3);
+  detail(new THREE.TorusGeometry(2.8,.13,10,28),yellow,18,183.15,3,Math.PI/2);
 
   // Rooftop clutter: pipes, vents, pallets and safety rails make the route feel inhabited.
   for(let i=0;i<34;i++){
