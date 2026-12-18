@@ -330,9 +330,10 @@ function animate(){
 }
 function start(){
   supabaseReady=initializeSupabase();createWorld();for(const p of movingPlatforms)p.mesh.userData.base=p.mesh.position[p.moving.axis==="x"?"x":"z"];
-  lastCheckpoint=platforms.find(p=>p.mesh.name==="start-roof");bindKeyboard();bindLobby();if(isTouch)bindTouch();
+  lastCheckpoint=platforms.find(p=>p.mesh.name==="start-roof");bindKeyboard();if(isTouch)bindTouch();
   clock=new THREE.Clock();addEventListener("resize",resize);animate();
   showToast("استكشف الطريق، اقفز بدقة، واحفظ تقدمك.");
 }
+bindLobby();
 async function boot(){try{THREE=await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");start();}catch(error){console.error(error);errorPanel.hidden=false;errorPanel.textContent="تعذر تشغيل عالم 3D.\n"+(error?.stack||error?.message||String(error));}}
 boot();
