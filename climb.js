@@ -1,5 +1,5 @@
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 
+let THREE;
 const $ = (s) => document.querySelector(s);
 const canvas=$("#game-canvas"), errorPanel=$("#error-panel"), toastEl=$("#toast");
 const heightEl=$("#height"), checkpointEl=$("#checkpoint"), resetButton=$("#reset"), resetStartButton=$("#reset-start");
@@ -334,4 +334,5 @@ function start(){
   clock=new THREE.Clock();addEventListener("resize",resize);animate();
   showToast("استكشف الطريق، اقفز بدقة، واحفظ تقدمك.");
 }
-try{start();}catch(error){console.error(error);errorPanel.hidden=false;errorPanel.textContent="تعذر تشغيل عالم 3D.\n"+(error?.stack||error?.message||String(error));}
+async function boot(){try{THREE=await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");start();}catch(error){console.error(error);errorPanel.hidden=false;errorPanel.textContent="تعذر تشغيل عالم 3D.\n"+(error?.stack||error?.message||String(error));}}
+boot();
