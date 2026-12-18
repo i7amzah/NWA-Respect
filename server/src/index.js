@@ -211,9 +211,28 @@ io.on("connection", (socket) => {
     player.y = Number.isFinite(Number(input.yPos)) ? Math.max(0, Math.min(300, Number(input.yPos))) : player.y;
     player.z = Number.isFinite(Number(input.zPos)) ? Math.max(-100, Math.min(100, Number(input.zPos))) : player.z;
     socket.to(room.id).volatile.emit("player-state", {
-      id: socket.id, x: player.x, y: player.y, z: player.z,
-      vx: player.vx, vy: player.vy, vz: player.vz,
-      at: now
+      id: socket.id, name: player.name, x: player.x, y: player.y, z: player.z,
+      rotation: Number.isFinite(Number(input.rotation)) ? Number(input.rotation) : 0,
+      vx: player.vx, vy: player.vy, vz: player.vz, at: now
+    });
+  });
+
+  socket.on("start-race", (input = {}) => {
+    const room = getRoomBySocket(socket);
+    if (!room || room.hostId !== socket.id) return sendRoomError(socket, "NOT_HOST", "هذا الخيار متاح لمنشئ الغرفة فقط.");
+    const startedAt = Math.max(Date.now() + 1000, Math.min(Date.now() + 15000, Number(input.startedAt) || Date.now() + 4000));
+    emitRoom(room, "race-start", { startedAt });
+  });
+
+  socket.on("player-finish", (input = {}) => {
+    const room = getRoomBySocket(socket);
+    if (!room) return;
+    const player = room.players.get(socket.id);
+    if (!player) return;
+    emitRoom(room, "player-finish", {
+      id: socket.id,
+      name: player.name,
+      time: Math.max(Date.now() - 24 * 60 * 60_000, Math.min(Date.now(), Number(input.time) || Date.now()))
     });
   });
 
