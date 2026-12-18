@@ -616,6 +616,18 @@ function addPlayerRow(player) {
 }
 function renderRoom(state) {
   roomState = state;
+  const fastestMode = state.game_type === 'fastest';
+  document.querySelector('.game-room-card')?.classList.toggle('fastest-room', fastestMode);
+  $('game-room-fastest-category').hidden = !fastestMode || state.status !== 'active';
+  $('game-room-fastest-progress').hidden = !fastestMode || state.status !== 'active';
+  if (fastestMode && state.status === 'active') {
+    const questionText = state.question?.text || '';
+    const category = /[×÷+]|ما ناتج|كم يساوي/.test(questionText) ? 'حساب سريع' : /عاصمة/.test(questionText) ? 'عواصم' : 'ثقافة عامة';
+    $('game-room-fastest-category').textContent = category;
+    const total = Math.max(1, Number(state.question_count) || 1);
+    const current = Math.min(total, Math.max(0, Number(state.current_question) || 0));
+    $('game-room-fastest-progress-fill').style.width = ((current / total) * 100) + '%';
+  }
   if (state.status === 'finished' && lastStatsRoomCode !== roomCode) {
     lastStatsRoomCode = roomCode;
     loadGameStats();
@@ -720,10 +732,26 @@ function renderRoom(state) {
       if (q.image && state.game_type !== 'flags') { if (!animalImage) { animalImage=document.createElement('img'); animalImage.id='game-room-animal-image'; animalImage.alt='صورة الحيوان'; animalImage.style.cssText='display:block;width:min(100%,520px);height:auto;max-height:360px;object-fit:contain;object-position:center;background:#101418;border-radius:16px;margin:12px auto;border:1px solid #65727d;'; $('game-room-question').insertAdjacentElement('afterend',animalImage); } animalImage.src=q.image; animalImage.hidden=false; }
       else if(animalImage){animalImage.hidden=true;animalImage.removeAttribute('src');}
       const opts = $('game-room-options');
-      // Quiz answers are accepted from KICK chat only; no on-site answer buttons.
-      opts.hidden = true;
       opts.replaceChildren();
-      $('game-room-question-hint').textContent = 'اكتب دخول مرة واحدة في شات KICK للانضمام، ثم اكتب إجابتك هناك فقط. أول 3 إجابات صحيحة تحصل كل واحدة منها على نقطة، وبعد الثالثة ينتقل السؤال تلقائياً.';
+      if (state.game_type === 'fastest') {
+        opts.hidden = false;
+        (q.options || []).forEach((option, index) => {
+          const item = document.createElement('div');
+          item.className = 'fastest-opt';
+          const key = document.createElement('span');
+          key.className = 'fastest-key';
+          key.textContent = String(index + 1);
+          const label = document.createElement('span');
+          label.className = 'fastest-text';
+          label.textContent = option;
+          item.append(key, label);
+          opts.append(item);
+        });
+        $('game-room-question-hint').textContent = 'انضم بكتابة «دخول» في شات KICK، ثم أرسل رقم الإجابة أو نصها في الشات. أول 3 إجابات صحيحة تحصل على نقطة، وبعدها ينتقل السؤال تلقائياً.';
+      } else {
+        opts.hidden = true;
+        $('game-room-question-hint').textContent = 'اكتب دخول مرة واحدة في شات KICK للانضمام، ثم اكتب إجابتك هناك فقط. أول 3 إجابات صحيحة تحصل كل واحدة منها على نقطة، وبعد الثالثة ينتقل السؤال تلقائياً.';
+      }
     } else {
       $('game-room-question').textContent = 'انتهت الأسئلة.';
       $('game-room-options').replaceChildren();
