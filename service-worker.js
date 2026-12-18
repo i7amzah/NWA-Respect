@@ -1,4 +1,4 @@
-const CACHE_NAME = "nwa-app-v145";
+const CACHE_NAME = "nwa-app-v146";
 const APP_SHELL = ["./", "./manifest.webmanifest", "./icon.svg", "./nwa-favicon.webp", "./nwa-new-logo.png.gif", "./intro-logo.png.webp", "./event.html", "./challenge-letters.html", "./nwa-config.js", "./assets/members-meeting.png.png", "./nwa-new-logo.png.gif"];
 
 self.addEventListener("install", (event) => {
@@ -24,7 +24,7 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
+      fetch(new Request(request, { cache: "no-store" }))
         .then((response) => {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
