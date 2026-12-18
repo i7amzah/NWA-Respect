@@ -12,7 +12,7 @@ let playerName="", raceStartAt=0, raceStarted=false, finishTime=null, raceTimer=
 const remotePlayers=new Map(), finishers=new Map();
 let scene,camera,renderer,player,clock,audioContext;
 let yaw=0,pitch=-.18,verticalVelocity=0,grounded=false,jumpQueued=false,sprintTouch=false;
-let checkpoint=new THREE.Vector3(0,.02,0),highestY=0,dayTime=.28,gameOver=false;
+let checkpoint=null,highestY=0,dayTime=.28,gameOver=false;
 let groundedPlatform=null,lastCheckpoint=null;
 const platforms=[],movingPlatforms=[],keys=new Set(),moveInput={x:0,z:0};
 const PLAYER_RADIUS=.34,PLAYER_HEIGHT=1.72,GRAVITY=18.5,JUMP_SPEED=9.3,WORLD_LIMIT=120;
@@ -329,6 +329,7 @@ function animate(){
   updateDayNight(dt);updateMovingPlatforms(t);movePlayer(dt);updateCamera(dt);updateOnline(dt);renderer.render(scene,camera);
 }
 function start(){
+  checkpoint=new THREE.Vector3(0,.02,0);
   supabaseReady=initializeSupabase();createWorld();for(const p of movingPlatforms)p.mesh.userData.base=p.mesh.position[p.moving.axis==="x"?"x":"z"];
   lastCheckpoint=platforms.find(p=>p.mesh.name==="start-roof");bindKeyboard();if(isTouch)bindTouch();
   clock=new THREE.Clock();addEventListener("resize",resize);animate();
