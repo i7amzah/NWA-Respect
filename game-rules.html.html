@@ -70,8 +70,17 @@ function show(n){
   $('prev').disabled=i===0;$('next').disabled=i===IMG.length-1;
 }
 function open_(){show(0);ov.classList.add('on');document.body.style.overflow='hidden';$('close').focus()}
-function close_(){ov.classList.remove('on');document.body.style.overflow='';$('open').focus()}
+function close_(){
+  ov.classList.remove('on');document.body.style.overflow='';
+  const key=new URLSearchParams(location.search).get('return');
+  if(key){location.href='./games.html#game-'+key;return}
+  $('open').focus()
+}
 $('open').addEventListener('click',open_);$('close').addEventListener('click',close_);
+const requestedPage=Number(new URLSearchParams(location.search).get('page'));
+if(Number.isInteger(requestedPage)&&requestedPage>=1&&requestedPage<=IMG.length){
+  show(requestedPage-1);ov.classList.add('on');document.body.style.overflow='hidden';
+}
 $('prev').addEventListener('click',()=>show(i-1));$('next').addEventListener('click',()=>show(i+1));
 document.addEventListener('keydown',e=>{
   if(!ov.classList.contains('on'))return;
