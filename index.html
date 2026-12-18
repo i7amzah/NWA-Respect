@@ -881,6 +881,8 @@ document.body.classList.add('nwa-intro-open');
     }
     window.requestAnimationFrame(updateProgress);
   }
+  // Admin preview opens directly so the marquee can be selected and dragged.
+  if(new URLSearchParams(window.location.search).has('adminPreview')) openSite();
 })();
 </script>
 
