@@ -33,7 +33,7 @@ const CHAT_FILTER = [/\b(spamword1|spamword2)\b/gi];
 const cleanText = (value, max) => String(value ?? "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, max);
 const normalizeRoomName = (value) => cleanText(value, 28).replace(/\s+/g, " ");
 const normalizePassword = (value) => typeof value === "string" ? value : "";
-const safePlayer = (p) => ({ id: p.id, name: p.name, streamerHidden: p.streamerHidden });
+const safePlayer = (p, room) => ({ id: p.id, name: room?.streamerMode && p.streamerHidden ? "لاعب مخفي" : p.name, streamerHidden: p.streamerHidden });
 const emitRoom = (room, event, payload) => io.to(room.id).emit(event, payload);
 const publicRoomInfo = (room) => ({
   name: room.name,
@@ -63,7 +63,7 @@ function removePlayer(socket, reason = "left") {
     emitRoom(room, "host-changed", { hostId: room.hostId });
   }
   emitRoom(room, "room-state", {
-    players: [...room.players.values()].map(safePlayer),
+    players: [...room.players.values()].map((p) => safePlayer(p, room)),
     hostId: room.hostId
   });
   if (player) emitRoom(room, "room-count", { players: room.players.size });
@@ -179,12 +179,12 @@ io.on("connection", (socket) => {
       socket.emit("room-joined", {
         room: { name: room.name, visibility: room.visibility, capacity: room.capacity },
         isHost: false,
-        players: [...room.players.values()].map(safePlayer)
+        players: [...room.players.values()].map((p) => safePlayer(p, room))
       });
-      socket.to(room.id).emit("player-joined", safePlayer(player));
+      socket.to(room.id).emit("player-joined", safePlayer(player, room));
       emitRoom(room, "room-count", { players: room.players.size });
       emitRoom(room, "room-state", {
-        players: [...room.players.values()].map(safePlayer),
+        players: [...room.players.values()].map((p) => safePlayer(p, room)),
         hostId: room.hostId
       });
     } catch (error) {
@@ -252,10 +252,13 @@ io.on("connection", (socket) => {
   socket.on("chat-message", (input = {}) => {
     const room = getRoomBySocket(socket);
     if (!room) return;
-    const text = filterChat(input.text);
-    if (!text) return;
     const player = room.players.get(socket.id);
     if (!player) return;
+    const now = Date.now();
+    if (now - (player.lastChatAt || 0) < 900) return;
+    player.lastChatAt = now;
+    const text = filterChat(input.text);
+    if (!text) return;
     emitRoom(room, "chat-message", {
       id: socket.id,
       name: room.streamerMode && player.streamerHidden ? "لاعب مخفي" : player.name,
@@ -269,6 +272,7 @@ io.on("connection", (socket) => {
     if (typeof input.streamerMode === "boolean") room.streamerMode = input.streamerMode;
     if (typeof input.preventPush === "boolean") room.preventPush = input.preventPush;
     emitRoom(room, "room-settings", { streamerMode: room.streamerMode, preventPush: room.preventPush });
+    emitRoom(room, "room-state", { players: [...room.players.values()].map((p) => safePlayer(p, room)), hostId: room.hostId });
   });
 
   socket.on("kick-player", (input = {}) => {
