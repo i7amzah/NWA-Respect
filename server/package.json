@@ -1,0 +1,21 @@
+{
+  "name": "nwa-climb-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dedicated Socket.IO server for NWA CLIMB multiplayer rooms",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "check": "node --check src/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "socket.io": "^4.8.1"
+  }
+}
