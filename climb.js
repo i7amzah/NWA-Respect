@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.2";
 
 const $ = (s) => document.querySelector(s);
 const canvas=$("#game-canvas"), errorPanel=$("#error-panel"), toastEl=$("#toast");
-const heightEl=$("#height"), checkpointEl=$("#checkpoint"), resetButton=$("#reset");
+const heightEl=$("#height"), checkpointEl=$("#checkpoint"), resetButton=$("#reset"), resetStartButton=$("#reset-start");
 const lobby=$("#lobby"), lobbyMessage=$("#lobby-message"), nameInput=$("#player-name");
 const codeInput=$("#room-code-input"), roomStatus=$("#room-status"), raceStartButton=$("#race-start");
 const racePanel=$("#race-panel"), raceList=$("#race-list"), isTouch=matchMedia("(pointer:coarse)").matches || "ontouchstart" in window;
@@ -231,7 +231,7 @@ async function connectRoom(code,host){
     const peers=presenceEntries().filter(p=>p.id!==playerId);
     if(!peers.length){await leaveRoom(false);lobbyMessage.textContent="ما لقينا غرفة نشطة بهذا الرمز. تأكد من الرمز وأن صاحب الغرفة متصل.";return false;}
   }
-  roomStatus.textContent="غرفة "+code;raceStartButton.hidden=!isHost;$("#leave-room").hidden=false;
+  roomStatus.textContent="غرفة "+code;raceStartButton.hidden=!isHost;$("#leave-room").hidden=false;$("#room-code-hud").hidden=false;$("#room-code-hud").textContent="رمز "+code;$("#copy-room-hud").hidden=false;
   $("#room-share").hidden=!isHost;$("#room-code-display").textContent=code;
   lobby.hidden=true;renderRaceList();showToast(host?"تم إنشاء الغرفة. أرسل الرمز لأصدقائك.":"دخلت الغرفة بنجاح.");
   if(isHost)$("#room-share").hidden=false;
@@ -272,7 +272,7 @@ async function leaveRoom(show=true){
   if(old){try{await old.untrack();await supabase.removeChannel(old);}catch(e){console.warn("Room leave failed",e);}}
   for(const id of Array.from(remotePlayers.keys()))removeRemote(id);
   roomCode="";isHost=false;raceStartAt=0;raceStarted=false;finishTime=null;finishers.clear();
-  roomStatus.textContent="فردي";raceStartButton.hidden=true;$("#leave-room").hidden=true;racePanel.hidden=true;$("#room-share").hidden=true;
+  roomStatus.textContent="فردي";raceStartButton.hidden=true;$("#leave-room").hidden=true;$("#room-code-hud").hidden=true;$("#copy-room-hud").hidden=true;racePanel.hidden=true;$("#room-share").hidden=true;
   if(show){lobby.hidden=false;lobbyMessage.textContent="غادرت الغرفة. يمكنك إنشاء غرفة جديدة أو اللعب منفردًا.";}
 }
 function updateOnline(dt){
@@ -292,7 +292,7 @@ function bindLobby(){
   $("#join-room").addEventListener("click",joinRoom);
   $("#solo-play").addEventListener("click",soloPlay);
   $("#copy-room").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(roomCode);showToast("تم نسخ رمز الغرفة.");}catch{showToast("انسخ الرمز يدويًا: "+roomCode);}});
-  $("#leave-room").addEventListener("click",()=>leaveRoom(true));
+  $("#leave-room").addEventListener("click",()=>leaveRoom(true));\n  $("#copy-room-hud").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(roomCode);showToast("تم نسخ رمز الغرفة.");}catch{showToast("رمز الغرفة: "+roomCode);}});
   raceStartButton.addEventListener("click",startRace);
   codeInput.addEventListener("input",()=>codeInput.value=codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8));
 }
@@ -302,7 +302,7 @@ function bindKeyboard(){
   canvas.addEventListener("click",()=>{if(!isTouch&&document.pointerLockElement!==canvas)canvas.requestPointerLock?.();});
   document.addEventListener("mousemove",e=>{if(document.pointerLockElement===canvas){yaw-=e.movementX*.0025;pitch=Math.max(-.78,Math.min(.45,pitch-e.movementY*.002));}});
   addEventListener("wheel",e=>{camera.userData.distance=Math.max(4.2,Math.min(10,(camera.userData.distance||6.6)+e.deltaY*.006));},{passive:true});
-  resetButton.addEventListener("click",respawn);
+  resetButton.addEventListener("click",respawn);\n  resetStartButton.addEventListener("click",()=>{checkpoint.set(0,.02,0);lastCheckpoint=platforms.find(p=>p.mesh.name==="start-roof");checkpointEl.textContent="نقطة البداية";gameOver=false;respawn();});
 }
 function bindTouch(){
   const zone=$("#stick-zone"),base=$("#stick-base"),knob=$("#stick-knob");let pointer=null,center={x:0,y:0};
