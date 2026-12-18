@@ -400,6 +400,8 @@ function bindLobby(){
   $("#copy-room-hud").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(roomCode);showToast("اسم الغرفة: "+roomCode);}catch{showToast("اسم الغرفة: "+roomCode);}});
   raceStartButton.addEventListener("click",startRace);
 }
+function onRaceStart(payload){raceStartAt=Number(payload?.startedAt)||Date.now()+4000;raceStarted=false;finishTime=null;finishers.clear();showToast("السباق يبدأ بعد لحظات!");}
+function onFinish(payload){if(!payload?.id)return;const time=Number(payload.time)||Date.now();finishers.set(payload.id,{id:payload.id,name:payload.name||"لاعب",time});if(payload.id===multiplayerSocket?.id)finishTime=time;const remote=remotePlayers.get(payload.id);if(remote)remote.finishedAt=time;renderRaceList();showToast((payload.name||"لاعب")+" وصل إلى القمة!");}
 function appendChatMessage(message){const box=$("#chat-messages");if(!box)return;const line=document.createElement("p"),name=document.createElement("strong"),body=document.createElement("span");name.textContent=(message.name||"لاعب")+": ";body.textContent=message.text||"";line.append(name,body);box.appendChild(line);while(box.children.length>60)box.firstElementChild.remove();box.scrollTop=box.scrollHeight;}
 function syncHostSettings(){const a=$("#streamer-mode"),b=$("#prevent-push");if(a)a.checked=streamerMode;if(b)b.checked=preventPush;}
 function syncHostPanel(){const panel=$("#host-panel");panel.hidden=!roomCode||!isHost;raceStartButton.hidden=!roomCode||!isHost;if(!panel.hidden)renderHostPlayers();}
