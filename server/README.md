@@ -23,5 +23,20 @@ Create a new Web Service on Render (or another Node.js host), set the root direc
 - Join attempts are limited to five failures per IP and room per ten-minute window.
 - Room state is currently in memory. A server restart clears rooms and bans. Add Redis or a database before production use if room persistence is required.
 - The movement relay currently clamps input and position values but is NOT yet a complete authoritative physics/collision simulation. Do not advertise anti-cheat as complete until the shared map and collision rules are enforced on the server.
-- The basic chat filter is a placeholder. Replace the sample word list with a maintained moderation list and add reporting/rate limiting before public launch.
-- The existing browser client still uses its previous Supabase Realtime flow. Switch it to this server only after the service has been deployed and its public WSS endpoint is configured; do not put a server secret in `nwa-config.js`.
+- Chat messages are limited to 240 characters and rate-limited per player. The current filter does not include a maintained moderation list or reporting workflow.
+- The browser client now connects to `https://nwa-respect.onrender.com` over HTTPS/WSS. No server secret is stored in the browser.
+
+
+## Current client features
+
+- Desktop/laptop-only game client; touch controls remain disabled.
+- Private rooms use a room name and password; passwords are bcrypt-hashed server-side.
+- Multiplayer position relay, race start/finish events, room chat, and basic host actions (kick, ban, password change, close room).
+- Streamer mode can mask player names in room and chat displays.
+
+## Remaining production work
+
+- Rooms and bans are held in process memory and disappear after a server restart; configure a persistent database/Redis before relying on long-lived rooms.
+- Movement is relayed with bounds checks but is not authoritative physics/collision validation. Anti-cheat is not complete.
+- Chat moderation/reporting needs a real moderation policy and tooling.
+- Test two real browser sessions after the latest Render deployment before announcing multiplayer as live.
