@@ -98,10 +98,21 @@ function createWorld(){
     detail(new THREE.CylinderGeometry(.23,.23,.12,12),blue,x,y,z-.54,Math.PI/2);
   };
   const car=(x,y,z,color=red)=>{
-    const body=detail(new THREE.BoxGeometry(3.4,.78,1.65),makeMaterial(color),x,y+.55,z);
-    detail(new THREE.BoxGeometry(1.7,.72,1.4),glass,x-.12,y+1.22,z);
-    for(const wx of [-1.05,1.05])for(const wz of [-.78,.78])
-      detail(new THREE.CylinderGeometry(.34,.34,.2,14),rubber,x+wx,y+.32,z+wz,0,0,Math.PI/2);
+    const paint=makeMaterial(color,.48,.28),trim=makeMaterial(0x171d22,.62,.2);
+    const lamp=makeMaterial(0xe7e0bd,.3,.2);
+    detail(new THREE.BoxGeometry(3.45,.72,1.62),paint,x,y+.55,z);
+    detail(new THREE.BoxGeometry(1.82,.68,1.38),glass,x-.12,y+1.19,z);
+    detail(new THREE.BoxGeometry(3.55,.13,1.72),trim,x,y+.25,z);
+    detail(new THREE.BoxGeometry(2.5,.13,.08),trim,x,y+.91,z-.82);
+    detail(new THREE.BoxGeometry(.7,.22,.08),lamp,x-1.48,y+.62,z-.84);
+    detail(new THREE.BoxGeometry(.7,.22,.08),red,x+1.48,y+.62,z-.84);
+    detail(new THREE.BoxGeometry(1.15,.22,.06),trim,x,y+.47,z-.86);
+    for(const wx of [-1.08,1.08])for(const wz of [-.79,.79]){
+      detail(new THREE.CylinderGeometry(.34,.34,.2,16),rubber,x+wx,y+.32,z+wz,0,0,Math.PI/2);
+      detail(new THREE.CylinderGeometry(.15,.15,.205,12),pale,x+wx,y+.32,z+wz,0,0,Math.PI/2);
+    }
+    for(const side of [-1,1])for(const wx of [-.62,.52])
+      detail(new THREE.BoxGeometry(.72,.43,.035),glass,x+wx,y+1.2,z+side*.704);
   };
   const checkpointRoof=(name,x,y,z,w=7,d=7)=>{
     return solid(name,x,y-.25,z,w,.5,d,concrete,{checkpoint:true});
@@ -131,6 +142,20 @@ function createWorld(){
   checkpointRoof("start-roof",0,0,0,14,14);
   solid("first-step",-2,1.1,-3,3,.35,3,yellow);
   solid("first-container",-3,1.25,-5,6,1.3,4,rust);
+  for(let rib=-2.65;rib<=2.66;rib+=.34){
+    detail(new THREE.BoxGeometry(.075,1.18,.09),dark,-3+rib,1.25,-2.96);
+    detail(new THREE.BoxGeometry(.075,1.18,.09),dark,-3+rib,1.25,-7.04);
+  }
+  for(const cx of [-5.86,-.14])for(const cz of [-6.86,-3.14]){
+    detail(new THREE.BoxGeometry(.18,1.38,.18),pale,cx,1.25,cz);
+    detail(new THREE.BoxGeometry(.2,.16,.2),yellow,cx,.58,cz);
+    detail(new THREE.BoxGeometry(.2,.16,.2),yellow,cx,1.92,cz);
+  }
+  detail(new THREE.BoxGeometry(2.85,.12,.06),dark,-3,1.25,-7.09);
+  for(const dx of [-1.35,1.35]){
+    detail(new THREE.BoxGeometry(.055,1.02,.07),pale,-3+dx,1.25,-7.1);
+    for(const yy of [.86,1.25,1.64])detail(new THREE.BoxGeometry(.12,.07,.08),yellow,-3+dx,yy,-7.15);
+  }
   solid("container-top",-3,2.95,-5,5.2,.3,3.3,blue,{checkpoint:true});
   crate(1,3.8,-8,2.2,1.6,2,wood);
   solid("loading-dock",4,4.65,-9,5,.45,5,pale);
@@ -303,11 +328,51 @@ function createWorld(){
   updateDayNight(0);
 }
 function createAvatar(bodyColor=0x20262c,chestColor=0xb9c4cc){
-  const group=new THREE.Group(),body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.72,5,10),makeMaterial(bodyColor,.65,.25));
-  body.position.y=.87;body.castShadow=true;group.add(body);
-  const chest=new THREE.Mesh(new THREE.BoxGeometry(.46,.34,.2),makeMaterial(chestColor,.5,.3));chest.position.set(0,1.12,-.28);chest.castShadow=true;group.add(chest);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.23,16,12),makeMaterial(0x9da8b0));head.position.y=1.58;head.castShadow=true;group.add(head);
-  const visor=new THREE.Mesh(new THREE.BoxGeometry(.29,.11,.08),makeMaterial(0x151b20,.25,.6));visor.position.set(0,1.61,-.2);group.add(visor);
+  // A readable low-poly human climber silhouette (not a capsule-only placeholder).
+  const group=new THREE.Group();
+  const suit=makeMaterial(bodyColor,.72,.12), jacket=makeMaterial(chestColor,.58,.18);
+  const dark=makeMaterial(0x111820,.68,.12), glove=makeMaterial(0x20262a,.7,.08);
+  const skin=makeMaterial(0xb9a18c,.78,.02), boot=makeMaterial(0x101418,.82,.04);
+  const helmet=makeMaterial(0xdce4e9,.32,.28), accent=makeMaterial(0x91a5b1,.38,.45);
+  const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m;};
+  const limb=(a,b,r1,r2,mat)=>{
+    const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),v=B.clone().sub(A);
+    const m=add(new THREE.CylinderGeometry(r2,r1,v.length(),10),mat,...A.clone().add(B).multiplyScalar(.5).toArray());
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());return m;
+  };
+  // Hips, torso and chest panel.
+  add(new THREE.BoxGeometry(.38,.25,.27),dark,0,.78,0);
+  const torso=add(new THREE.CapsuleGeometry(.245,.48,5,12),suit,0,1.08,0);torso.scale.set(1,.92,.82);
+  add(new THREE.BoxGeometry(.39,.31,.075),jacket,0,1.15,-.205);
+  add(new THREE.BoxGeometry(.07,.27,.035),accent,0,1.15,-.25);
+  add(new THREE.BoxGeometry(.3,.055,.035),dark,0,.96,-.25);
+  // Neck and head.
+  add(new THREE.CylinderGeometry(.075,.085,.13,10),skin,0,1.43,0);
+  add(new THREE.SphereGeometry(.19,18,14),skin,0,1.59,-.015);
+  add(new THREE.SphereGeometry(.205,18,12,0,Math.PI*2,0,Math.PI*.55),helmet,0,1.68,-.015);
+  add(new THREE.CylinderGeometry(.22,.22,.045,18),helmet,0,1.665,-.015);
+  add(new THREE.BoxGeometry(.245,.075,.045),dark,0,1.59,-.19);
+  add(new THREE.BoxGeometry(.18,.035,.025),accent,0,1.59,-.218);
+  // Backpack and climbing harness.
+  add(new THREE.BoxGeometry(.29,.39,.16),dark,0,1.12,.19);
+  add(new THREE.BoxGeometry(.22,.08,.045),accent,0,1.22,.285);
+  add(new THREE.TorusGeometry(.115,.025,6,16),accent,0,.91,-.155,0,0,0);
+  // Arms, elbows and gloves, angled naturally beside the torso.
+  for(const side of [-1,1]){
+    const shoulder=[side*.27,1.28,0],elbow=[side*.36,1.02,-.015],wrist=[side*.34,.83,-.055];
+    add(new THREE.SphereGeometry(.105,10,8),jacket,...shoulder);
+    limb(shoulder,elbow,.085,.07,suit);
+    add(new THREE.SphereGeometry(.073,10,8),dark,...elbow);
+    limb(elbow,wrist,.067,.052,jacket);
+    add(new THREE.SphereGeometry(.065,10,8),glove,...wrist);
+    // Legs and boots.
+    const hip=[side*.115,.78,0],knee=[side*.14,.43,-.015],ankle=[side*.15,.13,-.035];
+    limb(hip,knee,.105,.085,suit);
+    add(new THREE.SphereGeometry(.09,10,8),dark,...knee);
+    limb(knee,ankle,.078,.06,dark);
+    add(new THREE.BoxGeometry(.17,.12,.31),boot,side*.15,.075,-.09);
+    add(new THREE.BoxGeometry(.17,.035,.08),accent,side*.15,.105,-.235);
+  }
   return group;
 }
 function makeNameTag(name){
