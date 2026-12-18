@@ -342,7 +342,6 @@ function createAvatar(bodyColor=0x111214,chestColor=0xb9c4cc){
   ctx.font="italic 900 142px Arial Black, Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("NWA",256,132);
   const logoTex=new THREE.CanvasTexture(logoCanvas);
   const logo=part(root,new THREE.PlaneGeometry(.58,.29),new THREE.MeshBasicMaterial({map:logoTex,transparent:true,side:THREE.DoubleSide}),0,1.24,.196);
-  logo.rotation.y=Math.PI;
   // Square head, pale neck and messy black hair.
   part(root,new THREE.BoxGeometry(.23,.18,.22),skin,0,1.69,0);
   const head=part(root,new THREE.BoxGeometry(.52,.48,.48),skin,0,1.98,0);
@@ -385,7 +384,6 @@ function animateAvatar(avatar,dt,moving=false,sprinting=false,jumping=false){
   rig.pivots.rightArm.rotation.x=swing*.82+lift;
   rig.pivots.leftLeg.rotation.x=swing;
   rig.pivots.rightLeg.rotation.x=-swing;
-  avatar.position.y+=moving&&!jumping?Math.abs(Math.sin(rig.phase*2))*.018:0;
 }
 function makeNameTag(name){
   const c=document.createElement("canvas");c.width=512;c.height=128;const ctx=c.getContext("2d");
