@@ -340,6 +340,7 @@ const connectionNote=document.getElementById('connection-note');
 const player=document.getElementById('kick-player');
 const notice=document.getElementById('notice');
 let currentUsername='';
+let savedChannel='';
 const showGate=()=>{gate.classList.add('show');document.body.style.overflow='hidden';};
 const hideGate=()=>{gate.classList.remove('show');document.body.style.overflow='';};
 const enterIntro=()=>{intro.classList.add('hide');showGate();};
@@ -369,9 +370,14 @@ function activateLocalChannel(username){
 try{
   const saved=localStorage.getItem('nwa_kick_channel');
   if(saved && /^[A-Za-z0-9_]{2,30}$/.test(saved)){
+    savedChannel=saved;
     usernameInput.value=saved;
   }
 }catch(_){}
+if(returnToCategories && savedChannel){
+  activateLocalChannel(savedChannel);
+  document.body.style.overflow='';
+}
 channelForm.addEventListener('submit',async event=>{
   event.preventDefault();
   const username=usernameInput.value.trim().replace(/^@/,'');
