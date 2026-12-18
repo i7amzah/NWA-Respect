@@ -273,91 +273,81 @@ function createRemote(id,name){
 }
 function removeRemote(id){const r=remotePlayers.get(id);if(!r)return;scene.remove(r.group);r.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});remotePlayers.delete(id);}
 function applyRemoteState(p){
-  if(!p||p.id===playerId||typeof p.x!=="number"||typeof p.y!=="number"||typeof p.z!=="number")return;
+  if(!p||p.id===multiplayerSocket?.id||typeof p.x!=="number"||typeof p.y!=="number"||typeof p.z!=="number")return;
   const r=createRemote(p.id,p.name);r.target.set(p.x,p.y,p.z);r.rotation=Number(p.rotation)||0;r.lastSeen=performance.now();r.finishedAt=p.finishedAt||null;
   if(p.finishedAt)finishers.set(p.id,{id:p.id,name:p.name||"لاعب",time:p.finishedAt});
   renderRaceList();
 }
-function presenceEntries(){
-  if(!roomChannel)return[];
-  const state=roomChannel.presenceState();return Object.values(state).flat().filter(Boolean);
-}
-function refreshPresence(){
-  const entries=presenceEntries();
-  for(const p of entries){if(p.id&&p.id!==playerId)applyRemoteState(p);}
-  renderRaceList();
-  const someoneStarted=entries.find(p=>p.startedAt);
-  if(someoneStarted&&!raceStartAt){raceStartAt=Number(someoneStarted.startedAt);raceStarted=Date.now()>=raceStartAt;}
-}
+function presenceEntries(){return [...remotePlayers.values()];}
+function refreshPresence(){renderRaceList();}
 function renderRaceList(){
-  if(!roomChannel){racePanel.hidden=true;return;}
-  racePanel.hidden=false;const rowMap=new Map();rowMap.set(playerId,{id:playerId,name:playerName,time:finishTime});for(const [id,p] of remotePlayers)rowMap.set(id,{id,name:p.name,time:p.finishedAt});for(const [id,p] of finishers)rowMap.set(id,{id,name:p.name,time:p.time});const rows=Array.from(rowMap.values());
-  rows.sort((a,b)=>{if(a.time&&b.time)return a.time-b.time;if(a.time)return -1;if(b.time)return 1;return a.name.localeCompare(b.name);});
-  raceList.replaceChildren();
-  for(const r of rows){const li=document.createElement("li");li.textContent=r.name+(r.time?" — أنهى السباق":" — متصل");raceList.appendChild(li);}
+  if(!multiplayerSocket||!roomCode){racePanel.hidden=true;return;}
+  racePanel.hidden=false;const rows=[{id:playerId,name:playerName,time:finishTime},...Array.from(remotePlayers,([id,p])=>({id,name:p.name,time:p.finishedAt}))];
+  rows.sort((a,b)=>a.time&&b.time?a.time-b.time:a.time?-1:b.time?1:a.name.localeCompare(b.name));
+  raceList.replaceChildren();for(const r of rows){const li=document.createElement("li");li.textContent=r.name+(r.time?" — أنهى السباق":" — متصل");raceList.appendChild(li);}
 }
-async function updatePresence(){
-  if(!roomChannel)return;
-  try{await roomChannel.track({id:playerId,name:playerName,x:player.position.x,y:player.position.y,z:player.position.z,rotation:player.rotation.y,startedAt:raceStartAt||null,finishedAt:finishTime});}catch(e){console.warn("Presence update failed",e);}
-}
-function broadcast(event,payload){
-  if(!roomChannel)return;
-  roomChannel.send({type:"broadcast",event,payload}).catch?.(e=>console.warn("Broadcast failed",e));
-}
-function onRaceStart(payload){
-  if(!payload||!payload.startedAt)return;raceStartAt=Number(payload.startedAt);raceStarted=false;
-  showToast("السباق يبدأ بعد لحظات!",2500);updatePresence();
-}
-function onFinish(payload){
-  if(!payload||!payload.id)return;finishers.set(payload.id,{id:payload.id,name:payload.name||"لاعب",time:Number(payload.time)||Date.now()});
-  const r=remotePlayers.get(payload.id);if(r)r.finishedAt=Number(payload.time)||Date.now();renderRaceList();
-}
-async function connectRoom(code,host){
-  if(!supabase&&supabaseReady)await supabaseReady;
-  if(!supabase){lobbyMessage.textContent="الاتصال بالغرف غير متاح حاليًا. تحقق من اتصال الإنترنت وإعدادات Supabase.";return false;}
-  if(roomChannel)await leaveRoom(false);
-  roomCode=code;isHost=host;raceStartAt=0;raceStarted=false;finishTime=null;finishers.clear();
-  lobbyMessage.textContent="جارٍ الاتصال بالغرفة...";
-  const channel=supabase.channel("nwa-climb-"+code,{config:{broadcast:{self:false},presence:{key:playerId}}});
-  channel.on("broadcast",{event:"player-state"},({payload})=>applyRemoteState(payload));
-  channel.on("broadcast",{event:"race-start"},({payload})=>onRaceStart(payload));
-  channel.on("broadcast",{event:"player-finish"},({payload})=>onFinish(payload));
-  channel.on("presence",{event:"sync"},()=>refreshPresence());
-  channel.on("presence",{event:"join"},()=>refreshPresence());
-  channel.on("presence",{event:"leave"},({leftPresences})=>{for(const p of leftPresences||[])if(p.id)removeRemote(p.id);refreshPresence();});
-  roomChannel=channel;
-  const result=await new Promise(resolve=>{
-    let done=false;const timer=setTimeout(()=>{if(!done){done=true;resolve("TIMEOUT");}},12000);
-    channel.subscribe(status=>{if(status==="SUBSCRIBED"&&!done){done=true;clearTimeout(timer);resolve(status);}else if(["CHANNEL_ERROR","TIMED_OUT","CLOSED"].includes(status)&&!done){done=true;clearTimeout(timer);resolve(status);}});
+let multiplayerSocket=null, roomPassword="";
+function setLobbyError(message){lobbyMessage.textContent=message;}
+function socketEmitWait(event,payload,successEvent,timeoutMs=12000){
+  return new Promise(resolve=>{
+    let settled=false;
+    const finish=value=>{if(settled)return;settled=true;clearTimeout(timer);multiplayerSocket.off(successEvent,onSuccess);multiplayerSocket.off("room-error",onError);resolve(value);};
+    const onSuccess=data=>finish({ok:true,data});
+    const onError=data=>finish({ok:false,error:data?.message||"تعذر تنفيذ الطلب."});
+    const timer=setTimeout(()=>finish({ok:false,error:"انتهت مهلة الاتصال بالسيرفر. حاول مرة ثانية."}),timeoutMs);
+    multiplayerSocket.once(successEvent,onSuccess);multiplayerSocket.once("room-error",onError);
+    multiplayerSocket.emit(event,payload);
   });
-  if(result!=="SUBSCRIBED"){await leaveRoom(false);lobbyMessage.textContent="تعذر الاتصال بالغرفة ("+result+"). حاول مرة ثانية.";return false;}
-  await updatePresence();
-  if(!host){
-    await new Promise(r=>setTimeout(r,1100));
-    const peers=presenceEntries().filter(p=>p.id!==playerId);
-    if(!peers.length){await leaveRoom(false);lobbyMessage.textContent="ما لقينا غرفة نشطة بهذا الرمز. تأكد من الرمز وأن صاحب الغرفة متصل.";return false;}
-  }
-  roomStatus.textContent="غرفة "+code;raceStartButton.hidden=!isHost;$("#leave-room").hidden=false;$("#room-code-hud").hidden=false;$("#room-code-hud").textContent="رمز "+code;$("#copy-room-hud").hidden=false;
-  $("#room-share").hidden=!isHost;$("#room-code-display").textContent=code;
-  lobby.hidden=true;renderRaceList();showToast(host?"تم إنشاء الغرفة. أرسل الرمز لأصدقائك.":"دخلت الغرفة بنجاح.");
-  if(isHost)$("#room-share").hidden=false;
+}
+async function ensureMultiplayerSocket(){
+  if(multiplayerSocket?.connected)return true;
+  try{
+    const {io}=await withTimeout(import("https://cdn.socket.io/4.8.1/socket.io.esm.min.js"),12000,"تحميل اتصال اللعب الجماعي");
+    if(!multiplayerSocket){
+      multiplayerSocket=io("https://nwa-respect.onrender.com",{transports:["websocket","polling"],timeout:12000,reconnection:true});
+      multiplayerSocket.on("player-state",applyRemoteState);
+      multiplayerSocket.on("player-joined",p=>applyRemoteState({...p,x:0,y:0,z:0}));
+      multiplayerSocket.on("player-left",p=>{removeRemote(p.id);renderRaceList();});
+      multiplayerSocket.on("room-state",state=>{for(const p of state.players||[])if(p.id!==multiplayerSocket.id)applyRemoteState({...p,x:p.x||0,y:p.y||0,z:p.z||0});});
+      multiplayerSocket.on("room-count",p=>showToast("اللاعبون في الغرفة: "+p.players));
+      multiplayerSocket.on("room-closed",p=>{showToast(p.message||"تم إغلاق الغرفة.");leaveRoom(true);});
+      multiplayerSocket.on("room-kicked",p=>{showToast(p.message||"تم إخراجك.");leaveRoom(true);});
+      multiplayerSocket.on("room-error",p=>setLobbyError(p.message||"حدث خطأ في الغرفة."));
+      multiplayerSocket.on("connect",()=>{});
+      multiplayerSocket.on("disconnect",()=>{if(roomCode)showToast("انقطع الاتصال بالسيرفر، جارٍ إعادة المحاولة.");});
+    }
+    if(!multiplayerSocket.connected)await withTimeout(new Promise((resolve,reject)=>{multiplayerSocket.once("connect",resolve);multiplayerSocket.once("connect_error",reject);multiplayerSocket.connect();}),15000,"الاتصال بسيرفر اللعب الجماعي");
+    return true;
+  }catch(e){console.warn("Multiplayer connection failed",e);setLobbyError("تعذر الاتصال بسيرفر اللعب الجماعي. انتظر قليلاً ثم حاول مجدداً.");return false;}
+}
+async function connectRoom(name,password,host){
+  if(!await ensureMultiplayerSocket())return false;
+  if(roomCode)await leaveRoom(false);
+  playerName=(nameInput.value.trim()||"لاعب NWA").slice(0,18);nameInput.value=playerName;
+  roomCode=name;roomPassword=password;isHost=host;raceStartAt=0;raceStarted=false;finishTime=null;finishers.clear();
+  setLobbyError(host?"جارٍ إنشاء الغرفة...":"جارٍ التحقق من اسم الغرفة وكلمة المرور...");
+  const result=await socketEmitWait(host?"create-room":"join-room",{name,password,playerName,visibility:"private",hideOwnName:false,capacity:12},"room-joined");
+  if(!result.ok){roomCode="";setLobbyError(result.error);return false;}
+  const data=result.data||{};isHost=!!data.isHost;
+  for(const p of data.players||[])if(p.id!==multiplayerSocket.id)applyRemoteState({...p,x:0,y:0,z:0});
+  roomStatus.textContent="غرفة "+name;raceStartButton.hidden=true;$("#leave-room").hidden=false;$("#room-code-hud").hidden=true;$("#copy-room-hud").hidden=true;
+  $("#room-share").hidden=!isHost;$("#room-code-display").textContent=name;
+  lobby.hidden=true;renderRaceList();showToast(host?"تم إنشاء الغرفة الخاصة. شارك الاسم وكلمة المرور مع أصدقائك.":"دخلت الغرفة بنجاح.");
   return true;
 }
-function randomRoomCode(){
-  const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let out="";
-  const bytes=new Uint8Array(8);crypto.getRandomValues(bytes);for(const b of bytes)out+=chars[b%chars.length];return out;
-}
 async function createRoom(){
-  playerName=(nameInput.value.trim()||"لاعب NWA").slice(0,18);nameInput.value=playerName;
-  try{localStorage.setItem(PLAYER_NAME_KEY,playerName);}catch{}
-  const code=randomRoomCode();await connectRoom(code,true);
+  const name=prompt("اكتب اسم الغرفة (3 أحرف على الأقل):");if(name===null)return;
+  const password=prompt("ضع كلمة مرور للغرفة (8 أحرف على الأقل):");if(password===null)return;
+  if(password.length<8){setLobbyError("كلمة المرور يجب أن تكون 8 أحرف على الأقل.");return;}
+  try{localStorage.setItem(PLAYER_NAME_KEY,(nameInput.value.trim()||"لاعب NWA").slice(0,18));}catch{}
+  await connectRoom(name.trim(),password,true);
 }
 async function joinRoom(){
-  playerName=(nameInput.value.trim()||"لاعب NWA").slice(0,18);nameInput.value=playerName;
-  try{localStorage.setItem(PLAYER_NAME_KEY,playerName);}catch{}
-  const code=codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);
-  if(code.length!==8){lobbyMessage.textContent="اكتب رمز الغرفة المكوّن من 8 أحرف.";return;}
-  await connectRoom(code,false);
+  const name=codeInput.value.trim(),password=$("#room-password-input").value;
+  if(name.length<3){setLobbyError("اكتب اسم الغرفة بشكل صحيح.");return;}
+  if(!password){setLobbyError("اكتب كلمة مرور الغرفة.");return;}
+  try{localStorage.setItem(PLAYER_NAME_KEY,(nameInput.value.trim()||"لاعب NWA").slice(0,18));}catch{}
+  await connectRoom(name,password,false);
 }
 function soloPlay(){
   playerName=(nameInput.value.trim()||"لاعب NWA").slice(0,18);
@@ -365,43 +355,37 @@ function soloPlay(){
   roomCode="";isHost=false;roomStatus.textContent="فردي";lobby.hidden=true;racePanel.hidden=true;showToast("بدأت المغامرة الفردية.");
 }
 function startRace(){
-  if(!roomChannel||!isHost)return;
-  raceStartAt=Date.now()+4000;raceStarted=false;broadcast("race-start",{startedAt:raceStartAt,host:playerId});updatePresence();showToast("استعدوا! يبدأ السباق بعد 4 ثوانٍ.");
+  if(!multiplayerSocket||!roomCode||!isHost)return;
+  raceStartAt=Date.now()+4000;raceStarted=false;multiplayerSocket.emit("start-race",{startedAt:raceStartAt});showToast("استعدوا للسباق!");
 }
 function finishRace(){
   if(finishTime)return;finishTime=Date.now();finishers.set(playerId,{id:playerId,name:playerName,time:finishTime});
-  if(roomChannel){broadcast("player-finish",{id:playerId,name:playerName,time:finishTime});updatePresence();}
-  renderRaceList();
+  if(multiplayerSocket&&roomCode)multiplayerSocket.emit("player-finish",{name:playerName,time:finishTime});renderRaceList();
 }
 async function leaveRoom(show=true){
-  const old=roomChannel;roomChannel=null;
-  if(old){try{await old.untrack();await supabase.removeChannel(old);}catch(e){console.warn("Room leave failed",e);}}
+  if(multiplayerSocket&&roomCode)multiplayerSocket.emit("leave-room");
   for(const id of Array.from(remotePlayers.keys()))removeRemote(id);
-  roomCode="";isHost=false;raceStartAt=0;raceStarted=false;finishTime=null;finishers.clear();
+  roomCode="";roomPassword="";isHost=false;raceStartAt=0;raceStarted=false;finishTime=null;finishers.clear();
   roomStatus.textContent="فردي";raceStartButton.hidden=true;$("#leave-room").hidden=true;$("#room-code-hud").hidden=true;$("#copy-room-hud").hidden=true;racePanel.hidden=true;$("#room-share").hidden=true;
-  if(show){lobby.hidden=false;lobbyMessage.textContent="غادرت الغرفة. يمكنك إنشاء غرفة جديدة أو اللعب منفردًا.";}
+  if(show){lobby.hidden=false;setLobbyError("غادرت الغرفة. يمكنك إنشاء غرفة جديدة أو اللعب منفرداً.");}
 }
 function updateOnline(dt){
   const now=performance.now();
-  if(roomChannel&&now-lastBroadcast>90){
+  if(multiplayerSocket?.connected&&roomCode&&now-lastBroadcast>80){
     lastBroadcast=now;
-    broadcast("player-state",{id:playerId,name:playerName,x:player.position.x,y:player.position.y,z:player.position.z,rotation:player.rotation.y,finishedAt:finishTime});
+    multiplayerSocket.volatile.emit("player-input",{x:0,z:0,xPos:player.position.x,yPos:player.position.y,zPos:player.position.z,rotation:player.rotation.y});
   }
-  for(const [id,r] of remotePlayers){
-    r.group.position.lerp(r.target,1-Math.exp(-dt*12));r.group.rotation.y=r.rotation;
-    if(now-r.lastSeen>9000)removeRemote(id);
-  }
-  if(roomChannel&&raceStartAt&&!raceStarted&&Date.now()>=raceStartAt){raceStarted=true;showToast("انطلق السباق!");sound(680,.22,"square");}
+  for(const [id,r] of remotePlayers){r.group.position.lerp(r.target,1-Math.exp(-dt*12));r.group.rotation.y=r.rotation;if(now-r.lastSeen>15000)removeRemote(id);}
+  if(roomCode&&raceStartAt&&!raceStarted&&Date.now()>=raceStartAt){raceStarted=true;showToast("انطلق السباق!");sound(680,.22,"square");}
 }
 function bindLobby(){
   $("#create-room").addEventListener("click",createRoom);
   $("#join-room").addEventListener("click",joinRoom);
   $("#solo-play").addEventListener("click",soloPlay);
-  $("#copy-room").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(roomCode);showToast("تم نسخ رمز الغرفة.");}catch{showToast("انسخ الرمز يدويًا: "+roomCode);}});
+  $("#copy-room").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(roomCode);showToast("تم نسخ اسم الغرفة.");}catch{showToast("اسم الغرفة: "+roomCode);}});
   $("#leave-room").addEventListener("click",()=>leaveRoom(true));
-  $("#copy-room-hud").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(roomCode);showToast("تم نسخ رمز الغرفة.");}catch{showToast("رمز الغرفة: "+roomCode);}});
+  $("#copy-room-hud").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(roomCode);showToast("اسم الغرفة: "+roomCode);}catch{showToast("اسم الغرفة: "+roomCode);}});
   raceStartButton.addEventListener("click",startRace);
-  codeInput.addEventListener("input",()=>codeInput.value=codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8));
 }
 function bindKeyboard(){
   addEventListener("keydown",e=>{keys.add(e.code);if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();if(e.code==="Space")jumpQueued=true;});
