@@ -2,10 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#080a0c">
 <title>NWA CLIMB — ساحة التسلق</title>
 <link rel="stylesheet" href="./climb.css">
+<script src="./nwa-config.js"></script>
 </head>
 <body>
 <main id="game-root">
@@ -13,13 +14,18 @@
   <section id="hud" aria-live="polite">
     <div class="hud-top">
       <div class="brand">NWA <span>CLIMB</span></div>
-      <div class="hud-stats"><span id="height">0 m</span><span id="checkpoint">نقطة البداية</span></div>
+      <div class="hud-stats"><span id="height">0 m</span><span id="checkpoint">نقطة البداية</span><span id="room-status">فردي</span></div>
     </div>
     <div id="toast" role="status"></div>
     <div class="hud-bottom">
       <div class="hint" id="desktop-hint">W A S D حركة · Space قفز · Shift ركض · الماوس للكاميرا</div>
-      <button id="reset" type="button">إعادة من نقطة الحفظ</button>
+      <div class="hud-actions">
+        <button id="race-start" type="button" hidden>ابدأ السباق</button>
+        <button id="reset" type="button">إعادة من نقطة الحفظ</button>
+        <button id="leave-room" type="button" hidden>الخروج من الغرفة</button>
+      </div>
     </div>
+    <aside id="race-panel" hidden><strong>المتسابقون</strong><ol id="race-list"></ol></aside>
   </section>
   <div id="touch-controls" aria-label="أدوات تحكم الجوال">
     <div id="stick-zone"><div id="stick-base"><div id="stick-knob"></div></div></div>
@@ -29,6 +35,29 @@
     </div>
     <div id="camera-zone">اسحب لتحريك الكاميرا</div>
   </div>
+  <section id="lobby" class="overlay">
+    <div class="lobby-card">
+      <div class="lobby-mark">NWA <span>CLIMB</span></div>
+      <p class="lobby-kicker">3D CLIMBING CHALLENGE</p>
+      <h1>اختر طريقة اللعب</h1>
+      <p class="lobby-desc">تسلّق عالم NWA، احفظ تقدمك، وتحدّ أصدقاءك للوصول إلى القمة.</p>
+      <label for="player-name">اسم اللاعب</label>
+      <input id="player-name" maxlength="18" autocomplete="nickname" placeholder="اكتب اسمك">
+      <div class="lobby-actions">
+        <button id="create-room" type="button" class="primary">إنشاء غرفة خاصة</button>
+        <button id="solo-play" type="button">العب منفردًا</button>
+      </div>
+      <div class="join-row">
+        <input id="room-code-input" maxlength="8" autocomplete="off" placeholder="رمز الغرفة">
+        <button id="join-room" type="button">دخول</button>
+      </div>
+      <p id="lobby-message" role="status">الغرف الخاصة تسمح لأصدقائك بالدخول باستخدام الرمز.</p>
+      <div id="room-share" hidden>
+        <span>رمز غرفتك</span><strong id="room-code-display"></strong>
+        <button id="copy-room" type="button">نسخ الرمز</button>
+      </div>
+    </div>
+  </section>
   <div id="error-panel" hidden></div>
 </main>
 <script type="module" src="./climb.js"></script>
