@@ -179,6 +179,60 @@ function createWorld(){
   crate(11,56.65,-10,2.2,2,2,wood);
   solid("summit-beam",14,58.1,-3,6,.3,1.1,pale);
   solid("summit",18,60.2,3,12,.8,12,pale,{checkpoint:true});
+  // Upper ascent: five original high-altitude districts extending the climb beyond the first skyline.
+  // Each landing is a real collision platform; checkpoints are spaced throughout the route.
+  const upperMaterials=[rust,blue,concrete,dark,yellow];
+  const upperNames=["رافعات الميناء","أبراج السحاب","منطقة الإنشاءات","الجسور العالية","القمة العليا"];
+  for(let zone=0;zone<5;zone++){
+    const baseY=62+zone*24;
+    const towerX=zone%2===0?34:-34,towerZ=zone%2===0?-24:26;
+    building(towerX,towerZ,10,10,baseY+28,zone%2?dark:blue);
+    detail(new THREE.CylinderGeometry(2.8,3.4,2.2,16),yellow,towerX,baseY+29,towerZ);
+    detail(new THREE.CylinderGeometry(.16,.16,13,8),pale,towerX,baseY+36,towerZ);
+    // Large silhouettes and suspended cross-beams give every district a distinct skyline.
+    for(let j=0;j<3;j++){
+      const side=j-1,beamY=baseY+7+j*7;
+      detail(new THREE.BoxGeometry(18,.42,.48),upperMaterials[zone],towerX+side*4,beamY,towerZ+11);
+      detail(new THREE.BoxGeometry(.35,5,.35),yellow,towerX+side*4,beamY-2.5,towerZ+11);
+    }
+    for(let j=0;j<4;j++){
+      const bx=towerX+(j%2?1:-1)*(11+j*2),bz=towerZ+(j<2?-1:1)*(10+j);
+      detail(new THREE.CylinderGeometry(1.35,1.6,2.6,14),j%2?blue:rust,bx,baseY+4+j*5,bz);
+      detail(new THREE.TorusGeometry(1.5,.09,8,20),pale,bx,baseY+4.9+j*5,bz,Math.PI/2);
+    }
+  }
+  let previousX=18,previousZ=3;
+  for(let i=0;i<72;i++){
+    const topY=62.2+i*1.65;
+    const angle=i*.47;
+    const x=18+Math.sin(angle)*4.2;
+    const z=3+Math.cos(angle)*4.2;
+    const zone=Math.min(4,Math.floor(i/15));
+    const checkpointStep=i>0&&i%12===0;
+    const movingStep=!checkpointStep&&i%11===7;
+    const width=checkpointStep?5.4:3.15;
+    const depth=checkpointStep?5.4:3.15;
+    const options={checkpoint:checkpointStep};
+    if(movingStep)options.moving={axis:i%2?"x":"z",range:.85,speed:.72,phase:i*.31};
+    solid(checkpointStep?"upper-checkpoint-"+i:"upper-route-"+i,x,topY-.18,z,width,.36,depth,checkpointStep?yellow:upperMaterials[zone],options);
+    // Guard rails and small construction details are visual only, keeping jumps fair.
+    if(i%6===3){
+      detail(new THREE.BoxGeometry(2.8,.12,.12),pale,x,topY+.62,z-1.35);
+      detail(new THREE.BoxGeometry(.12,.9,.12),dark,x-1.3,topY+.42,z-1.35);
+      detail(new THREE.BoxGeometry(.12,.9,.12),dark,x+1.3,topY+.42,z-1.35);
+    }
+    if(i%9===4){
+      detail(new THREE.CylinderGeometry(.24,.24,.72,12),rust,x+.85,topY+.54,z+.55);
+      detail(new THREE.TorusGeometry(.25,.045,6,14),yellow,x+.85,topY+.55,z+.55,Math.PI/2);
+    }
+    previousX=x;previousZ=z;
+  }
+  // A broad final summit deck above the five upper districts.
+  solid("upper-final-summit",18,181.4,3,15,.8,15,pale,{checkpoint:true});
+  detail(new THREE.CylinderGeometry(3.4,4.2,1.2,24),yellow,18,182.4,3);
+  detail(new THREE.CylinderGeometry(.18,.18,9,10),pale,18,187.2,3);
+  detail(new THREE.TorusGeometry(2.8,.13,10,28),yellow,18,184.4,3,Math.PI/2);
+
   // Rooftop clutter: pipes, vents, pallets and safety rails make the route feel inhabited.
   for(let i=0;i<34;i++){
     const x=((i*19)%54)-27,z=((i*23)%48)-24,y=1.2+(i%9)*6.2;
