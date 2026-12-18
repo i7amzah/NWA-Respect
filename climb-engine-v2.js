@@ -327,63 +327,55 @@ function createWorld(){
   player=createAvatar(0x20262c,0xb9c4cc);scene.add(player);player.position.copy(checkpoint);
   updateDayNight(0);
 }
-function createAvatar(bodyColor=0x111214,chestColor=0xb9c4cc){
-  // NWA's blocky Roblox-inspired climber, matching the saved concept character.
+function createAvatar(bodyColor=0x277b48,chestColor=0x277b48){
+  // Original human-proportioned climber inspired by the sixth in-game reference.
   const root=new THREE.Group();
-  const mat=(c,r=.82,m=.04)=>makeMaterial(c,r,m);
-  const black=mat(0x111214),black2=mat(0x202124),pants=mat(0x090a0c),skin=mat(0xd0a98f),
-    white=mat(0xe4e5e6),sole=mat(0xf1f1f1),metal=mat(0x9ba0a5,.38,.72),hair=mat(0x090a0d);
-  const part=(parent,geo,material,x,y,z)=>{const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;};
-  const torso=part(root,new THREE.BoxGeometry(.78,.72,.38),black,0,1.22,0);
-  part(root,new THREE.BoxGeometry(.82,.12,.4),black2,0,1.57,0);
-  // White NWA mark on the back, facing the trailing third-person camera.
-  const logoCanvas=document.createElement("canvas");logoCanvas.width=512;logoCanvas.height=256;
-  const ctx=logoCanvas.getContext("2d");ctx.clearRect(0,0,512,256);ctx.fillStyle="#e7e8e9";
-  ctx.font="italic 900 142px Arial Black, Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("NWA",256,132);
-  const logoTex=new THREE.CanvasTexture(logoCanvas);
-  const logo=part(root,new THREE.PlaneGeometry(.58,.29),new THREE.MeshBasicMaterial({map:logoTex,transparent:true,side:THREE.DoubleSide}),0,1.24,.196);
-  // Square head, pale neck and messy black hair.
-  part(root,new THREE.BoxGeometry(.23,.18,.22),skin,0,1.69,0);
-  const head=part(root,new THREE.BoxGeometry(.52,.48,.48),skin,0,1.98,0);
-  part(root,new THREE.BoxGeometry(.54,.12,.5),hair,0,2.22,0);
-  part(root,new THREE.BoxGeometry(.56,.19,.5),hair,0,2.12,.005);
-  for(let i=0;i<9;i++){
-    const x=((i%3)-1)*.17,z=(i<3?-.13:i<6?.02:.14);
-    const spike=part(root,new THREE.ConeGeometry(.105,.28,5),hair,x,2.31+(i%2)*.055,z);
-    spike.rotation.z=(i%3-1)*.38;spike.rotation.x=(i%2?-.28:.22);
-  }
-  // Face is intentionally subtle: simple dark eyes, no realistic facial detail.
-  for(const x of [-.12,.12])part(root,new THREE.BoxGeometry(.055,.045,.025),black2,x,1.99,-.247);
-  // Belt and small silver chain details.
-  part(root,new THREE.BoxGeometry(.78,.11,.4),black2,0,.82,0);
-  part(root,new THREE.BoxGeometry(.12,.1,.035),metal,0,.82,-.216);
-  const chain=part(root,new THREE.TorusGeometry(.16,.018,6,24,.95*Math.PI),metal,0,.79,-.23);
-  chain.rotation.z=Math.PI;
-  // Separate pivot groups let the arms and legs swing during locomotion.
+  const mat=(c,r=.84,m=.02)=>makeMaterial(c,r,m);
+  const shirt=mat(bodyColor),shirtDark=mat(0x1c6038),pants=mat(0x24272b),
+    skin=mat(0xc99572),skinLight=mat(0xd9aa88),shoe=mat(0x202327),
+    sole=mat(0xd8dadd),hair=mat(0x171719),eye=mat(0x24201e);
+  const part=(parent,geo,material,x,y,z)=>{const mesh=new THREE.Mesh(geo,material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;};
+  // Natural torso and neck.
+  const torso=part(root,new THREE.CylinderGeometry(.34,.29,.72,12),shirt,0,1.19,0);
+  part(root,new THREE.SphereGeometry(.32,12,8),shirt,0,1.48,0);
+  part(root,new THREE.CylinderGeometry(.105,.11,.16,10),skin,0,1.63,0);
+  // Head, hair and restrained facial details.
+  const headGroup=new THREE.Group();headGroup.position.set(0,1.91,0);root.add(headGroup);
+  part(headGroup,new THREE.SphereGeometry(.235,16,12),skinLight,0,0,0);
+  part(headGroup,new THREE.SphereGeometry(.245,14,8,0,Math.PI*2,0,Math.PI*.52),hair,0,.075,.005);
+  const fringe=part(headGroup,new THREE.SphereGeometry(.18,12,7,0,Math.PI,0,Math.PI*.55),hair,0,.085,-.13);
+  fringe.scale.set(1,.72,.72);
+  for(const x of [-.085,.085])part(headGroup,new THREE.SphereGeometry(.018,8,6),eye,x,-.015,-.219);
+  // Arms use shoulder pivots so the character can run and jump.
   const pivots={};
   for(const side of [-1,1]){
-    const arm=new THREE.Group();arm.position.set(side*.49,1.49,0);root.add(arm);pivots[side<0?"leftArm":"rightArm"]=arm;
-    part(arm,new THREE.BoxGeometry(.3,.48,.34),black,0,-.23,0);
-    part(arm,new THREE.BoxGeometry(.3,.2,.34),black2,0,-.06,0);
-    part(arm,new THREE.BoxGeometry(.28,.2,.32),skin,0,-.55,0);
-    const leg=new THREE.Group();leg.position.set(side*.21,.86,0);root.add(leg);pivots[side<0?"leftLeg":"rightLeg"]=leg;
-    part(leg,new THREE.BoxGeometry(.31,.57,.34),pants,0,-.29,0);
-    part(leg,new THREE.BoxGeometry(.33,.13,.43),black2,0,-.57,-.025);
-    part(leg,new THREE.BoxGeometry(.34,.12,.48),sole,0,-.64,-.055);
-    part(leg,new THREE.BoxGeometry(.3,.055,.44),white,0,-.68,-.055);
+    const arm=new THREE.Group();arm.position.set(side*.36,1.43,0);root.add(arm);
+    pivots[side<0?"leftArm":"rightArm"]=arm;
+    part(arm,new THREE.CylinderGeometry(.105,.085,.39,10),shirt,0,-.19,0);
+    part(arm,new THREE.CylinderGeometry(.078,.07,.31,10),skin,0,-.53,0);
+    part(arm,new THREE.SphereGeometry(.075,10,8),skin,0,-.7,-.005);
+    const leg=new THREE.Group();leg.position.set(side*.155,.84,0);root.add(leg);
+    pivots[side<0?"leftLeg":"rightLeg"]=leg;
+    part(leg,new THREE.CylinderGeometry(.12,.095,.48,10),pants,0,-.25,0);
+    part(leg,new THREE.SphereGeometry(.105,10,8),pants,0,-.48,0);
+    part(leg,new THREE.BoxGeometry(.22,.13,.36),shoe,0,-.55,-.075);
+    part(leg,new THREE.BoxGeometry(.225,.045,.365),sole,0,-.625,-.075);
   }
-  root.userData.rig={pivots,logo,head,phase:0};
+  // Subtle collar and shirt hem details.
+  part(root,new THREE.TorusGeometry(.11,.018,6,16),shirtDark,0,1.54,0);
+  root.userData.rig={pivots,head:headGroup,torso,phase:0};
   return root;
 }
 function animateAvatar(avatar,dt,moving=false,sprinting=false,jumping=false){
   const rig=avatar?.userData?.rig;if(!rig)return;
   rig.phase=(rig.phase||0)+dt*(sprinting?13:moving?9:2.2);
-  const swing=moving?Math.sin(rig.phase)*(sprinting?.82:.58):Math.sin(rig.phase)*.035;
-  const lift=jumping?-.72:0;
-  rig.pivots.leftArm.rotation.x=-swing*.82+lift;
-  rig.pivots.rightArm.rotation.x=swing*.82+lift;
+  const swing=moving?Math.sin(rig.phase)*(sprinting?.72:.5):Math.sin(rig.phase)*.025;
+  const lift=jumping?-.48:0;
+  rig.pivots.leftArm.rotation.x=-swing*.9+lift;
+  rig.pivots.rightArm.rotation.x=swing*.9+lift;
   rig.pivots.leftLeg.rotation.x=swing;
   rig.pivots.rightLeg.rotation.x=-swing;
+  if(rig.head)rig.head.rotation.z=moving?Math.sin(rig.phase*.5)*.025:0;
 }
 function makeNameTag(name){
   const c=document.createElement("canvas");c.width=512;c.height=128;const ctx=c.getContext("2d");
