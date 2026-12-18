@@ -1209,8 +1209,8 @@ if ("serviceWorker" in navigator) {
 
 <style id="nwa-theme-preview-style">
 /* Temporary theme switch preview — homepage only */
-#nwa-theme-toggle{position:fixed;left:17px;top:50%;transform:translateY(-50%);z-index:1500;width:42px;height:42px;border:1px solid #aeb8c088;border-radius:50%;background:linear-gradient(145deg,#252b30,#101417);color:#f4f6f7;font:700 19px Arial,sans-serif;box-shadow:0 6px 22px #0008;cursor:pointer;display:grid;place-items:center;transition:background .2s,color .2s,transform .2s}
-#nwa-theme-toggle:hover{transform:translateY(-50%) scale(1.07)}
+#nwa-theme-toggle{position:fixed;left:17px;top:88px;transform:none;z-index:1500;width:42px;height:42px;border:1px solid #aeb8c088;border-radius:50%;background:linear-gradient(145deg,#252b30,#101417);color:#f4f6f7;font:700 19px Arial,sans-serif;box-shadow:0 6px 22px #0008;cursor:pointer;display:grid;place-items:center;transition:background .2s,color .2s,transform .2s}
+#nwa-theme-toggle:hover{transform:scale(1.07)}
 #nwa-theme-toggle:focus-visible{outline:2px solid #aeb4ba;outline-offset:3px}
 body[data-nwa-theme="silver"]{background:#b9bec3!important;color:#171a1d!important}
 body[data-nwa-theme="silver"]:before{opacity:.12;background-image:linear-gradient(#2222220a 1px,transparent 1px),linear-gradient(90deg,#2222220a 1px,transparent 1px)}
@@ -1223,6 +1223,7 @@ body[data-nwa-theme="silver"] .feature h3,
 body[data-nwa-theme="silver"] .member-info h3,
 body[data-nwa-theme="silver"] .photo-info h3,
 body[data-nwa-theme="silver"] .story h3{color:#171a1d!important}
+body[data-nwa-theme="silver"] .brand span{color:#171a1d!important}
 body[data-nwa-theme="silver"] .links a{color:#30363b!important}
 body[data-nwa-theme="silver"] .links a:hover,
 body[data-nwa-theme="silver"] .links a:focus{color:#080a0c!important;background:#ffffff80!important;border-color:#343b42!important}
@@ -1261,7 +1262,7 @@ body[data-nwa-theme="silver"] .menu{background:#cbd0d4!important;color:#171a1d!i
 body[data-nwa-theme="silver"] .links{background:#cbd0d4f7!important}
 body[data-nwa-theme="silver"] #nwa-back-to-top{background:linear-gradient(145deg,#d2d6d9,#aeb4b9)!important;color:#171a1d!important;border-color:#737b82!important}
 body[data-nwa-theme="silver"] #nwa-theme-toggle{background:linear-gradient(145deg,#e1e4e6,#aeb4ba);color:#171a1d;border-color:#68727a;box-shadow:0 6px 22px #343b4135}
-@media(max-width:760px){#nwa-theme-toggle{left:13px;top:auto;bottom:76px;transform:none;width:40px;height:40px}#nwa-theme-toggle:hover{transform:scale(1.06)}}
+@media(max-width:760px){#nwa-theme-toggle{left:13px;top:78px;bottom:auto;transform:none;width:40px;height:40px}#nwa-theme-toggle:hover{transform:scale(1.06)}}
 </style>
 <button id="nwa-theme-toggle" type="button" aria-label="تبديل نمط الألوان" title="تبديل نمط الألوان">☼</button>
 <script id="nwa-theme-toggle-script">
