@@ -459,10 +459,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 </style>
 <style id="nwa-community-gallery-style">
 .nwa-community-gallery{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:22px 0}
-.nwa-community-photo{width:200px;max-width:calc(50vw - 28px);margin:0;padding:8px;border:1px solid #68717a70;border-radius:10px;background:linear-gradient(145deg,#20262b,#090b0d);box-shadow:0 8px 24px #0005}
-.nwa-community-photo img{display:block;width:200px;height:200px;max-width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:6px}
+.nwa-community-photo{width:216px;max-width:calc(50vw - 12px);margin:0;padding:8px;border:1px solid #68717a70;border-radius:10px;background:linear-gradient(145deg,#20262b,#090b0d);box-shadow:0 8px 24px #0005}
+.nwa-community-photo img{display:block;width:100%;height:auto;max-width:200px;aspect-ratio:1/1;object-fit:cover;border-radius:6px}
 .nwa-community-photo figcaption{padding:8px 2px 2px;color:#cbd1d6;font-size:12px;text-align:center}
-.nwa-gallery-upload-card{display:flex;align-items:center;justify-content:space-between;gap:18px;max-width:640px;margin:28px auto 4px;padding:18px;border:1px solid #70798280;border-radius:12px;background:linear-gradient(120deg,#080a0c,#252b31 55%,#101316);box-shadow:0 12px 30px #0005}
+.nwa-gallery-upload-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:260px;max-width:calc(100% - 24px);min-height:260px;margin:28px auto 4px;padding:18px;border:1px solid #70798280;border-radius:12px;background:linear-gradient(145deg,#080a0c,#252b31 55%,#101316);box-shadow:0 12px 30px #0005;text-align:center}
 .nwa-gallery-upload-copy{min-width:0}
 .nwa-gallery-upload-title{display:block;color:#f4f6f8;font-size:19px;font-weight:900;letter-spacing:.4px}
 .nwa-gallery-upload-copy p{margin:8px 0;color:#e2e6e9;font-weight:800}
@@ -476,7 +476,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 .nwa-gallery-preview img{width:100%;height:100%;object-fit:cover}
 .nwa-gallery-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;opacity:0!important}
 @keyframes nwaGalleryArrow{50%{transform:translateY(5px)}}
-@media(max-width:600px){.nwa-gallery-upload-card{margin:22px 4px 0;padding:14px;flex-direction:column;text-align:center}.nwa-gallery-upload-form{width:100%}.nwa-gallery-upload-copy small{max-width:290px;margin:auto}}
+@media(max-width:600px){.nwa-gallery-upload-card{margin:22px auto 0;padding:14px}.nwa-gallery-upload-form{width:100%}.nwa-gallery-upload-copy small{max-width:290px;margin:auto}}
 @media(prefers-reduced-motion:reduce){.nwa-gallery-arrow{animation:none}}
 </style>
 </head>
@@ -789,7 +789,7 @@ if(url && key && !key.includes('PASTE_')) {
   const {data,error}=await db.from('nwa_content').select('content').eq('id',1).maybeSingle();
   if(!error && data?.content) {
     const c=data.content;
-    const marquee=document.querySelector('#nwa-marquee.nwa-marquee');
+    const marquee=document.getElementById('nwa-marquee');
     if(marquee){
       const pos=c.marqueePosition||{};
       const x=Number(pos.x),y=Number(pos.y);
