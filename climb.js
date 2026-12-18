@@ -2,6 +2,8 @@
 let THREE;
 const $ = (s) => document.querySelector(s);
 const canvas=$("#game-canvas"), errorPanel=$("#error-panel"), toastEl=$("#toast");
+function reportLoadingProgress(value){window.__nwaLoadingProgress=value;document.getElementById("climb-loading-frame")?.contentWindow?.postMessage({type:"nwa:climb-progress",value},"*");}
+reportLoadingProgress(8);
 const heightEl=$("#height"), checkpointEl=$("#checkpoint"), resetButton=$("#reset"), resetStartButton=$("#reset-start");
 const lobby=$("#lobby"), lobbyMessage=$("#lobby-message"), nameInput=$("#player-name");
 const codeInput=$("#room-code-input"), roomStatus=$("#room-status"), raceStartButton=$("#race-start");
@@ -330,11 +332,11 @@ function animate(){
 }
 function start(){
   checkpoint=new THREE.Vector3(0,.02,0);
-  supabaseReady=initializeSupabase();createWorld();for(const p of movingPlatforms)p.mesh.userData.base=p.mesh.position[p.moving.axis==="x"?"x":"z"];
+  supabaseReady=initializeSupabase();reportLoadingProgress(68);createWorld();reportLoadingProgress(86);for(const p of movingPlatforms)p.mesh.userData.base=p.mesh.position[p.moving.axis==="x"?"x":"z"];
   lastCheckpoint=platforms.find(p=>p.mesh.name==="start-roof");bindKeyboard();if(isTouch)bindTouch();
-  clock=new THREE.Clock();addEventListener("resize",resize);animate();
+  clock=new THREE.Clock();addEventListener("resize",resize);animate();reportLoadingProgress(96);
   showToast("استكشف الطريق، اقفز بدقة، واحفظ تقدمك.");
 }
 bindLobby();
-async function boot(){try{THREE=await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");start();}catch(error){console.error(error);errorPanel.hidden=false;errorPanel.textContent="تعذر تشغيل عالم 3D.\n"+(error?.stack||error?.message||String(error));}}
+async function boot(){try{reportLoadingProgress(22);THREE=await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");reportLoadingProgress(58);start();reportLoadingProgress(100);}catch(error){console.error(error);errorPanel.hidden=false;errorPanel.textContent="تعذر تشغيل عالم 3D.\n"+(error?.stack||error?.message||String(error));reportLoadingProgress(100);}}
 boot();
