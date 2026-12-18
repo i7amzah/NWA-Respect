@@ -33,7 +33,7 @@ const CHAT_FILTER = [/\b(spamword1|spamword2)\b/gi];
 const cleanText = (value, max) => String(value ?? "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, max);
 const normalizeRoomName = (value) => cleanText(value, 28).replace(/\s+/g, " ");
 const normalizePassword = (value) => typeof value === "string" ? value : "";
-const safePlayer = (p, room) => ({ id: p.id, name: room?.streamerMode && p.streamerHidden ? "لاعب مخفي" : p.name, streamerHidden: p.streamerHidden });
+const safePlayer = (p, room) => ({ id: p.id, name: room?.streamerMode || p.streamerHidden ? "لاعب مخفي" : p.name, streamerHidden: p.streamerHidden });
 const emitRoom = (room, event, payload) => io.to(room.id).emit(event, payload);
 const publicRoomInfo = (room) => ({
   name: room.name,
@@ -261,7 +261,7 @@ io.on("connection", (socket) => {
     if (!text) return;
     emitRoom(room, "chat-message", {
       id: socket.id,
-      name: room.streamerMode && player.streamerHidden ? "لاعب مخفي" : player.name,
+      name: room.streamerMode || player.streamerHidden ? "لاعب مخفي" : player.name,
       text, at: Date.now()
     });
   });
