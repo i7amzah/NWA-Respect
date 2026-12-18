@@ -18,7 +18,7 @@
   <section id="hud" aria-live="polite">
     <div class="hud-top">
       <div class="brand">NWA <span>CLIMB</span></div>
-      <div class="hud-stats"><span id="height">0 m</span><span id="checkpoint">نقطة البداية</span><span id="room-status">فردي</span><span id="room-code-hud" hidden></span><button id="copy-room-hud" type="button" hidden>نسخ الرمز</button></div>
+      <div class="hud-stats"><span id="height">0 m</span><span id="checkpoint">نقطة البداية</span><span id="room-status">فردي</span><span id="room-code-hud" hidden></span><button id="copy-room-hud" type="button" hidden>نسخ اسم الغرفة</button></div>
     </div>
     <div id="toast" role="status"></div>
     <div class="hud-bottom">
@@ -53,13 +53,14 @@
         <button id="solo-play" type="button">العب منفردًا</button>
       </div>
       <div class="join-row">
-        <input id="room-code-input" maxlength="8" autocomplete="off" placeholder="رمز الغرفة">
+        <input id="room-code-input" maxlength="28" autocomplete="off" placeholder="اسم الغرفة">
+        <input id="room-password-input" type="password" maxlength="72" autocomplete="new-password" placeholder="كلمة المرور">
         <button id="join-room" type="button">دخول</button>
       </div>
-      <p id="lobby-message" role="status">الغرف الخاصة تسمح لأصدقائك بالدخول باستخدام الرمز.</p>
+      <p id="lobby-message" role="status">أنشئ غرفة باسم وكلمة مرور، أو أدخل بيانات غرفة صديقك.</p>
       <div id="room-share" hidden>
-        <span>رمز غرفتك</span><strong id="room-code-display"></strong>
-        <button id="copy-room" type="button">نسخ الرمز</button>
+        <span>اسم غرفتك</span><strong id="room-code-display"></strong>
+        <button id="copy-room" type="button">نسخ اسم الغرفة</button>
       </div>
     </div>
   </section>
