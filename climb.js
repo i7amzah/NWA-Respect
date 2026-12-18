@@ -54,7 +54,7 @@ function createWorld(){
   box("start-roof",0,-.35,0,15,.7,15,concrete,{checkpoint:true});
   box("building-a",-8,3,-11,9,6,9,dark);
   box("roof-a",-3,1.15,-3,9,.7,9,light,{checkpoint:true});
-  box("container-1",2,2.65,-7,5,2.5,3,rust);
+  box("container-1",2,2.2,-7,5,2,3,rust);
   box("container-2",7,4.1,-9,5,1.8,4,concrete);
   box("bridge-1",5,5.1,-7,5.6,.35,1.2,yellow);
   box("roof-b",11,6.05,-3,8,.7,8,dark,{checkpoint:true});
@@ -63,7 +63,7 @@ function createWorld(){
   box("crane-platform",4,9.35,12,6,.45,6,yellow);
   box("narrow-bridge",-2,10.25,14,7,.3,1.15,light);
   box("roof-d",-7,11.35,10,8,.7,8,dark,{checkpoint:true});
-  box("container-3",-11,12.75,4,4,2.1,4,rust);
+  box("container-3",-11,12.55,4,4,1.8,4,rust);
   box("moving-a",-10,14.15,-2,4,.4,4,yellow,{moving:{axis:"x",range:4,speed:1.15,phase:0}});
   box("roof-e",-6,15.45,-7,8,.7,8,concrete,{checkpoint:true});
   box("beam-2",1,16.45,-10,9,.3,1.05,light);
