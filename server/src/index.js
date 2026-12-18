@@ -28,7 +28,6 @@ const DEFAULT_ROOM_LIMIT = Math.max(2, Math.min(24, Number(process.env.MAX_PLAYE
 const rooms = new Map();
 const socketRoom = new Map();
 const failedJoins = new Map();
-const CHAT_FILTER = [];
 
 const cleanText = (value, max) => String(value ?? "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, max);
 const normalizeRoomName = (value) => cleanText(value, 28).replace(/\s+/g, " ");
@@ -92,11 +91,6 @@ function recordFailedJoin(socket, roomName) {
 }
 function resetFailedJoin(socket, roomName) {
   failedJoins.delete(joinFailureKey(socket, roomName));
-}
-function filterChat(text) {
-  let result = cleanText(text, 240);
-  for (const pattern of CHAT_FILTER) result = result.replace(pattern, "••••");
-  return result;
 }
 function sendRoomError(socket, code, message) {
   socket.emit("room-error", { code, message });
@@ -247,23 +241,6 @@ io.on("connection", (socket) => {
     player.checkpoint = index;
     room.checkpointByPlayer.set(socket.id, index);
     socket.to(room.id).emit("player-checkpoint", { id: socket.id, index });
-  });
-
-  socket.on("chat-message", (input = {}) => {
-    const room = getRoomBySocket(socket);
-    if (!room) return;
-    const player = room.players.get(socket.id);
-    if (!player) return;
-    const now = Date.now();
-    if (now - (player.lastChatAt || 0) < 900) return;
-    player.lastChatAt = now;
-    const text = filterChat(input.text);
-    if (!text) return;
-    emitRoom(room, "chat-message", {
-      id: socket.id,
-      name: room.streamerMode || player.streamerHidden ? "لاعب مخفي" : player.name,
-      text, at: Date.now()
-    });
   });
 
   socket.on("host-settings", (input = {}) => {
