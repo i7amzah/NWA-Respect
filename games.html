@@ -344,8 +344,9 @@ let savedChannel='';
 const showGate=()=>{gate.classList.add('show');document.body.style.overflow='hidden';};
 const hideGate=()=>{gate.classList.remove('show');document.body.style.overflow='';};
 const enterIntro=()=>{intro.classList.add('hide');showGate();};
-const returnToCategories=new URLSearchParams(location.search).get('return')==='categories';
-if(returnToCategories){intro.classList.add('hide');hideGate();document.body.style.overflow='';}
+const returnParams=new URLSearchParams(location.search);
+const returnToCategories=returnParams.get('return')==='categories'||returnParams.get('skipIntro')==='1';
+if(returnToCategories){intro.classList.add('hide');intro.style.display='none';hideGate();document.body.style.overflow='';}
 else{document.body.style.overflow='hidden';}
 // انتظار ضغط Space للدخول؛ لا انتقال تلقائي.
 // الدخول يتم بزر Space فقط.
