@@ -66,8 +66,30 @@
   <div id="error-panel" hidden></div>
 </main>
 <script>
-(()=>{const frame=document.getElementById("climb-loading-frame");let latestProgress=window.__nwaLoadingProgress||3;let frameReady=false;window.addEventListener("message",event=>{if(event.source===frame.contentWindow){if(event.data?.type==="nwa:loading-ready"){frameReady=true;frame.contentWindow.postMessage({type:"nwa:climb-progress",value:latestProgress},"*");}if(event.data?.type==="nwa:enter"){frame.remove();}return;}if(event.source===window&&event.data?.type==="nwa:climb-progress"){const value=Number(event.data.value);if(Number.isFinite(value)){latestProgress=Math.max(latestProgress,Math.min(100,value));if(frameReady)frame.contentWindow.postMessage({type:"nwa:climb-progress",value:latestProgress},"*");}}});})();
+(()=>{
+  const frame=document.getElementById("climb-loading-frame"),errorPanel=document.getElementById("error-panel");
+  let latestProgress=window.__nwaLoadingProgress||3,frameReady=false,bootStarted=false;
+  function showBootError(message){
+    if(frame)frame.remove();
+    errorPanel.hidden=false;
+    errorPanel.textContent=message;
+  }
+  window.addEventListener("message",event=>{
+    if(event.source===frame?.contentWindow){
+      if(event.data?.type==="nwa:loading-ready"){frameReady=true;frame.contentWindow.postMessage({type:"nwa:climb-progress",value:latestProgress},"*");}
+      if(event.data?.type==="nwa:enter")frame.remove();
+      return;
+    }
+    if(event.source===window&&event.data?.type==="nwa:climb-progress"){
+      const value=Number(event.data.value);
+      if(Number.isFinite(value)){latestProgress=Math.max(latestProgress,Math.min(100,value));if(frameReady)frame.contentWindow.postMessage({type:"nwa:climb-progress",value:latestProgress},"*");}
+    }
+  });
+  window.addEventListener("nwa:climb-boot-started",()=>{bootStarted=true;});
+  window.setTimeout(()=>{if(!bootStarted)showBootError("تعذر تحميل ملف اللعبة (climb.js). حدّث الصفحة، وإذا استمرت المشكلة أبلغ إدارة الموقع.");},12000);
+  window.__nwaClimbBootLoadError=()=>showBootError("تعذر تحميل ملفات اللعبة. تأكد من اتصال الإنترنت ثم حدّث الصفحة.");
+})();
 </script>
-<script type="module" src="./climb.js"></script>
+<script type="module" src="./climb.js" onerror="window.__nwaClimbBootLoadError?.()"></script>
 </body>
 </html>
