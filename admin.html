@@ -33,6 +33,9 @@
     <a class="link" href="./" target="_blank" rel="noopener">فتح الموقع بنافذة مستقلة</a>
   </div>
   <iframe id="admin-site-preview" name="adminSitePreview" src="./?adminPreview=1" title="معاينة الموقع العام داخل لوحة الأدمن" loading="lazy" style="display:block;width:100%;height:min(78vh,850px);min-height:520px;border:1px solid #454c53;border-radius:12px;background:#08090a"></iframe>
+  <p class="hint">حرّك الشريطين معًا: اسحب أي جزء من الشريط داخل المعاينة، ثم اضغط «حفظ موضع الشريطين». التغيير يظهر على الموقع العام.</p>
+  <div class="row"><button id="saveMarqueePosition" type="button">حفظ موضع الشريطين</button><button class="secondary" id="resetMarqueePosition" type="button">إرجاع للمكان الأصلي</button></div>
+  <div id="marqueePositionStatus" class="status">اسحب الشريطين من داخل المعاينة لتحريكهما معًا.</div>
 </div>
 </section></main>
 <script src="./nwa-config.js"></script>
@@ -40,7 +43,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const $=id=>document.getElementById(id);
 const url=window.NWA_SUPABASE_URL, key=window.NWA_SUPABASE_PUBLISHABLE_KEY;
-let supabase=null, current={};
+let supabase=null, current={}, marqueePosition={x:0,y:0};
 const NWA_ADMIN_USER_IDS=new Set(['355c4ab3-3b7e-4d31-a0a4-5dcea8ef8d2c','6db0bfa9-9602-415f-b0da-4bee548b6976']);
 function isNwaAdminSession(session){return !!session?.user?.id&&NWA_ADMIN_USER_IDS.has(session.user.id);}
 const defaults={about:'هنا تبدأ حكاية NWA. صفحة تجمع هوية العصابة وأفرادها وأبرز محطاتها داخل عالم الرول بلاي.',historyIntro:'محطات من تاريخ العصابة داخل Respect RP.',stories:[{tag:'البداية',title:'بداية الحكاية',text:'أضف تفاصيل بداية NWA.'},{tag:'مرحلة التطور',title:'تكوين الهوية',text:'أضف تفاصيل تطور العصابة.'},{tag:'محطات لا تُنسى',title:'ذكريات من المدينة',text:'أضف أبرز الذكريات.'}],leaders:[{name:'كاسبر باتريونس',role:'البوس',image:''},{name:'انزو سلفاتور',role:'كوبوس',image:''},{name:'ايريك سلفاتور',role:'كوبوس',image:''},{name:'باتريك كلارك',role:'كوبوس',image:''}],wins:7,achievementTitle:'فوز على عصابات كاملة',achievementText:'حققت NWA حتى الآن 7 انتصارات على عصابات كاملة.',heroImage:''};
@@ -52,7 +55,7 @@ $('leaders').innerHTML=(d.leaders||[]).map((m,i)=>`<div><div class="field"><labe
 $('leaders').querySelectorAll('[data-leader]').forEach(el=>{const m=d.leaders[+el.dataset.leader]||{};el.value=m[el.dataset.key]||''});
 $('leaderImages').innerHTML=(d.leaders||[]).map((m,i)=>`<div class="field"><label>رابط صورة ${m.name||'القائد '+(i+1)}</label><input data-image="${i}" type="url" value=""></div>`).join('');$('leaderImages').querySelectorAll('[data-image]').forEach(el=>el.value=d.leaders[+el.dataset.image]?.image||'');}
 function collect(){const d={...current,about:$('about').value,historyIntro:$('historyIntro').value,wins:Number($('wins').value)||0,achievementTitle:$('achievementTitle').value,achievementText:$('achievementText').value,heroImage:$('heroImage').value};d.stories=[...$('stories').querySelectorAll('[data-story][data-key="title"]')].map((el,i)=>({tag:$(`[data-story="${i}"][data-key="tag"]`).value,title:el.value,text:$(`[data-story="${i}"][data-key="text"]`).value}));d.leaders=[...$('leaders').querySelectorAll('[data-leader][data-key="name"]')].map((el,i)=>({name:el.value,role:$(`[data-leader="${i}"][data-key="role"]`).value,image:$(`[data-image="${i}"]`)?.value||''}));d.leaders.forEach((m,i)=>m.image=$(`[data-image="${i}"]`)?.value||'');return d;}
-async function load(){status('saveStatus','جارٍ تحميل البيانات...');const {data,error}=await supabase.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;renderForms(data?.content||defaults);status('saveStatus','تم تحميل البيانات.');}
+async function load(){status('saveStatus','جارٍ تحميل البيانات...');const {data,error}=await supabase.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;renderForms(data?.content||defaults);marqueePosition={x:Number(data?.content?.marqueePosition?.x)||0,y:Number(data?.content?.marqueePosition?.y)||0};status('saveStatus','تم تحميل البيانات.');}
 if(!url||!key||key.includes('PASTE_')){status('loginStatus','قبل الاستخدام: افتح nwa-config.js وأضف Publishable key من Supabase.');$('loginBtn').disabled=true;}else{
   supabase=createClient(url,key);
   supabase.auth.onAuthStateChange(async(event, session)=>{
@@ -93,5 +96,44 @@ $('loginBtn').onclick=async()=>{
 $('logoutBtn').onclick=async()=>{await supabase.auth.signOut();location.reload()};
 $('saveBtn').onclick=async()=>{const btn=$('saveBtn');btn.disabled=true;status('saveStatus','جارٍ حفظ التغييرات...');const {error}=await supabase.from('nwa_content').upsert({id:1,content:collect()},{onConflict:'id'});btn.disabled=false;status('saveStatus',error?'فشل الحفظ: '+error.message:'تم حفظ التغييرات بنجاح. حدّث الصفحة الرئيسية لرؤية التعديلات.');};
 $('reloadBtn').onclick=()=>load().catch(e=>status('saveStatus','تعذر التحميل: '+e.message));
+function attachMarqueeDrag(){
+ const frame=$('admin-site-preview'),doc=frame?.contentDocument,bar=doc?.getElementById('nwa-marquee');
+ if(!bar||bar.dataset.adminDragReady==='1')return;
+ bar.dataset.adminDragReady='1';bar.style.cursor='grab';bar.style.touchAction='none';bar.title='اسحب الشريطين معًا لتحريكهما';
+ const apply=()=>{bar.style.transform='translate3d('+marqueePosition.x+'px,'+marqueePosition.y+'px,0)';};
+ apply();
+ let start=null;
+ bar.addEventListener('pointerdown',e=>{
+  if(e.button!==0&&e.pointerType==='mouse')return;
+  e.preventDefault();start={x:e.clientX,y:e.clientY,baseX:marqueePosition.x,baseY:marqueePosition.y};
+  bar.style.cursor='grabbing';bar.setPointerCapture(e.pointerId);
+ });
+ bar.addEventListener('pointermove',e=>{
+  if(!start)return;
+  marqueePosition={x:Math.round(start.baseX+e.clientX-start.x),y:Math.round(start.baseY+e.clientY-start.y)};
+  apply();
+  const n=$('marqueePositionStatus');if(n)n.textContent='الموضع الحالي: أفقي '+marqueePosition.x+'px، عمودي '+marqueePosition.y+'px — اضغط حفظ لتثبيته.';
+ });
+ const stop=()=>{start=null;bar.style.cursor='grab';};
+ bar.addEventListener('pointerup',stop);bar.addEventListener('pointercancel',stop);bar.addEventListener('lostpointercapture',stop);
+}
+$('admin-site-preview').addEventListener('load',attachMarqueeDrag);
+$('saveMarqueePosition').onclick=async()=>{
+ const btn=$('saveMarqueePosition');btn.disabled=true;
+ try{
+  const content={...collect(),marqueePosition:{x:marqueePosition.x,y:marqueePosition.y}};
+  const {error}=await supabase.from('nwa_content').upsert({id:1,content},{onConflict:'id'});
+  if(error)throw error;
+  current=content;
+  status('marqueePositionStatus','تم حفظ موضع الشريطين. حدّث الموقع العام لرؤية التغيير.');
+ }catch(e){status('marqueePositionStatus','فشل حفظ الموضع: '+e.message);}
+ finally{btn.disabled=false;}
+};
+$('resetMarqueePosition').onclick=()=>{
+ marqueePosition={x:0,y:0};
+ const bar=$('admin-site-preview')?.contentDocument?.getElementById('nwa-marquee');
+ if(bar)bar.style.transform='translate3d(0,0,0)';
+ status('marqueePositionStatus','رجع الشريطين للمكان الأصلي. اضغط حفظ موضع الشريطين لتثبيت ذلك.');
+};
 $('refreshAdminPreview').onclick=()=>{const frame=$('admin-site-preview');const currentUrl=new URL(frame.src,location.href);currentUrl.searchParams.set('adminPreview',String(Date.now()));frame.src=currentUrl.href;};
 </script></body></html>
