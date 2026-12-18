@@ -99,7 +99,7 @@ if(guide){
 }
 document.getElementById("close").addEventListener("click",()=>{
  const target=returnKeys[key];
- location.replace("./games.html?return=categories#game-categories");
+ location.replace("./games.html?return=categories&skipIntro=1#game-categories");
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("close").click()});
 </script>
