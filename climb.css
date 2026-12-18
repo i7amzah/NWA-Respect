@@ -53,3 +53,6 @@ button{font:inherit;cursor:pointer}
 
 /* Desktop-only release: touch controls are intentionally disabled. */
 #touch-controls{display:none!important}
+
+/* Desktop-only multiplayer room credentials */
+.join-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.join-row button{grid-column:1/-1}.join-row input{min-width:0}#room-share{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px;color:#c4cdd4;font-size:12px}#room-share strong{color:#fff;overflow-wrap:anywhere}@media(max-width:520px){.join-row{grid-template-columns:1fr}}
