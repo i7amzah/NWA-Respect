@@ -453,9 +453,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 .ml-mq-group i{display:inline-block;flex:none;width:5px;height:5px;border-radius:50%;background:#aeb5bb;font-size:0;font-style:normal}
 @media(max-width:900px) and (min-width:761px){.ml-mq{width:calc(100% - 190px);margin-right:190px}}
 @media(max-width:760px){.ml-mq{width:100%;margin:0;padding:11px 0}.ml-mq-group{font-size:clamp(1.05rem,4.8vw,1.35rem);gap:18px;padding-right:18px}}
-.ml-mq-track.is-ready{animation:mlMqScroll var(--ml-mq-duration,20s) linear infinite}
+.ml-mq-track.is-ready{animation:mlMqScroll var(--ml-mq-duration,20s) linear infinite!important;animation-play-state:running!important;pointer-events:none;user-select:none}
 @keyframes mlMqScroll{to{transform:translate3d(var(--ml-mq-distance,-400px),0,0)}}
-@media(prefers-reduced-motion:reduce){.ml-mq-track{animation:none!important;transform:none!important}}
+@media(prefers-reduced-motion:reduce){.ml-mq-track.is-ready{animation:mlMqScroll var(--ml-mq-duration,20s) linear infinite!important}}
+.admin-only-platform-link{display:none!important}body.nwa-admin-preview .admin-only-platform-link{display:block!important}
 </style>
 <style id="nwa-community-gallery-style">
 .nwa-community-gallery{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:22px 0}
@@ -494,13 +495,12 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 
 <div class="ml-mq" id="nwa-marquee" aria-label="NWA-RT">
   <div class="ml-mq-track">
-    <div class="ml-mq-group"><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span></div>
+    <div class="ml-mq-group"><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span></div>
   </div>
 </div>
 <script>
 (function(){
-  var SPEED=80,HOVER=0.2;
-  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var SPEED=80;
   document.querySelectorAll(".ml-mq").forEach(function(root){
     var track=root.querySelector(".ml-mq-track");
     var group=track&&track.querySelector(".ml-mq-group");
@@ -521,7 +521,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
       track.style.setProperty("--ml-mq-distance",(-groupWidth)+"px");
       track.style.setProperty("--ml-mq-duration",baseDuration+"s");
       track.style.animationDuration=baseDuration+"s";
-      track.classList.toggle("is-ready",!reduce);
+      track.classList.add("is-ready");
     }
     root.addEventListener("mouseenter",function(){if(baseDuration&&!reduce)track.style.animationDuration=(baseDuration/HOVER)+"s";});
     root.addEventListener("mouseleave",function(){if(baseDuration&&!reduce)track.style.animationDuration=baseDuration+"s";});
@@ -687,7 +687,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
   </article>
 </section>
 <section id="achievements"><div class="section-head"><div class="eyebrow">06 / HIGHLIGHTS</div><h2>الإنجازات</h2><p>إنجازات NWA داخل سيرفر Respect RP.</p></div><div class="features"><article class="feature"><b>7</b><h3>فوز على عصابات كاملة</h3><p>حققت NWA حتى الآن 7 انتصارات على عصابات كاملة.</p></article></div></section>
-<section id="discord"><div class="section-head"><div class="eyebrow">07 / COMMUNITY</div><h2>منصات NWA</h2><p>تابع حسابات NWA الرسمية وتواصل معنا عبر منصاتنا.</p></div><div class="features"><article class="feature"><h3>Discord</h3><p>انضم إلى مجتمع NWA على ديسكورد.</p><a class="btn" href="https://discord.gg/VJnWatANP" target="_blank" rel="noopener noreferrer">دخول سيرفر Discord</a></article><article class="feature"><h3>Twitter / X</h3><p>تابع آخر أخبار وإعلانات NWA على X.</p><a class="btn" href="https://x.com/NWA__RT?s=20" target="_blank" rel="noopener noreferrer">زيارة حساب NWA على X</a></article><article class="feature"><h3>لوحة الإدارة</h3><p>الدخول إلى لوحة إدارة موقع NWA.</p><a class="btn" href="https://i7amzah.github.io/NWA-Respect/admin.html?utm_source" target="_blank" rel="noopener noreferrer">فتح لوحة الإدارة</a></article></div></section>
+<section id="discord"><div class="section-head"><div class="eyebrow">07 / COMMUNITY</div><h2>منصات NWA</h2><p>تابع حسابات NWA الرسمية وتواصل معنا عبر منصاتنا.</p></div><div class="features"><article class="feature"><h3>Discord</h3><p>انضم إلى مجتمع NWA على ديسكورد.</p><a class="btn" href="https://discord.gg/VJnWatANP" target="_blank" rel="noopener noreferrer">دخول سيرفر Discord</a></article><article class="feature"><h3>Twitter / X</h3><p>تابع آخر أخبار وإعلانات NWA على X.</p><a class="btn" href="https://x.com/NWA__RT?s=20" target="_blank" rel="noopener noreferrer">زيارة حساب NWA على X</a></article><article class="feature admin-only-platform-link"><h3>لوحة الإدارة</h3><p>الدخول إلى لوحة إدارة موقع NWA.</p><a class="btn" href="https://i7amzah.github.io/NWA-Respect/?view=admin">فتح لوحة الإدارة</a></article></div></section>
 
 
 <section id="suggestions" class="nwa-suggestions" dir="rtl"><div class="section-head"><div class="eyebrow">08 / YOUR IDEAS</div><h2>عندك اقتراح نضيفه للموقع؟</h2><p>اكتب اقتراحك هون، وخلّينا نطوّر الموقع بأفكارك</p></div><form id="nwa-suggestion-form" class="feature" style="max-width:760px;margin:0 auto"><label for="nwa-suggestion-text" style="display:block;margin-bottom:9px;color:#cbd2d8">اقتراحك</label><textarea id="nwa-suggestion-text" maxlength="1000" minlength="3" required placeholder="اكتب اقتراحك هون..." style="width:100%;min-height:130px;resize:vertical;padding:14px;border:1px solid #59636c;border-radius:8px;background:#0b0e10;color:#fff;font:inherit"></textarea><input id="nwa-suggestion-website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px"><button class="btn" id="nwa-suggestion-submit" type="submit" style="margin-top:14px">إرسال الاقتراح</button><p id="nwa-suggestion-status" role="status" aria-live="polite" style="margin-top:12px"></p></form></section>
