@@ -14,14 +14,14 @@
   <section id="hud" aria-live="polite">
     <div class="hud-top">
       <div class="brand">NWA <span>CLIMB</span></div>
-      <div class="hud-stats"><span id="height">0 m</span><span id="checkpoint">نقطة البداية</span><span id="room-status">فردي</span></div>
+      <div class="hud-stats"><span id="height">0 m</span><span id="checkpoint">نقطة البداية</span><span id="room-status">فردي</span><button id="room-code-hud" type="button" hidden></button><button id="copy-room-hud" type="button" hidden>نسخ الرمز</button></div>
     </div>
     <div id="toast" role="status"></div>
     <div class="hud-bottom">
       <div class="hint" id="desktop-hint">W A S D حركة · Space قفز · Shift ركض · الماوس للكاميرا</div>
       <div class="hud-actions">
         <button id="race-start" type="button" hidden>ابدأ السباق</button>
-        <button id="reset" type="button">إعادة من نقطة الحفظ</button>
+        <button id="reset" type="button">إعادة من نقطة الحفظ</button><button id="reset-start" type="button">إعادة من البداية</button>
         <button id="leave-room" type="button" hidden>الخروج من الغرفة</button>
       </div>
     </div>
