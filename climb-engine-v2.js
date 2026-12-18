@@ -308,7 +308,6 @@ async function ensureMultiplayerSocket(){
       multiplayerSocket.on("player-state",applyRemoteState);
       multiplayerSocket.on("race-start",onRaceStart);
       multiplayerSocket.on("player-finish",onFinish);
-      multiplayerSocket.on("chat-message",appendChatMessage);
       multiplayerSocket.on("host-changed",p=>{isHost=p.hostId===multiplayerSocket.id;syncHostPanel();});
       multiplayerSocket.on("room-settings",p=>{streamerMode=!!p.streamerMode;preventPush=p.preventPush!==false;syncHostSettings();});
       multiplayerSocket.on("host-action-ok",p=>{if(p.action==="password-changed")showToast("تم تغيير كلمة مرور الغرفة.");});
@@ -337,7 +336,7 @@ async function connectRoom(name,password,host){
   const data=result.data||{};isHost=!!data.isHost;
   for(const p of data.players||[])if(p.id!==multiplayerSocket.id)applyRemoteState({...p,x:0,y:0,z:0});
   roomStatus.textContent="غرفة "+name;raceStartButton.hidden=!isHost;$("#leave-room").hidden=false;
-  $("#host-panel").hidden=!isHost;$("#chat-panel").hidden=false;syncHostPanel();streamerMode=false;preventPush=true;syncHostSettings();$("#room-code-hud").hidden=true;$("#copy-room-hud").hidden=true;
+  $("#host-panel").hidden=!isHost;syncHostPanel();streamerMode=false;preventPush=true;syncHostSettings();$("#room-code-hud").hidden=true;$("#copy-room-hud").hidden=true;
   $("#room-share").hidden=!isHost;$("#room-code-display").textContent=name;
   lobby.hidden=true;renderRaceList();showToast(host?"تم إنشاء الغرفة الخاصة. شارك الاسم وكلمة المرور مع أصدقائك.":"دخلت الغرفة بنجاح.");
   return true;
@@ -359,7 +358,7 @@ async function joinRoom(){
 function soloPlay(){
   playerName=(nameInput.value.trim()||"لاعب NWA").slice(0,18);
   try{localStorage.setItem(PLAYER_NAME_KEY,playerName);}catch{}
-  roomCode="";isHost=false;roomStatus.textContent="فردي";lobby.hidden=true;racePanel.hidden=true;$("#host-panel").hidden=true;$("#chat-panel").hidden=true;raceStartButton.hidden=true;showToast("بدأت المغامرة الفردية.");
+  roomCode="";isHost=false;roomStatus.textContent="فردي";lobby.hidden=true;racePanel.hidden=true;$("#host-panel").hidden=true;raceStartButton.hidden=true;showToast("بدأت المغامرة الفردية.");
 }
 function startRace(){
   if(!multiplayerSocket||!roomCode||!isHost)return;
@@ -373,7 +372,7 @@ async function leaveRoom(show=true){
   if(multiplayerSocket&&roomCode)multiplayerSocket.emit("leave-room");
   for(const id of Array.from(remotePlayers.keys()))removeRemote(id);
   roomCode="";roomPassword="";isHost=false;raceStartAt=0;raceStarted=false;finishTime=null;finishers.clear();
-  roomStatus.textContent="فردي";raceStartButton.hidden=true;$("#leave-room").hidden=true;$("#host-panel").hidden=true;$("#chat-panel").hidden=true;$("#room-code-hud").hidden=true;$("#copy-room-hud").hidden=true;racePanel.hidden=true;$("#room-share").hidden=true;
+  roomStatus.textContent="فردي";raceStartButton.hidden=true;$("#leave-room").hidden=true;$("#host-panel").hidden=true;$("#room-code-hud").hidden=true;$("#copy-room-hud").hidden=true;racePanel.hidden=true;$("#room-share").hidden=true;
   if(show){lobby.hidden=false;setLobbyError("غادرت الغرفة. يمكنك إنشاء غرفة جديدة أو اللعب منفرداً.");}
 }
 function updateOnline(dt){
@@ -396,13 +395,11 @@ function bindLobby(){
   
   $("#change-room-password").addEventListener("click",()=>{const password=prompt("اكتب كلمة المرور الجديدة (8 أحرف على الأقل):");if(password===null)return;if(password.length<8){showToast("كلمة المرور يجب أن تكون 8 أحرف على الأقل.");return;}multiplayerSocket?.emit("change-room-password",{password});});
   $("#close-room").addEventListener("click",()=>{if(confirm("هل تريد إغلاق الغرفة وإخراج جميع اللاعبين؟"))multiplayerSocket?.emit("close-room");});
-  $("#chat-form").addEventListener("submit",e=>{e.preventDefault();const input=$("#chat-input"),text=input.value.trim();if(!text||!roomCode)return;multiplayerSocket?.emit("chat-message",{text});input.value="";});
   $("#copy-room-hud").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(roomCode);showToast("اسم الغرفة: "+roomCode);}catch{showToast("اسم الغرفة: "+roomCode);}});
   raceStartButton.addEventListener("click",startRace);
 }
 function onRaceStart(payload){raceStartAt=Number(payload?.startedAt)||Date.now()+4000;raceStarted=false;finishTime=null;finishers.clear();showToast("السباق يبدأ بعد لحظات!");}
 function onFinish(payload){if(!payload?.id)return;const time=Number(payload.time)||Date.now();finishers.set(payload.id,{id:payload.id,name:payload.name||"لاعب",time});if(payload.id===multiplayerSocket?.id)finishTime=time;const remote=remotePlayers.get(payload.id);if(remote)remote.finishedAt=time;renderRaceList();showToast((payload.name||"لاعب")+" وصل إلى القمة!");}
-function appendChatMessage(message){const box=$("#chat-messages");if(!box)return;const line=document.createElement("p"),name=document.createElement("strong"),body=document.createElement("span");name.textContent=(message.name||"لاعب")+": ";body.textContent=message.text||"";line.append(name,body);box.appendChild(line);while(box.children.length>60)box.firstElementChild.remove();box.scrollTop=box.scrollHeight;}
 function syncHostSettings(){const a=$("#streamer-mode");if(a)a.checked=streamerMode;}
 function syncHostPanel(){const panel=$("#host-panel");panel.hidden=!roomCode||!isHost;raceStartButton.hidden=!roomCode||!isHost;if(!panel.hidden)renderHostPlayers();}
 function renderHostPlayers(){const list=$("#host-player-list");if(!list)return;list.replaceChildren();const players=[{id:multiplayerSocket?.id,name:playerName},...Array.from(remotePlayers,([id,p])=>({id,name:p.name}))];for(const p of players){const row=document.createElement("div");row.className="host-player-row";const label=document.createElement("span");label.textContent=p.name||"لاعب";row.append(label);if(p.id&&p.id!==multiplayerSocket?.id){for(const action of ["kick-player","ban-player"]){const btn=document.createElement("button");btn.type="button";btn.textContent=action==="kick-player"?"طرد":"حظر";btn.addEventListener("click",()=>{if(confirm(action==="kick-player"?"طرد هذا اللاعب؟":"حظر هذا اللاعب من الغرفة؟"))multiplayerSocket.emit(action,{playerId:p.id});});row.append(btn);}}list.append(row);}}
