@@ -447,21 +447,13 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 </style>
 <style id="nwa-marquee-style">
 /* NWA centered synchronized diagonal marquee */
-.nwa-marquee{position:relative;z-index:8;width:calc(100% - 228px);height:96px;margin:0 228px 0 0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:8px 0;background:transparent;isolation:isolate}
-.nwa-marquee-band{width:calc(100% + 64px);flex:0 0 auto;margin:0 0 0 -32px;overflow:hidden;transform:rotate(-2deg);border-top:1px solid #ffffff20;border-bottom:1px solid #ffffff20;backface-visibility:hidden}
-.nwa-marquee-band.is-silver{background:linear-gradient(90deg,#252b30,#111519);color:#f0f3f5;box-shadow:0 5px 18px #0008;transform:rotate(-2deg)}
-.nwa-marquee-band.is-dark{background:linear-gradient(90deg,#111519,#030405);color:#e1e5e8;margin-top:-2px;transform:translateY(-3px) rotate(1deg)}
-.nwa-marquee-track{display:flex;width:max-content;min-width:200%;animation:nwaMarqueeTogether 32s linear infinite;will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden}
-.nwa-marquee-track.is-reverse{animation-name:nwaMarqueeOpposite}
-.nwa-marquee-group{display:flex;flex:0 0 auto;align-items:center;gap:25px;padding:10px 13px;white-space:nowrap;font:900 11px/1.5 Arial,sans-serif;letter-spacing:2.1px}
-.nwa-marquee-group i{display:block;flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.8}
-@keyframes nwaMarqueeTogether{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
-@keyframes nwaMarqueeOpposite{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
-body[data-nwa-theme="silver"] .nwa-marquee-band.is-silver{background:linear-gradient(90deg,#252b30,#111519);color:#f0f3f5}
-body[data-nwa-theme="silver"] .nwa-marquee-band.is-dark{background:linear-gradient(90deg,#111519,#030405);color:#e1e5e8}
-@media(max-width:900px) and (min-width:761px){.nwa-marquee{width:calc(100% - 190px);margin:0 190px 0 0}}
-@media(max-width:760px){.nwa-marquee{width:100%;height:84px;margin:0;padding:7px 0}.nwa-marquee-band{width:calc(100% + 38px);margin-left:-19px}.nwa-marquee-group{gap:18px;padding:9px 10px;font-size:9px;letter-spacing:1.4px}.nwa-marquee-group i{width:6px;height:6px;flex-basis:6px}}
-@media(prefers-reduced-motion:reduce){.nwa-marquee-track{animation:none!important}}
+.ml-mq{--ml-mq-gap:28px;position:relative;z-index:8;width:calc(100% - 228px);margin:0 228px 0 0;overflow:hidden;padding:15px 0;background:linear-gradient(100deg,#090a0b 0%,#343a40 48%,#111416 100%);color:#f2f4f5;border-top:1px solid #aeb5bb55;border-bottom:1px solid #aeb5bb55;isolation:isolate}
+.ml-mq-track{display:flex;width:max-content;will-change:transform}
+.ml-mq-group{display:flex;flex:none;align-items:center;gap:var(--ml-mq-gap);padding-right:var(--ml-mq-gap);font:800 clamp(1.75rem,1rem + 3vw,3rem)/1 system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.ml-mq-group i{color:#aeb5bb;font-style:normal;font-size:.6em}
+@media(max-width:900px) and (min-width:761px){.ml-mq{width:calc(100% - 190px);margin-right:190px}}
+@media(max-width:760px){.ml-mq{width:100%;margin:0;padding:13px 0}.ml-mq-group{font-size:clamp(1.5rem,7vw,2.1rem);gap:20px;padding-right:20px}}
+@media(prefers-reduced-motion:reduce){.ml-mq-track{transform:none!important}}
 </style>
 </head>
 <body>
@@ -476,20 +468,45 @@ body[data-nwa-theme="silver"] .nwa-marquee-band.is-dark{background:linear-gradie
   </div>
 </div>
 
-<div class="nwa-marquee" id="nwa-marquee" aria-label="NWA announcements">
-  <div class="nwa-marquee-band is-silver">
-    <div class="nwa-marquee-track">
-      <div class="nwa-marquee-group"><span>WELCOME TO NWA RESPECT RP</span><i></i><span>NWA • RESPECT • LOYALTY</span><i></i><span>THE STORY NEVER ENDS</span><i></i><span>OFFICIAL NWA COMMUNITY</span><i></i></div>
-      <div class="nwa-marquee-group" aria-hidden="true"><span>WELCOME TO NWA RESPECT RP</span><i></i><span>NWA • RESPECT • LOYALTY</span><i></i><span>THE STORY NEVER ENDS</span><i></i><span>OFFICIAL NWA COMMUNITY</span><i></i></div>
-    </div>
-  </div>
-  <div class="nwa-marquee-band is-dark">
-    <div class="nwa-marquee-track is-reverse">
-      <div class="nwa-marquee-group"><span>RESPECT ROLEPLAY • FIVEM</span><i></i><span>BUILT ON LOYALTY</span><i></i><span>ONE NAME • ONE STORY</span><i></i><span>NWA.RT</span><i></i></div>
-      <div class="nwa-marquee-group" aria-hidden="true"><span>RESPECT ROLEPLAY • FIVEM</span><i></i><span>BUILT ON LOYALTY</span><i></i><span>ONE NAME • ONE STORY</span><i></i><span>NWA.RT</span><i></i></div>
-    </div>
+<div class="ml-mq" id="nwa-marquee" aria-label="NWA-RT">
+  <div class="ml-mq-track">
+    <div class="ml-mq-group"><span>NWA-RT</span><i>✦</i><span>NWA-RT</span><i>✦</i><span>NWA-RT</span><i>✦</i><span>NWA-RT</span><i>✦</i></div>
   </div>
 </div>
+<script>
+(function(){
+  var SPEED=80,HOVER=0.2;
+  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll(".ml-mq").forEach(function(root){
+    var track=root.querySelector(".ml-mq-track");
+    var group=track.querySelector(".ml-mq-group");
+    var anim=null;
+    function build(){
+      track.querySelectorAll(".ml-mq-clone").forEach(function(c){c.remove();});
+      var gw=group.getBoundingClientRect().width;
+      if(!gw)return;
+      var need=Math.ceil(root.clientWidth/gw)+1;
+      for(var i=1;i<need;i++){
+        var c=group.cloneNode(true);
+        c.classList.add("ml-mq-clone");
+        c.setAttribute("aria-hidden","true");
+        track.appendChild(c);
+      }
+      if(anim)anim.cancel();
+      if(reduce)return;
+      anim=track.animate(
+        [{transform:"translateX(0)"},{transform:"translateX("+(-gw)+"px)"}],
+        {duration:(gw/SPEED)*1000,iterations:Infinity}
+      );
+    }
+    root.addEventListener("mouseenter",function(){if(anim)anim.updatePlaybackRate(HOVER);});
+    root.addEventListener("mouseleave",function(){if(anim)anim.updatePlaybackRate(1);});
+    if("ResizeObserver" in window)new ResizeObserver(build).observe(root);
+    else window.addEventListener("resize",build);
+    build();
+  });
+})();
+</script>
 <nav><div class="brand">NWA<span>.RT</span></div><button class="menu" id="nwa-menu-toggle" type="button" aria-expanded="false" aria-controls="nwa-mobile-links">القائمة</button>
 <div class="links" id="nwa-mobile-links"><button class="nav-menu-close" id="nwa-menu-close" type="button" aria-label="إغلاق القائمة">✕ إغلاق القائمة</button><div class="nav-group" data-nav-category-index="3"><a class="nav-group-title nav-group-title-link" href="#home">الرئيسية</a></div><div class="nav-group" data-nav-category-index="4"><a class="nav-group-title nav-group-title-link" href="#about">من نحن</a></div><div class="nav-group" data-nav-category-index="5"><a class="nav-group-title nav-group-title-link" href="#history">الحكاية</a></div><div class="nav-group" data-nav-category-index="6"><a class="nav-group-title nav-group-title-link" href="#leaders">القيادة</a></div><div class="nav-group" data-nav-category-index="7"><a class="nav-group-title nav-group-title-link" href="#members">قائمة الأعضاء</a></div><div class="nav-group" data-nav-category-index="8"><a class="nav-group-title nav-group-title-link" href="#kick-channels">قنوات Kick</a></div><div class="nav-group" data-nav-category-index="9"><a class="nav-group-title nav-group-title-link" href="#gallery">معرض الذكريات</a></div><div class="nav-group archive-group" data-nav-category-index="0"><a class="nav-group-title nav-group-title-link" href="#timeline">أرشيف NWA</a></div><div class="nav-group" data-nav-category-index="13"><a class="nav-group-title nav-group-title-link" href="#games-hub">ساحة الألعاب</a></div><div class="nav-group" data-nav-category-index="10"><a class="nav-group-title nav-group-title-link" href="#achievements">الإنجازات</a></div><div class="nav-group" data-nav-category-index="2"><a class="nav-group-title nav-group-title-link" href="#discord">منصات NWA</a></div><div class="nav-group" data-nav-category-index="11"><a class="nav-group-title nav-group-title-link" href="#suggestions">اقتراحات</a></div><div class="nav-scrollbar" aria-label="شريط تمرير قائمة الأقسام"><div class="nav-scrollbar-thumb"></div></div></div></nav>
 <header class="hero" id="home"><div class="hero-inner">
