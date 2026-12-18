@@ -19,6 +19,12 @@
 <div class="panel"><h2>الصور والشعار</h2><p class="hint">حالياً ضع رابط صورة مباشر يبدأ بـ https:// لكل صورة. لا ترفع مفاتيح أو ملفات خاصة هنا.</p><div class="field"><label>رابط شعار/صورة الواجهة (اختياري)</label><input id="heroImage" type="url" placeholder="https://..."></div><div class="grid" id="leaderImages"></div></div>
 <div class="panel"><div class="row"><button id="saveBtn">حفظ التغييرات</button><button class="secondary" id="reloadBtn">إعادة تحميل البيانات</button></div><div id="saveStatus" class="status"></div></div>
 
+<div class="panel" id="nwa-gallery-moderation">
+  <div class="row" style="justify-content:space-between;align-items:center"><h2>صور NWA المرسلة</h2><button class="secondary" id="refreshGallerySubmissions" type="button">تحديث الطلبات</button></div>
+  <p class="hint">الصور الجديدة تبقى قيد المراجعة ولا تظهر للزوار إلا بعد الموافقة عليها.</p>
+  <div id="galleryPendingStatus" class="status">جارٍ تحميل الصور...</div>
+  <div id="galleryPendingList" style="display:flex;flex-wrap:wrap;gap:14px;margin-top:12px"></div>
+</div>
 <div class="panel" id="sitePreviewPanel">
   <div class="row" style="justify-content:space-between">
     <h2>معاينة نسخة الأدمن للموقع</h2>
@@ -59,7 +65,50 @@ $('leaders').innerHTML=(d.leaders||[]).map((m,i)=>`<div><div class="field"><labe
 $('leaders').querySelectorAll('[data-leader]').forEach(el=>{const m=d.leaders[+el.dataset.leader]||{};el.value=m[el.dataset.key]||''});
 $('leaderImages').innerHTML=(d.leaders||[]).map((m,i)=>`<div class="field"><label>رابط صورة ${m.name||'القائد '+(i+1)}</label><input data-image="${i}" type="url" value=""></div>`).join('');$('leaderImages').querySelectorAll('[data-image]').forEach(el=>el.value=d.leaders[+el.dataset.image]?.image||'');}
 function collect(){const d={...current,about:$('about').value,historyIntro:$('historyIntro').value,wins:Number($('wins').value)||0,achievementTitle:$('achievementTitle').value,achievementText:$('achievementText').value,heroImage:$('heroImage').value};d.stories=[...$('stories').querySelectorAll('[data-story][data-key="title"]')].map((el,i)=>({tag:$(`[data-story="${i}"][data-key="tag"]`).value,title:el.value,text:$(`[data-story="${i}"][data-key="text"]`).value}));d.leaders=[...$('leaders').querySelectorAll('[data-leader][data-key="name"]')].map((el,i)=>({name:el.value,role:$(`[data-leader="${i}"][data-key="role"]`).value,image:$(`[data-image="${i}"]`)?.value||''}));d.leaders.forEach((m,i)=>m.image=$(`[data-image="${i}"]`)?.value||'');return d;}
-async function load(){status('saveStatus','جارٍ تحميل البيانات...');const {data,error}=await supabase.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;renderForms(data?.content||defaults);marqueePosition={x:Number(data?.content?.marqueePosition?.x)||0,y:Number(data?.content?.marqueePosition?.y)||0};syncMarqueeControls();status('saveStatus','تم تحميل البيانات.');attachMarqueeDrag();}
+async function load(){status('saveStatus','جارٍ تحميل البيانات...');const {data,error}=await supabase.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;renderForms(data?.content||defaults);marqueePosition={x:Number(data?.content?.marqueePosition?.x)||0,y:Number(data?.content?.marqueePosition?.y)||0};syncMarqueeControls();status('saveStatus','تم تحميل البيانات.');attachMarqueeDrag();await loadGallerySubmissions();}
+
+async function loadGallerySubmissions(){
+  const list=$('galleryPendingList'),state=$('galleryPendingStatus');
+  if(!list||!state||!supabase)return;
+  state.textContent='جارٍ تحميل الصور المرسلة...';list.replaceChildren();
+  const {data,error}=await supabase.from('nwa_gallery_submissions').select('id,object_path,created_at').eq('status','pending').order('created_at',{ascending:true});
+  if(error){state.textContent='تعذر تحميل الطلبات: '+error.message;return;}
+  if(!data?.length){state.textContent='لا توجد صور بانتظار المراجعة.';return;}
+  state.textContent='عدد الصور بانتظار المراجعة: '+data.length;
+  for(const item of data){
+    const {data:signed,error:signedError}=await supabase.storage.from('nwa-gallery-pending').createSignedUrl(item.object_path,600);
+    const card=document.createElement('article');card.style.cssText='width:220px;padding:10px;border:1px solid #505861;border-radius:10px;background:#090b0d';
+    if(!signedError&&signed?.signedUrl){
+      const img=document.createElement('img');img.src=signed.signedUrl;img.alt='صورة بانتظار الموافقة';img.style.cssText='width:200px;height:200px;object-fit:cover;border-radius:7px;display:block';card.append(img);
+    }else{
+      const fail=document.createElement('div');fail.textContent='تعذر عرض الصورة';fail.style.cssText='width:200px;height:200px;display:grid;place-items:center;background:#222;color:#ddd';card.append(fail);
+    }
+    const date=document.createElement('p');date.textContent=new Date(item.created_at).toLocaleString('ar-JO');date.style.cssText='font-size:11px;color:#aeb7bf';card.append(date);
+    const actions=document.createElement('div');actions.style.cssText='display:flex;gap:7px;flex-wrap:wrap';
+    const approve=document.createElement('button');approve.type='button';approve.textContent='موافقة ونشر';approve.style.cssText='flex:1;min-width:100px';
+    const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='حذف';remove.style.cssText='flex:1;min-width:70px';
+    approve.addEventListener('click',async()=>{
+      approve.disabled=true;remove.disabled=true;state.textContent='جارٍ نشر الصورة...';
+      const {error:copyError}=await supabase.storage.from('nwa-gallery-pending').copy(item.object_path,item.object_path,{destinationBucket:'nwa-gallery-approved'});
+      if(copyError){state.textContent='تعذر نشر الصورة: '+copyError.message;approve.disabled=false;remove.disabled=false;return;}
+      const {error:updateError}=await supabase.from('nwa_gallery_submissions').update({status:'approved',public_path:item.object_path,approved_at:new Date().toISOString()}).eq('id',item.id);
+      if(updateError){await supabase.storage.from('nwa-gallery-approved').remove([item.object_path]);state.textContent='تعذر حفظ الموافقة: '+updateError.message;approve.disabled=false;remove.disabled=false;return;}
+      await supabase.storage.from('nwa-gallery-pending').remove([item.object_path]);
+      await loadGallerySubmissions();
+    });
+    remove.addEventListener('click',async()=>{
+      approve.disabled=true;remove.disabled=true;state.textContent='جارٍ حذف الصورة...';
+      const {error:storageError}=await supabase.storage.from('nwa-gallery-pending').remove([item.object_path]);
+      if(storageError){state.textContent='تعذر حذف الملف: '+storageError.message;approve.disabled=false;remove.disabled=false;return;}
+      const {error:rowError}=await supabase.from('nwa_gallery_submissions').delete().eq('id',item.id);
+      if(rowError){state.textContent='تعذر حذف الطلب: '+rowError.message;return;}
+      await loadGallerySubmissions();
+    });
+    actions.append(approve,remove);card.append(actions);list.append(card);
+  }
+}
+$('refreshGallerySubmissions')?.addEventListener('click',()=>loadGallerySubmissions());
+
 if(!url||!key||key.includes('PASTE_')){status('loginStatus','قبل الاستخدام: افتح nwa-config.js وأضف Publishable key من Supabase.');$('loginBtn').disabled=true;}else{
   supabase=createClient(url,key);
   supabase.auth.onAuthStateChange(async(event, session)=>{
