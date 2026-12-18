@@ -12,7 +12,6 @@
 <section id="login" class="panel"><h1>تسجيل دخول الإدارة</h1><p>هذه الصفحة مخصصة لإدارة موقع NWA. سجّل الدخول بالحساب الذي أنشأته في Supabase.</p><div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><button id="loginBtn">تسجيل الدخول</button><div id="loginStatus" class="status"></div></section>
 <section id="editor" class="hidden">
 <div class="panel"><div class="row" style="justify-content:space-between"><h1>لوحة تحكم NWA</h1><button class="secondary" id="logoutBtn">تسجيل الخروج</button></div><p>عدّل البيانات ثم اضغط حفظ. التغييرات تُحفظ في قاعدة بيانات Supabase وتظهر في الموقع الرئيسي.</p></div>
-<div class="panel"><h2>NWA CLIMB — تجربة اللعبة</h2><p>افتح اللعبة من لوحة الإدارة لتجربة التسلق وفحص الأداء والتقطيع. التجربة مخصصة للكمبيوتر أو اللابتوب.</p><div class="row"><a class="link" href="./climb.html?v=20261218-3" target="_blank" rel="noopener">تشغيل NWA CLIMB</a></div></div>
 <div class="panel"><h2>من نحن</h2><div class="field"><label>نبذة العصابة</label><textarea id="about"></textarea></div></div>
 <div class="panel"><h2>حكاية NWA</h2><div class="field"><label>مقدمة الحكاية</label><textarea id="historyIntro"></textarea></div><div class="grid" id="stories"></div></div>
 <div class="panel"><h2>القيادة</h2><div class="grid" id="leaders"></div></div>
@@ -33,9 +32,14 @@
     <a class="link" href="./" target="_blank" rel="noopener">فتح الموقع بنافذة مستقلة</a>
   </div>
   <iframe id="admin-site-preview" name="adminSitePreview" src="./?adminPreview=1" title="معاينة الموقع العام داخل لوحة الأدمن" loading="lazy" style="display:block;width:100%;height:min(78vh,850px);min-height:520px;border:1px solid #454c53;border-radius:12px;background:#08090a"></iframe>
-  <p class="hint">حرّك الشريطين معًا: اسحب أي جزء من الشريط داخل المعاينة، ثم اضغط «حفظ موضع الشريطين». التغيير يظهر على الموقع العام.</p>
-  <div class="row"><button id="saveMarqueePosition" type="button">حفظ موضع الشريطين</button><button class="secondary" id="resetMarqueePosition" type="button">إرجاع للمكان الأصلي</button></div>
-  <div id="marqueePositionStatus" class="status">اسحب الشريطين من داخل المعاينة لتحريكهما معًا.</div>
+  <div style="border:1px solid #454c53;border-radius:10px;padding:14px;margin:14px 0;background:#090b0c">
+    <h2 style="margin:0 0 8px">تحريك الشريطين معًا</h2>
+    <p class="hint">استخدم المؤشرين لتحريك الشريطين أفقيًا وعموديًا، وستشاهد التغيير مباشرة داخل المعاينة.</p>
+    <div class="field"><label for="marqueeX">تحريك أفقي: <span id="marqueeXValue">0</span> px</label><input id="marqueeX" type="range" min="-500" max="500" step="1" value="0"></div>
+    <div class="field"><label for="marqueeY">تحريك عمودي: <span id="marqueeYValue">0</span> px</label><input id="marqueeY" type="range" min="-300" max="300" step="1" value="0"></div>
+    <div class="row"><button id="saveMarqueePosition" type="button">حفظ موضع الشريطين</button><button class="secondary" id="resetMarqueePosition" type="button">إرجاع للمكان الأصلي</button></div>
+    <div id="marqueePositionStatus" class="status">حرّك المؤشرين بالأعلى، ثم احفظ الموضع.</div>
+  </div>
 </div>
 </section></main>
 <script src="./nwa-config.js"></script>
@@ -55,7 +59,7 @@ $('leaders').innerHTML=(d.leaders||[]).map((m,i)=>`<div><div class="field"><labe
 $('leaders').querySelectorAll('[data-leader]').forEach(el=>{const m=d.leaders[+el.dataset.leader]||{};el.value=m[el.dataset.key]||''});
 $('leaderImages').innerHTML=(d.leaders||[]).map((m,i)=>`<div class="field"><label>رابط صورة ${m.name||'القائد '+(i+1)}</label><input data-image="${i}" type="url" value=""></div>`).join('');$('leaderImages').querySelectorAll('[data-image]').forEach(el=>el.value=d.leaders[+el.dataset.image]?.image||'');}
 function collect(){const d={...current,about:$('about').value,historyIntro:$('historyIntro').value,wins:Number($('wins').value)||0,achievementTitle:$('achievementTitle').value,achievementText:$('achievementText').value,heroImage:$('heroImage').value};d.stories=[...$('stories').querySelectorAll('[data-story][data-key="title"]')].map((el,i)=>({tag:$(`[data-story="${i}"][data-key="tag"]`).value,title:el.value,text:$(`[data-story="${i}"][data-key="text"]`).value}));d.leaders=[...$('leaders').querySelectorAll('[data-leader][data-key="name"]')].map((el,i)=>({name:el.value,role:$(`[data-leader="${i}"][data-key="role"]`).value,image:$(`[data-image="${i}"]`)?.value||''}));d.leaders.forEach((m,i)=>m.image=$(`[data-image="${i}"]`)?.value||'');return d;}
-async function load(){status('saveStatus','جارٍ تحميل البيانات...');const {data,error}=await supabase.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;renderForms(data?.content||defaults);marqueePosition={x:Number(data?.content?.marqueePosition?.x)||0,y:Number(data?.content?.marqueePosition?.y)||0};status('saveStatus','تم تحميل البيانات.');attachMarqueeDrag();}
+async function load(){status('saveStatus','جارٍ تحميل البيانات...');const {data,error}=await supabase.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;renderForms(data?.content||defaults);marqueePosition={x:Number(data?.content?.marqueePosition?.x)||0,y:Number(data?.content?.marqueePosition?.y)||0};syncMarqueeControls();status('saveStatus','تم تحميل البيانات.');attachMarqueeDrag();}
 if(!url||!key||key.includes('PASTE_')){status('loginStatus','قبل الاستخدام: افتح nwa-config.js وأضف Publishable key من Supabase.');$('loginBtn').disabled=true;}else{
   supabase=createClient(url,key);
   supabase.auth.onAuthStateChange(async(event, session)=>{
@@ -96,11 +100,23 @@ $('loginBtn').onclick=async()=>{
 $('logoutBtn').onclick=async()=>{await supabase.auth.signOut();location.reload()};
 $('saveBtn').onclick=async()=>{const btn=$('saveBtn');btn.disabled=true;status('saveStatus','جارٍ حفظ التغييرات...');const {error}=await supabase.from('nwa_content').upsert({id:1,content:collect()},{onConflict:'id'});btn.disabled=false;status('saveStatus',error?'فشل الحفظ: '+error.message:'تم حفظ التغييرات بنجاح. حدّث الصفحة الرئيسية لرؤية التعديلات.');};
 $('reloadBtn').onclick=()=>load().catch(e=>status('saveStatus','تعذر التحميل: '+e.message));
+function applyMarqueePosition(){
+ const frame=$('admin-site-preview'),bar=frame?.contentDocument?.getElementById('nwa-marquee');
+ if(bar)bar.style.transform='translate3d('+marqueePosition.x+'px,'+marqueePosition.y+'px,0)';
+ $('marqueeXValue').textContent=String(marqueePosition.x);$('marqueeYValue').textContent=String(marqueePosition.y);
+}
+function syncMarqueeControls(){
+ $('marqueeX').value=String(Math.max(-500,Math.min(500,marqueePosition.x)));
+ $('marqueeY').value=String(Math.max(-300,Math.min(300,marqueePosition.y)));
+ applyMarqueePosition();
+}
+$('marqueeX').addEventListener('input',e=>{marqueePosition.x=Number(e.target.value);applyMarqueePosition();});
+$('marqueeY').addEventListener('input',e=>{marqueePosition.y=Number(e.target.value);applyMarqueePosition();});
 function attachMarqueeDrag(){
  const frame=$('admin-site-preview'),doc=frame?.contentDocument,bar=doc?.getElementById('nwa-marquee');
  if(!bar||bar.dataset.adminDragReady==='1')return;
  bar.dataset.adminDragReady='1';bar.style.cursor='grab';bar.style.touchAction='none';bar.title='اسحب الشريطين معًا لتحريكهما';
- const apply=()=>{bar.style.transform='translate3d('+marqueePosition.x+'px,'+marqueePosition.y+'px,0)';};
+ const apply=()=>{bar.style.transform='translate3d('+marqueePosition.x+'px,'+marqueePosition.y+'px,0)';syncMarqueeControls();};
  apply();
  let start=null;
  bar.addEventListener('pointerdown',e=>{
@@ -110,7 +126,7 @@ function attachMarqueeDrag(){
  });
  bar.addEventListener('pointermove',e=>{
   if(!start)return;
-  marqueePosition={x:Math.round(start.baseX+e.clientX-start.x),y:Math.round(start.baseY+e.clientY-start.y)};
+  marqueePosition={x:Math.max(-500,Math.min(500,Math.round(start.baseX+e.clientX-start.x))),y:Math.max(-300,Math.min(300,Math.round(start.baseY+e.clientY-start.y)))};
   apply();
   const n=$('marqueePositionStatus');if(n)n.textContent='الموضع الحالي: أفقي '+marqueePosition.x+'px، عمودي '+marqueePosition.y+'px — اضغط حفظ لتثبيته.';
  });
@@ -130,9 +146,7 @@ $('saveMarqueePosition').onclick=async()=>{
  finally{btn.disabled=false;}
 };
 $('resetMarqueePosition').onclick=()=>{
- marqueePosition={x:0,y:0};
- const bar=$('admin-site-preview')?.contentDocument?.getElementById('nwa-marquee');
- if(bar)bar.style.transform='translate3d(0,0,0)';
+ marqueePosition={x:0,y:0};syncMarqueeControls();
  status('marqueePositionStatus','رجع الشريطين للمكان الأصلي. اضغط حفظ موضع الشريطين لتثبيت ذلك.');
 };
 $('refreshAdminPreview').onclick=()=>{const frame=$('admin-site-preview');const currentUrl=new URL(frame.src,location.href);currentUrl.searchParams.set('adminPreview',String(Date.now()));frame.src=currentUrl.href;};
