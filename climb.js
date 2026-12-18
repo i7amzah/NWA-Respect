@@ -1,6 +1,14 @@
 
+window.dispatchEvent(new Event("nwa:climb-boot-started"));
 let THREE;
 const $ = (s) => document.querySelector(s);
+function withTimeout(promise,milliseconds,label){
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" — انتهت مهلة الانتظار.")),milliseconds);})
+  ]).finally(()=>clearTimeout(timer));
+}
 const canvas=$("#game-canvas"), errorPanel=$("#error-panel"), toastEl=$("#toast");
 function reportLoadingProgress(value){window.__nwaLoadingProgress=value;document.getElementById("climb-loading-frame")?.contentWindow?.postMessage({type:"nwa:climb-progress",value},"*");}
 reportLoadingProgress(8);
@@ -21,9 +29,9 @@ const PLAYER_RADIUS=.34,PLAYER_HEIGHT=1.72,GRAVITY=18.5,JUMP_SPEED=9.3,WORLD_LIM
 const PLAYER_ID_KEY="nwa-climb-player-id",PLAYER_NAME_KEY="nwa-climb-player-name";
 try{playerId=localStorage.getItem(PLAYER_ID_KEY)||crypto.randomUUID();localStorage.setItem(PLAYER_ID_KEY,playerId);}catch{playerId=crypto.randomUUID();}
 try{const saved=localStorage.getItem(PLAYER_NAME_KEY);if(saved)nameInput.value=saved;}catch{}
-async function initializeSupabase(){if(supabase)return true;if(!SUPABASE_URL||!SUPABASE_KEY)return false;try{const mod=await import("https://esm.sh/@supabase/supabase-js@2.119.2");supabase=mod.createClient(SUPABASE_URL,SUPABASE_KEY,{realtime:{params:{eventsPerSecond:24}}});return true;}catch(e){console.warn("Supabase initialization failed",e);lobbyMessage.textContent="تعذر الاتصال بخدمة التحقق من حساب الإدارة.";return false;}}
+async function initializeSupabase(){if(supabase)return true;if(!SUPABASE_URL||!SUPABASE_KEY)return false;try{const mod=await withTimeout(import("https://esm.sh/@supabase/supabase-js@2.119.2"),12000,"تحميل خدمة تسجيل الدخول");supabase=mod.createClient(SUPABASE_URL,SUPABASE_KEY,{realtime:{params:{eventsPerSecond:24}}});return true;}catch(e){console.warn("Supabase initialization failed",e);lobbyMessage.textContent="تعذر الاتصال بخدمة التحقق من حساب الإدارة.";return false;}}
 const NWA_ADMIN_USER_IDS=new Set(["355c4ab3-3b7e-4d31-a0a4-5dcea8ef8d2c","6db0bfa9-9602-415f-b0da-4bee548b6976"]);
-async function authorizeAdmin(){if(!await initializeSupabase())return false;try{const {data,error}=await supabase.auth.getSession();return !error&&!!data.session?.user?.id&&NWA_ADMIN_USER_IDS.has(data.session.user.id);}catch(e){console.warn("Admin authorization failed",e);return false;}}
+async function authorizeAdmin(){if(!await initializeSupabase())return false;try{const {data,error}=await withTimeout(supabase.auth.getSession(),10000,"التحقق من جلسة الإدارة");return !error&&!!data.session?.user?.id&&NWA_ADMIN_USER_IDS.has(data.session.user.id);}catch(e){console.warn("Admin authorization failed",e);return false;}}
 
 function showToast(message,duration=2300){toastEl.textContent=message;toastEl.classList.add("show");clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toastEl.classList.remove("show"),duration);}
 function sound(freq=420,duration=.08,type="sine",volume=.035){
@@ -363,5 +371,5 @@ function start(){
   showToast("استكشف الطريق، اقفز بدقة، واحفظ تقدمك.");
 }
 bindLobby();
-async function boot(){try{reportLoadingProgress(22);const allowed=await authorizeAdmin();if(!allowed){document.getElementById("climb-loading-frame")?.remove();errorPanel.hidden=false;errorPanel.innerHTML='<div style="max-width:520px;margin:12vh auto;padding:28px;border:1px solid #46515a;border-radius:14px;background:#11171c;color:#f4f6f8;text-align:center;font:16px/2 Arial,sans-serif"><h2>الدخول مخصص لإدارة NWA</h2><p>سجّل الدخول أولًا من لوحة الإدارة، ثم افتح اللعبة من هناك.</p><a href="./admin.html" style="display:inline-block;padding:10px 18px;border-radius:8px;background:#c2cbd2;color:#080a0c;text-decoration:none;font-weight:700">العودة إلى لوحة الإدارة</a></div>';return;}THREE=await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");reportLoadingProgress(58);start();reportLoadingProgress(100);}catch(error){console.error(error);document.getElementById("climb-loading-frame")?.remove();errorPanel.hidden=false;errorPanel.textContent="تعذر تشغيل عالم 3D.\\n"+(error?.stack||error?.message||String(error));reportLoadingProgress(100);}}
+async function boot(){try{reportLoadingProgress(22);const allowed=await authorizeAdmin();if(!allowed){document.getElementById("climb-loading-frame")?.remove();errorPanel.hidden=false;errorPanel.innerHTML='<div style="max-width:520px;margin:12vh auto;padding:28px;border:1px solid #46515a;border-radius:14px;background:#11171c;color:#f4f6f8;text-align:center;font:16px/2 Arial,sans-serif"><h2>الدخول مخصص لإدارة NWA</h2><p>سجّل الدخول أولًا من لوحة الإدارة، ثم افتح اللعبة من هناك.</p><a href="./admin.html" style="display:inline-block;padding:10px 18px;border-radius:8px;background:#c2cbd2;color:#080a0c;text-decoration:none;font-weight:700">العودة إلى لوحة الإدارة</a></div>';return;}THREE=await withTimeout(import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"),15000,"تحميل مكتبة الرسوم ثلاثية الأبعاد");reportLoadingProgress(58);start();reportLoadingProgress(100);}catch(error){console.error(error);document.getElementById("climb-loading-frame")?.remove();errorPanel.hidden=false;errorPanel.textContent="تعذر تشغيل عالم 3D.\\n"+(error?.stack||error?.message||String(error));reportLoadingProgress(100);}}
 boot();
