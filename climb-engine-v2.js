@@ -10,7 +10,7 @@ function withTimeout(promise,milliseconds,label){
   ]).finally(()=>clearTimeout(timer));
 }
 const canvas=$("#game-canvas"), errorPanel=$("#error-panel"), toastEl=$("#toast");
-function reportLoadingProgress(value){window.__nwaLoadingProgress=value;document.getElementById("climb-loading-frame")?.contentWindow?.postMessage({type:"nwa:climb-progress",value},"*");}
+function reportLoadingProgress(value){window.__nwaLoadingProgress=value;window.dispatchEvent(new CustomEvent("nwa:climb-progress-local",{detail:{value}}));document.getElementById("climb-loading-frame")?.contentWindow?.postMessage({type:"nwa:climb-progress",value},"*");}
 reportLoadingProgress(8);
 const heightEl=$("#height"), checkpointEl=$("#checkpoint"), resetButton=$("#reset"), resetStartButton=$("#reset-start");
 const lobby=$("#lobby"), lobbyMessage=$("#lobby-message"), nameInput=$("#player-name");
@@ -29,7 +29,7 @@ const PLAYER_RADIUS=.34,PLAYER_HEIGHT=1.72,GRAVITY=18.5,JUMP_SPEED=9.3,WORLD_LIM
 const PLAYER_ID_KEY="nwa-climb-player-id",PLAYER_NAME_KEY="nwa-climb-player-name";
 try{playerId=localStorage.getItem(PLAYER_ID_KEY)||((crypto&&crypto.randomUUID)?crypto.randomUUID():"nwa-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2));localStorage.setItem(PLAYER_ID_KEY,playerId);}catch{playerId=(crypto&&crypto.randomUUID)?crypto.randomUUID():"nwa-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);}
 try{const saved=localStorage.getItem(PLAYER_NAME_KEY);if(saved)nameInput.value=saved;}catch{}
-async function initializeSupabase(){if(supabase)return true;if(!SUPABASE_URL||!SUPABASE_KEY)return false;try{const mod=await withTimeout(import("https://esm.sh/@supabase/supabase-js@2.119.2"),12000,"تحميل خدمة تسجيل الدخول");supabase=mod.createClient(SUPABASE_URL,SUPABASE_KEY,{realtime:{params:{eventsPerSecond:24}}});return true;}catch(e){console.warn("Supabase initialization failed",e);lobbyMessage.textContent="تعذر الاتصال بخدمة التحقق من حساب الإدارة.";return false;}}
+async function initializeSupabase(){if(supabase)return true;if(!SUPABASE_URL||!SUPABASE_KEY)return false;try{const mod=await withTimeout(import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"),12000,"تحميل خدمة تسجيل الدخول");supabase=mod.createClient(SUPABASE_URL,SUPABASE_KEY,{realtime:{params:{eventsPerSecond:24}}});return true;}catch(e){console.warn("Supabase initialization failed",e);lobbyMessage.textContent="تعذر الاتصال بخدمة التحقق من حساب الإدارة.";return false;}}
 const NWA_ADMIN_USER_IDS=new Set(["355c4ab3-3b7e-4d31-a0a4-5dcea8ef8d2c","6db0bfa9-9602-415f-b0da-4bee548b6976"]);
 async function authorizeAdmin(){if(!await initializeSupabase())return false;try{const {data,error}=await withTimeout(supabase.auth.getSession(),10000,"التحقق من جلسة الإدارة");return !error&&!!data.session?.user?.id&&NWA_ADMIN_USER_IDS.has(data.session.user.id);}catch(e){console.warn("Admin authorization failed",e);return false;}}
 
