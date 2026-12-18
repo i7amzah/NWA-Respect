@@ -19,6 +19,21 @@
 <div class="panel"><h2>الإنجازات</h2><div class="grid"><div class="field"><label>عدد الانتصارات</label><input id="wins" type="number" min="0"></div><div class="field"><label>عنوان الإنجاز</label><input id="achievementTitle"></div></div><div class="field"><label>وصف الإنجاز</label><textarea id="achievementText"></textarea></div></div>
 <div class="panel"><h2>الصور والشعار</h2><p class="hint">حالياً ضع رابط صورة مباشر يبدأ بـ https:// لكل صورة. لا ترفع مفاتيح أو ملفات خاصة هنا.</p><div class="field"><label>رابط شعار/صورة الواجهة (اختياري)</label><input id="heroImage" type="url" placeholder="https://..."></div><div class="grid" id="leaderImages"></div></div>
 <div class="panel"><div class="row"><button id="saveBtn">حفظ التغييرات</button><button class="secondary" id="reloadBtn">إعادة تحميل البيانات</button></div><div id="saveStatus" class="status"></div></div>
+
+<div class="panel" id="sitePreviewPanel">
+  <div class="row" style="justify-content:space-between">
+    <h2>معاينة نسخة الأدمن للموقع</h2>
+    <button class="secondary" id="refreshAdminPreview" type="button">تحديث المعاينة</button>
+  </div>
+  <p class="hint">هذه معاينة مباشرة من صفحات الموقع العام نفسها، لذلك ستظهر فيها آخر التعديلات المنشورة مثل شعار المقدمة، زر تبديل الألوان، وتحديثات ساحة الألعاب والقواعد.</p>
+  <div class="row" style="margin:12px 0">
+    <a class="link" href="./" target="adminSitePreview">الرئيسية</a>
+    <a class="link" href="./games.html" target="adminSitePreview">ساحة الألعاب</a>
+    <a class="link" href="./game-rules.html.html" target="adminSitePreview">قواعد الألعاب</a>
+    <a class="link" href="./" target="_blank" rel="noopener">فتح الموقع بنافذة مستقلة</a>
+  </div>
+  <iframe id="admin-site-preview" name="adminSitePreview" src="./?adminPreview=1" title="معاينة الموقع العام داخل لوحة الأدمن" loading="lazy" style="display:block;width:100%;height:min(78vh,850px);min-height:520px;border:1px solid #454c53;border-radius:12px;background:#08090a"></iframe>
+</div>
 </section></main>
 <script src="./nwa-config.js"></script>
 <script type="module">
@@ -78,4 +93,5 @@ $('loginBtn').onclick=async()=>{
 $('logoutBtn').onclick=async()=>{await supabase.auth.signOut();location.reload()};
 $('saveBtn').onclick=async()=>{const btn=$('saveBtn');btn.disabled=true;status('saveStatus','جارٍ حفظ التغييرات...');const {error}=await supabase.from('nwa_content').upsert({id:1,content:collect()},{onConflict:'id'});btn.disabled=false;status('saveStatus',error?'فشل الحفظ: '+error.message:'تم حفظ التغييرات بنجاح. حدّث الصفحة الرئيسية لرؤية التعديلات.');};
 $('reloadBtn').onclick=()=>load().catch(e=>status('saveStatus','تعذر التحميل: '+e.message));
+$('refreshAdminPreview').onclick=()=>{const frame=$('admin-site-preview');const currentUrl=new URL(frame.src,location.href);currentUrl.searchParams.set('adminPreview',String(Date.now()));frame.src=currentUrl.href;};
 </script></body></html>
