@@ -449,10 +449,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 /* NWA centered synchronized diagonal marquee */
 .ml-mq{--ml-mq-gap:28px;position:relative;z-index:8;width:calc(100% - 228px);margin:0 228px 0 0;overflow:hidden;padding:15px 0;background:linear-gradient(100deg,#090a0b 0%,#343a40 48%,#111416 100%);color:#f2f4f5;border-top:1px solid #aeb5bb55;border-bottom:1px solid #aeb5bb55;isolation:isolate}
 .ml-mq-track{display:flex;width:max-content;will-change:transform}
-.ml-mq-group{display:flex;flex:none;align-items:center;gap:var(--ml-mq-gap);padding-right:var(--ml-mq-gap);font:800 clamp(1.75rem,1rem + 3vw,3rem)/1 system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap}
-.ml-mq-group i{color:#aeb5bb;font-style:normal;font-size:.6em}
+.ml-mq-group{display:flex;flex:none;align-items:center;gap:var(--ml-mq-gap);padding-right:var(--ml-mq-gap);font:800 clamp(1.15rem,.85rem + 1.35vw,1.75rem)/1 system-ui,sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.ml-mq-group i{display:inline-block;flex:none;width:5px;height:5px;border-radius:50%;background:#aeb5bb;font-size:0;font-style:normal}
 @media(max-width:900px) and (min-width:761px){.ml-mq{width:calc(100% - 190px);margin-right:190px}}
-@media(max-width:760px){.ml-mq{width:100%;margin:0;padding:13px 0}.ml-mq-group{font-size:clamp(1.5rem,7vw,2.1rem);gap:20px;padding-right:20px}}
+@media(max-width:760px){.ml-mq{width:100%;margin:0;padding:11px 0}.ml-mq-group{font-size:clamp(1.05rem,4.8vw,1.35rem);gap:18px;padding-right:18px}}
 .ml-mq-track.is-ready{animation:mlMqScroll var(--ml-mq-duration,20s) linear infinite}
 @keyframes mlMqScroll{to{transform:translate3d(var(--ml-mq-distance,-400px),0,0)}}
 @media(prefers-reduced-motion:reduce){.ml-mq-track{animation:none!important;transform:none!important}}
@@ -494,7 +494,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 
 <div class="ml-mq" id="nwa-marquee" aria-label="NWA-RT">
   <div class="ml-mq-track">
-    <div class="ml-mq-group"><span>NWA-RT</span><i>✦</i><span>NWA-RT</span><i>✦</i><span>NWA-RT</span><i>✦</i><span>NWA-RT</span><i>✦</i></div>
+    <div class="ml-mq-group"><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span><i aria-hidden="true"></i><span>NWA-RT</span></div>
   </div>
 </div>
 <script>
