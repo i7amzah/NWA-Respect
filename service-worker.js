@@ -1,5 +1,5 @@
-const CACHE_NAME = "nwa-app-v115";
-const APP_SHELL = ["./", "./manifest.webmanifest", "./icon.svg", "./nwa-favicon.webp", "./nwa-new-logo.png.gif", "./event.html", "./nwa-config.js", "./assets/members-meeting.png.png", "./nwa-new-logo.png.gif"];
+const CACHE_NAME = "nwa-app-v116";
+const APP_SHELL = ["./", "./manifest.webmanifest", "./icon.svg", "./nwa-favicon.webp", "./nwa-new-logo.png.gif", "./event.html", "./nwa-config.js", "./assets/members-meeting.png.png", "./nwa-new-logo.png.gif", "./climb.html", "./climb.css", "./climb-engine-v2.js"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
