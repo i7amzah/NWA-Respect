@@ -125,10 +125,11 @@ body{background:var(--bg);color:var(--ink);font-family:"Tajawal",system-ui,sans-
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  // تحميل تجريبي — اربطه بالحقيقي عبر window.setLoadProgress(0..100)
-  var sim=setInterval(function(){window.setLoadProgress(target+Math.random()*6);if(target>=100)clearInterval(sim)},500);
+  // استقبال نسبة التحميل الفعلية من اللعبة الأم
+  addEventListener("message",function(e){if(e.data&&e.data.type==="nwa:climb-progress")window.setLoadProgress(e.data.value)});
+  parent.postMessage({type:"nwa:loading-ready"},"*");
   setInterval(function(){if(stage.classList.contains('done'))return;ti=(ti+1)%tips.length;tip.textContent=tips[ti]},2600);
-  btn.addEventListener('click',function(){document.dispatchEvent(new CustomEvent('nwa:enter'))});
+  btn.addEventListener('click',function(){parent.postMessage({type:'nwa:enter'},'*')});
 })();
 </script>
 </body>
