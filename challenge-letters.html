@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<title>تحدي الحروف | NWA</title>
+<link rel="icon" href="./nwa-favicon.webp?v=3" type="image/webp">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<script src="./nwa-config.js"></script>
+<style>
+:root{color-scheme:dark;--silver:#c9ccd1;--mid:#8e9399;--line:#303238;--panel:#101113;--white:#f2f3f5}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#3a3d43 0%,#0b0b0c 50%,#000 100%);color:var(--white);font-family:Cairo,Arial,sans-serif;padding:24px 14px 48px}
+main{width:min(94vw,760px);margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.brand{font:900 18px Arial;letter-spacing:4px;color:#e7e9ec}.brand span{color:#9da3aa}.back{color:#c6cbd0;text-decoration:none;border:1px solid #41444a;padding:7px 12px;border-radius:8px;font-size:12px}
+.logo{width:88px;height:88px;border-radius:50%;border:3px solid var(--silver);object-fit:cover;display:block;margin:4px auto 14px;background:#080808}
+h1{text-align:center;font-size:clamp(30px,7vw,46px);font-weight:900;margin:0 0 4px}.sub{text-align:center;color:#aeb3ba;margin:0 0 22px;font-size:13px}
+.panel{background:#101113;border:1px solid var(--line);border-radius:16px;padding:16px;margin:13px 0;box-shadow:0 12px 32px #0005}
+h2{font-size:17px;margin:0 0 10px}.steps{color:#d5d7db;line-height:2;font-size:13px}.steps b{color:#fff}
+.cmd{display:inline-block;background:#292c31;border:1px solid #777d85;border-radius:20px;padding:0 12px;font-weight:900}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.btn{border:1px solid #d1d4d8;border-radius:9px;padding:10px 17px;background:linear-gradient(#e4e6e9,#9a9ea4);color:#090a0b;font:900 13px Cairo;cursor:pointer}.btn.secondary{background:#1a1c20;color:#e1e4e7;border-color:#4a4e55}.btn:disabled{opacity:.45;cursor:not-allowed}
+.status{min-height:24px;color:#c2c7cd;font-size:12px;margin-top:10px}.players{display:flex;flex-wrap:wrap;gap:7px;min-height:28px}.player{background:#1a1c20;border:1px solid #3b3e44;border-radius:22px;padding:5px 11px;font-size:12px}.muted{color:#9298a0;font-size:12px}
+.hidden{display:none!important}
+.gamehead{display:flex;justify-content:space-between;align-items:center;gap:10px}.timer{font:900 24px Arial;color:#e4e6e9;direction:ltr}
+.letters{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin:16px auto}.letter{width:64px;height:64px;border-radius:12px;background:linear-gradient(160deg,#f2f3f5,#9a9ea4);border:2px solid #fff;color:#090a0b;display:grid;place-items:center;font-size:32px;font-weight:900;box-shadow:0 5px 0 #3a3d42}.letter.core{background:linear-gradient(160deg,#656b72,#34383e);border-color:#b9bec4;color:#fff;box-shadow:0 5px 0 #17191c}
+.progress{height:7px;border-radius:20px;background:#282b30;overflow:hidden;margin:12px 0}.progress i{display:block;height:100%;width:100%;background:#c2c7cd;transition:width .5s linear}
+.scorelist{display:grid;gap:6px}.score{display:flex;justify-content:space-between;gap:12px;background:#191b1f;border:1px solid #34373d;border-radius:8px;padding:8px 11px;font-size:12px}.score strong{color:#e3e6e9}
+.found{display:flex;flex-wrap:wrap;gap:7px}.word{background:#1a1c20;border:1px solid #454951;border-radius:8px;padding:6px 10px;font-size:12px}.word small{display:block;color:#969da5;font-size:10px}
+.gamegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.gamegrid .panel{margin:0}
+@media(max-width:560px){.gamegrid{grid-template-columns:1fr}.letter{width:56px;height:56px;font-size:28px}.letters{grid-template-columns:repeat(3,56px)}.top{align-items:flex-start}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div class="brand">N.W.A<span>.RT</span></div><a class="back" href="./games.html">العودة لساحة الألعاب</a></div>
+ <img class="logo" src="./intro-logo.png.jpg" alt="شعار NWA">
+ <h1>تحدي الحروف</h1><p class="sub">كوّن كلمات من الحروف المعروضة واجمع النقاط!</p>
+ <section class="panel" id="lobby">
+  <h2>طريقة الدخول</h2>
+  <div class="steps">1. ادخل شات قناة KICK المختارة في ساحة الألعاب.<br>2. اكتب <span class="cmd">دخول</span> بدون علامة تعجب.<br>3. يظهر اسمك تلقائياً في قائمة المشاركين.<br>4. انتظر المضيف يبدأ التحدي.</div>
+  <div class="row" style="justify-content:space-between;margin-top:14px"><h2 style="margin:0">المشاركون <span id="playerCount">0</span></h2><span class="muted" id="channelLabel">القناة: —</span></div>
+  <div class="players" id="players"><span class="muted">بانتظار اللاعبين…</span></div>
+  <div class="row" style="margin-top:15px"><button class="btn" id="startBtn" disabled>ابدأ التحدي</button><button class="btn secondary" id="resetBtn">إعادة ضبط</button></div>
+  <div class="status" id="lobbyStatus" role="status">يلزم لاعبان على الأقل لبدء التحدي.</div>
+ </section>
+ <section class="panel hidden" id="play">
+  <div class="gamehead"><h2 id="roundTitle">الجولة 1</h2><div class="timer" id="timer">01:30</div></div>
+  <div class="progress"><i id="timeBar"></i></div>
+  <p class="muted" style="text-align:center">اكتب الكلمات مباشرة في شات KICK. يجب أن تحتوي كل كلمة على الحرف الأساسي.</p>
+  <div class="letters" id="letters"></div>
+  <div class="row" style="justify-content:center;gap:18px"><strong>الكلمات المكتشفة: <span id="foundCount">0</span></strong><strong>المتبقية: <span id="remainingCount">0</span></strong></div>
+ </section>
+ <div class="gamegrid">
+  <section class="panel"><h2>ترتيب النقاط</h2><div class="scorelist" id="scores"><span class="muted">تظهر النقاط هنا.</span></div></section>
+  <section class="panel"><h2>الكلمات المكتشفة</h2><div class="found" id="found"><span class="muted">لم تُكتشف كلمات بعد.</span></div></section>
+ </div>
+ <section class="panel hidden" id="summary"><h2 id="summaryTitle">ملخص الجولة</h2><div id="summaryBody" class="steps"></div><div class="row" style="margin-top:14px"><button class="btn" id="nextBtn">الجولة التالية</button><button class="btn secondary" id="backBtn">إنهاء وعرض النتيجة</button></div></section>
+ <section class="panel hidden" id="final"><h2>النتيجة النهائية</h2><div id="finalBody" class="steps"></div><button class="btn secondary" id="againBtn" style="margin-top:14px">تحدٍ جديد</button></section>
+ <p class="muted" style="text-align:center;margin-top:20px">NWA RESPECT RP • بتصميم i7 - i7amZzah</p>
+</main>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const $=id=>document.getElementById(id);
+const url=window.NWA_SUPABASE_URL,key=window.NWA_SUPABASE_PUBLISHABLE_KEY;
+const db=url&&key?createClient(url,key):null;
+const channel=(()=>{try{return localStorage.getItem('nwa_kick_channel')||''}catch(_){return ''}})();
+$('channelLabel').textContent='القناة: '+(channel?'@'+channel:'غير محددة');
+const puzzles=[
+ {letters:['ا','ب','ت','س','م','ر','ل'],core:'س',words:['سلام','مسار','رسام','راسم','سمر','تسلم','لباس','ابتسام','استلام','سلم','لبس','رسب','سرب','سلب','استر','رسم','لمس','مستل']},
+ {letters:['ا','ل','م','ن','ر','س','ت'],core:'م',words:['منزل','منار','مرسال','مرسم','مراسم','سلام','مسار','تمر','ترمس','منام','متر','ممر','رسم','سم','سمر','تسلم','مرن','سمن']},
+ {letters:['ا','ل','ك','م','س','ر','ت'],core:'ك',words:['كلام','ملك','كرم','سكر','مسك','مكر','كسر','سلك','ترك','كتم','ركم','تلك','كمل','ملاك','تملك','سكت','ركس']},
+ {letters:['ا','ب','د','ر','س','م','ت'],core:'ر',words:['رسم','درس','برد','ردم','مدار','مراد','سرد','سدر','بدر','دبر','رام','رسب','درب','سمر','تمر','تراب','مرتب','تدبر']}
+];
+let players=new Map(),found=new Map(),round=0,phase='lobby',puzzle=null,deadline=0,timer=null,poll=null,cursor=new Date().toISOString(),seen=new Set(),roundWords=[];
+const norm=s=>String(s||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/\s+/g,'').trim().toLowerCase();
+function validMessage(word){const w=norm(word);return w.length>=3&&Array.from(w).every(c=>puzzle.letters.includes(c))&&w.includes(norm(puzzle.core))&&roundWords.includes(w)}
+function renderPlayers(){ $('playerCount').textContent=players.size;$('players').replaceChildren();if(!players.size){const e=document.createElement('span');e.className='muted';e.textContent='بانتظار اللاعبين…';$('players').append(e)}players.forEach(p=>{const e=document.createElement('span');e.className='player';e.textContent=p.name;$('players').append(e)});$('startBtn').disabled=phase!=='lobby'||players.size<2;$('lobbyStatus').textContent=players.size<2?'يلزم لاعبان على الأقل لبدء التحدي.':'اللاعبون جاهزون! اضغط ابدأ التحدي.'}
+function renderScores(){const list=[...players.values()].sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name,'ar'));$('scores').replaceChildren();if(!list.length){$('scores').textContent='تظهر النقاط هنا.';return}list.forEach((p,i)=>{const e=document.createElement('div');e.className='score';const n=document.createElement('span');n.textContent=(i+1)+'. '+p.name;const v=document.createElement('strong');v.textContent=p.score+' نقطة';e.append(n,v);$('scores').append(e)})}
+function renderFound(){$('found').replaceChildren();if(!found.size){$('found').textContent='لم تُكتشف كلمات بعد.'}found.forEach(x=>{const e=document.createElement('div');e.className='word';const w=document.createElement('b');w.textContent=x.word;const n=document.createElement('small');n.textContent=x.name;e.append(w,n);$('found').append(e)});$('foundCount').textContent=found.size;$('remainingCount').textContent=Math.max(0,roundWords.length-found.size)}
+function renderLetters(){const box=$('letters');box.replaceChildren();puzzle.letters.forEach((letter,i)=>{const e=document.createElement('div');e.className='letter'+(letter===puzzle.core?' core':'');e.textContent=letter;e.title=letter===puzzle.core?'الحرف الأساسي':'';box.append(e)})}
+function formatTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function finishRound(){if(phase!=='playing')return;phase='summary';clearInterval(timer);$('summary').classList.remove('hidden');$('summaryTitle').textContent='انتهت الجولة '+round;const sorted=[...players.values()].sort((a,b)=>b.score-a.score);const best=sorted[0];$('summaryBody').textContent=(best?'أفضل لاعب في هذه الجولة: '+best.name+' — '+best.score+' نقطة. ':'لم تُسجل نقاط في هذه الجولة. ')+'تم اكتشاف '+found.size+' من أصل '+roundWords.length+' كلمة.';$('nextBtn').textContent='الجولة التالية';}
+function tick(){const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));$('timer').textContent=formatTime(left);$('timeBar').style.width=(left/90*100)+'%';if(left<=0)finishRound()}
+function startRound(){round++;phase='playing';puzzle=puzzles[Math.floor(Math.random()*puzzles.length)];roundWords=[...new Set(puzzle.words.map(norm))];found.clear();$('lobby').classList.add('hidden');$('summary').classList.add('hidden');$('final').classList.add('hidden');$('play').classList.remove('hidden');$('roundTitle').textContent='الجولة '+round;renderLetters();renderFound();deadline=Date.now()+90000;tick();clearInterval(timer);timer=setInterval(tick,250)}
+function join(name,id){const key=String(id||name).toLowerCase();if(!name||players.has(key)||phase!=='lobby')return;players.set(key,{id:key,name:String(name).slice(0,24),score:0});renderPlayers();renderScores()}
+function acceptWord(name,id,raw){const key=String(id||name).toLowerCase();if(!players.has(key)||phase!=='playing')return;const w=norm(raw);if(!validMessage(w)||found.has(w))return;const p=players.get(key);const points=w.length===3?1:2;p.score+=points;found.set(w,{word:w,name:p.name});renderFound();renderScores();if(found.size>=roundWords.length)finishRound()}
+async function pollChat(){if(!db||!channel)return;try{const {data,error}=await db.from('nwa_kick_chat_messages').select('kick_message_id,sender_user_id,sender_username,content,received_at').eq('channel_username',channel).gt('received_at',cursor).order('received_at',{ascending:true}).limit(200);if(error)throw error;for(const m of data||[]){if(seen.has(m.kick_message_id))continue;seen.add(m.kick_message_id);if(m.received_at&&m.received_at>cursor)cursor=m.received_at;const name=String(m.sender_username||'مستخدم'),id=m.sender_user_id||name,content=String(m.content||'').trim();if(norm(content)==='دخول'){join(name,id);continue}if(phase==='playing')acceptWord(name,id,content)}}catch(e){$('lobbyStatus').textContent='تعذر قراءة شات KICK: '+(e.message||'تحقق من الاتصال والصلاحيات.');}}
+function finalResults(){phase='finished';clearInterval(timer);$('play').classList.add('hidden');$('summary').classList.add('hidden');$('final').classList.remove('hidden');const sorted=[...players.values()].sort((a,b)=>b.score-a.score);$('finalBody').textContent=sorted.length?'الفائز: '+sorted[0].name+' — '+sorted[0].score+' نقطة. '+(sorted.length>1&&sorted[0].score===sorted[1].score?'يوجد تعادل في المركز الأول.':'')+' الترتيب: '+sorted.map((p,i)=>(i+1)+') '+p.name+' ('+p.score+')').join('، '):'لا يوجد مشاركون.'}
+function resetGame(){clearInterval(timer);players.clear();found.clear();round=0;phase='lobby';$('final').classList.add('hidden');$('summary').classList.add('hidden');$('play').classList.add('hidden');$('lobby').classList.remove('hidden');renderPlayers();renderScores();renderFound()}
+$('startBtn').addEventListener('click',()=>{if(players.size<2)return;startRound()});
+$('resetBtn').addEventListener('click',()=>{if(phase==='playing'||phase==='summary'){if(!confirm('هل تريد إنهاء التحدي وإعادة ضبط المشاركين والنقاط؟'))return}resetGame()});
+$('nextBtn').addEventListener('click',startRound);
+$('backBtn').addEventListener('click',finalResults);
+$('againBtn').addEventListener('click',resetGame);
+if(!channel){$('lobbyStatus').textContent='ارجع إلى ساحة الألعاب وحدد قناة KICK أولاً.';$('startBtn').disabled=true}
+if(!db){$('lobbyStatus').textContent='إعداد الاتصال بقاعدة البيانات غير مكتمل.';$('startBtn').disabled=true}
+renderPlayers();renderScores();renderFound();pollChat();poll=setInterval(pollChat,1100);
+window.addEventListener('beforeunload',()=>{clearInterval(timer);clearInterval(poll)});
+</script>
+</body></html>
