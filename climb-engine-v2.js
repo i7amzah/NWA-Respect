@@ -72,12 +72,45 @@ function createWorld(){
   };
   const solid=(name,x,y,z,w,h,d,mat,opts={})=>box(name,x,y,z,w,h,d,mat,opts);
   const building=(x,z,w,d,h,mat)=>{
+    // Layered city architecture: facade bands, window grids, corner columns and roof parapets.
     const b=detail(new THREE.BoxGeometry(w,h,d),mat,x,h/2-1,z);
-    const roof=detail(new THREE.BoxGeometry(w+.35,.35,d+.35),pale,x,h-.9,z);
-    for(let yy=2;yy<h-1;yy+=3.2){
-      for(let xx=-w/2+1;xx<w/2-0.5;xx+=2.2){
-        detail(new THREE.BoxGeometry(.85,1.15,.08),glass,x+xx,yy,z-d/2-.045);
+    detail(new THREE.BoxGeometry(w+.55,.34,d+.55),pale,x,h-.9,z);
+    const facade=makeMaterial(0x303a40,.55,.28);
+    const trim=makeMaterial(0x899397,.58,.22);
+    const windowMat=glass;
+    const floorCount=Math.max(1,Math.floor((h-3)/3.2));
+    for(let floor=0;floor<floorCount;floor++){
+      const yy=2+floor*3.2;
+      // Front and rear window bays.
+      for(let xx=-w/2+1;xx<w/2-.35;xx+=2.2){
+        for(const side of [-1,1]){
+          detail(new THREE.BoxGeometry(.94,1.28,.075),facade,x+xx,yy,z+side*(d/2+.035));
+          detail(new THREE.BoxGeometry(.78,1.08,.045),windowMat,x+xx,yy,z+side*(d/2+.082));
+          detail(new THREE.BoxGeometry(.82,.055,.055),trim,x+xx,yy-.66,z+side*(d/2+.09));
+        }
       }
+      // Side elevations get their own window rhythm, so towers read as buildings from every angle.
+      for(let zz=-d/2+1;zz<d/2-.35;zz+=2.2){
+        for(const side of [-1,1]){
+          detail(new THREE.BoxGeometry(.075,1.28,.94),facade,x+side*(w/2+.035),yy,z+zz);
+          detail(new THREE.BoxGeometry(.045,1.08,.78),windowMat,x+side*(w/2+.082),yy,z+zz);
+          detail(new THREE.BoxGeometry(.055,.055,.82),trim,x+side*(w/2+.09),yy-.66,z+zz);
+        }
+      }
+      // Continuous concrete floor ledges.
+      detail(new THREE.BoxGeometry(w+.16,.09,d+.16),trim,x,yy+1.02,z);
+    }
+    // Corner pilasters and roof parapet create a finished silhouette.
+    for(const sx of [-1,1])for(const sz of [-1,1])
+      detail(new THREE.BoxGeometry(.18,h-.8,.18),trim,x+sx*(w/2-.12),h/2-.95,z+sz*(d/2-.12));
+    for(const side of [-1,1]){
+      detail(new THREE.BoxGeometry(w+.22,.48,.16),facade,x,h-.58,z+side*(d/2-.04));
+      detail(new THREE.BoxGeometry(.16,.48,d+.22),facade,x+side*(w/2-.04),h-.58,z);
+    }
+    // Rooftop plant room and small ventilation stacks.
+    detail(new THREE.BoxGeometry(Math.min(3,w*.42),1.05,Math.min(3,d*.42)),facade,x,h+.58,z);
+    for(const vx of [-1,1]){
+      detail(new THREE.BoxGeometry(.42,.72,.42),trim,x+vx*Math.min(w*.31,2.2),h+.42,z);
     }
     return b;
   };
@@ -412,13 +445,24 @@ function createAvatar(){
 function animateAvatar(avatar,dt,moving=false,sprinting=false,jumping=false){
   const rig=avatar?.userData?.rig;if(!rig)return;
   rig.phase=(rig.phase||0)+dt*(sprinting?13:moving?9:2.2);
-  const swing=moving?Math.sin(rig.phase)*(sprinting?.72:.5):Math.sin(rig.phase)*.025;
-  const lift=jumping?-.48:0;
+  const wave=Math.sin(rig.phase);
+  const swing=moving?wave*(sprinting?.68:.48):0;
+  const lift=jumping?-.42:0;
+  // Alternating arm/leg stride, gentle body bounce and a small forward running lean.
   rig.pivots.leftArm.rotation.x=-swing*.9+lift;
   rig.pivots.rightArm.rotation.x=swing*.9+lift;
+  rig.pivots.leftArm.rotation.z=moving?-.035:0;
+  rig.pivots.rightArm.rotation.z=moving? .035:0;
   rig.pivots.leftLeg.rotation.x=swing;
   rig.pivots.rightLeg.rotation.x=-swing;
-  if(rig.head)rig.head.rotation.z=moving?Math.sin(rig.phase*.5)*.025:0;
+  if(rig.torso){
+    rig.torso.rotation.x=moving?-.055:0;
+    rig.torso.position.y=1.12+(moving?Math.abs(wave)*(sprinting?.035:.022):0)+(jumping?.025:0);
+  }
+  if(rig.head){
+    rig.head.rotation.z=moving?Math.sin(rig.phase*.5)*.018:0;
+    rig.head.rotation.x=moving?-.025:0;
+  }
 }
 function makeNameTag(name){
   const c=document.createElement("canvas");c.width=512;c.height=128;const ctx=c.getContext("2d");
@@ -454,7 +498,8 @@ function movePlayer(dt){
   const len=Math.hypot(forward,side);
   if(len>.01){
     const f=forward/Math.max(1,len),s=side/Math.max(1,len);
-    const dx=Math.sin(yaw)*-f+Math.cos(yaw)*s,dz=-Math.cos(yaw)*-f+Math.sin(yaw)*s;
+    // WASD is camera-relative: W forward, S backward, A left, D right.
+    const dx=Math.sin(yaw)*f+Math.cos(yaw)*s,dz=Math.cos(yaw)*f-Math.sin(yaw)*s;
     const speed=(keys.has("ShiftLeft")||keys.has("ShiftRight")||sprintTouch)?9.4:5.8;
     const step=speed*dt,nx=player.position.x+dx*step,nz=player.position.z+dz*step;
     if(!collidesSide(nx,player.position.y,nz)){player.position.x=nx;player.position.z=nz;}
