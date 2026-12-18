@@ -66,7 +66,7 @@
   <div id="error-panel" hidden></div>
 </main>
 <script>
-(()=>{const frame=document.getElementById("climb-loading-frame");window.addEventListener("message",event=>{if(event.source!==frame.contentWindow)return;if(event.data?.type==="nwa:loading-ready"){frame.contentWindow.postMessage({type:"nwa:climb-progress",value:window.__nwaLoadingProgress||3},"*");}if(event.data?.type==="nwa:enter"){frame.remove();}});})();
+(()=>{const frame=document.getElementById("climb-loading-frame");let latestProgress=window.__nwaLoadingProgress||3;let frameReady=false;window.addEventListener("message",event=>{if(event.source===frame.contentWindow){if(event.data?.type==="nwa:loading-ready"){frameReady=true;frame.contentWindow.postMessage({type:"nwa:climb-progress",value:latestProgress},"*");}if(event.data?.type==="nwa:enter"){frame.remove();}return;}if(event.source===window&&event.data?.type==="nwa:climb-progress"){const value=Number(event.data.value);if(Number.isFinite(value)){latestProgress=Math.max(latestProgress,Math.min(100,value));if(frameReady)frame.contentWindow.postMessage({type:"nwa:climb-progress",value:latestProgress},"*");}}});})();
 </script>
 <script type="module" src="./climb.js"></script>
 </body>
