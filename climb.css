@@ -50,3 +50,6 @@ button{font:inherit;cursor:pointer}
 @media(orientation:portrait) and (pointer:coarse){#camera-zone{right:95px;top:36%;height:34%;width:31%}.lobby-card{padding:23px 18px}.lobby-card h1{font-size:22px}}
 
 .lobby-logo{display:block;width:min(150px,42vw);height:118px;object-fit:contain;margin:0 auto 7px;filter:drop-shadow(0 10px 24px #0009)}
+
+/* Desktop-only release: touch controls are intentionally disabled. */
+#touch-controls{display:none!important}
