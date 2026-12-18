@@ -327,43 +327,86 @@ function createWorld(){
   player=createAvatar(0x20262c,0xb9c4cc);scene.add(player);player.position.copy(checkpoint);
   updateDayNight(0);
 }
-function createAvatar(bodyColor=0x277b48,chestColor=0x277b48){
-  // Original human-proportioned climber inspired by the sixth in-game reference.
+function createAvatar(){
+  // Detailed original human climber: natural proportions, layered clothing and a readable face.
   const root=new THREE.Group();
-  const mat=(c,r=.84,m=.02)=>makeMaterial(c,r,m);
-  const shirt=mat(bodyColor),shirtDark=mat(0x1c6038),pants=mat(0x24272b),
-    skin=mat(0xc99572),skinLight=mat(0xd9aa88),shoe=mat(0x202327),
-    sole=mat(0xd8dadd),hair=mat(0x171719),eye=mat(0x24201e);
-  const part=(parent,geo,material,x,y,z)=>{const mesh=new THREE.Mesh(geo,material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;};
-  // Natural torso and neck.
-  const torso=part(root,new THREE.CylinderGeometry(.34,.29,.72,12),shirt,0,1.19,0);
-  part(root,new THREE.SphereGeometry(.32,12,8),shirt,0,1.48,0);
-  part(root,new THREE.CylinderGeometry(.105,.11,.16,10),skin,0,1.63,0);
-  // Head, hair and restrained facial details.
-  const headGroup=new THREE.Group();headGroup.position.set(0,1.91,0);root.add(headGroup);
-  part(headGroup,new THREE.SphereGeometry(.235,16,12),skinLight,0,0,0);
-  part(headGroup,new THREE.SphereGeometry(.245,14,8,0,Math.PI*2,0,Math.PI*.52),hair,0,.075,.005);
-  const fringe=part(headGroup,new THREE.SphereGeometry(.18,12,7,0,Math.PI,0,Math.PI*.55),hair,0,.085,-.13);
-  fringe.scale.set(1,.72,.72);
-  for(const x of [-.085,.085])part(headGroup,new THREE.SphereGeometry(.018,8,6),eye,x,-.015,-.219);
-  // Arms use shoulder pivots so the character can run and jump.
+  const material=(color,roughness=.78,metalness=.015)=>makeMaterial(color,roughness,metalness);
+  const shirt=material(0x34794f),shirtShade=material(0x245d3a),shirtLight=material(0x57966b),
+    pants=material(0x252a30),pantsLight=material(0x343b42),skin=material(0xc99170),
+    skinLight=material(0xd9a486),skinShade=material(0xa96f55),hair=material(0x171719),
+    hairLight=material(0x29292b),shoe=material(0x202327),sole=material(0xd5d7d8),
+    eye=material(0x171515),white=material(0xf0e9df),brow=material(0x29201c);
+  const part=(parent,geometry,mat,x,y,z,scale=null)=>{
+    const mesh=new THREE.Mesh(geometry,mat);mesh.position.set(x,y,z);
+    if(scale)mesh.scale.set(scale[0],scale[1],scale[2]);
+    mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+  };
+  const capsule=(parent,topRadius,bottomRadius,length,mat,x,y,z,radial=12)=>{
+    return part(parent,new THREE.CylinderGeometry(topRadius,bottomRadius,length,radial),mat,x,y,z);
+  };
+
+  // Pelvis and fitted green T-shirt, with a natural shoulder line.
+  part(root,new THREE.SphereGeometry(.235,16,12),pants,0,.79,0,[1,.72,.82]);
+  const torso=part(root,new THREE.CylinderGeometry(.255,.225,.55,16),shirt,0,1.12,0,[1.12,1,.78]);
+  part(root,new THREE.SphereGeometry(.255,16,10),shirt,0,1.36,0,[1.18,.58,.78]);
+  part(root,new THREE.CylinderGeometry(.105,.11,.13,12),skin,0,1.48,0);
+  // Shirt collar, hem, seams and a small chest pocket.
+  part(root,new THREE.TorusGeometry(.105,.018,8,20),shirtShade,0,1.47,0);
+  part(root,new THREE.BoxGeometry(.46,.035,.012),shirtShade,0,.855,-.198);
+  part(root,new THREE.BoxGeometry(.105,.13,.018),shirtLight,.125,1.22,-.205);
+  part(root,new THREE.BoxGeometry(.115,.012,.02),shirtShade,.125,1.285,-.215);
+  for(const side of [-1,1]){
+    part(root,new THREE.BoxGeometry(.018,.36,.018),shirtShade,side*.215,1.12,-.19);
+  }
+
+  // Head, ears and jaw; the face points toward the camera (-Z).
+  const head=new THREE.Group();head.position.set(0,1.66,0);root.add(head);
+  part(head,new THREE.SphereGeometry(.205,20,16),skinLight,0,0,0,[.91,1.16,.88]);
+  part(head,new THREE.SphereGeometry(.145,16,10),skin,0,-.105,-.015,[.94,.62,.88]);
+  for(const side of [-1,1]){
+    part(head,new THREE.SphereGeometry(.052,12,10),skin,side*.194,-.005,0,[.58,.82,.48]);
+    part(head,new THREE.SphereGeometry(.025,10,8),skinShade,side*.205,-.005,-.005);
+  }
+  // Short dark hair with a shaped fringe and side locks.
+  part(head,new THREE.SphereGeometry(.211,18,12,0,Math.PI*2,0,Math.PI*.53),hair,0,.09,.012,[1.02,.92,1]);
+  part(head,new THREE.SphereGeometry(.145,14,9),hairLight,-.065,.15,-.105,[.92,.44,.55]);
+  part(head,new THREE.SphereGeometry(.12,14,9),hair,.075,.14,-.105,[.92,.4,.55]);
+  part(head,new THREE.SphereGeometry(.07,12,8),hair,0,.205,.055,[1.5,.7,1]);
+  for(const side of [-1,1]){
+    part(head,new THREE.SphereGeometry(.025,10,8),brow,side*.078,.018,-.181,[1.5,.55,.6]);
+    part(head,new THREE.SphereGeometry(.018,10,8),white,side*.074,-.027,-.187,[1,.9,.55]);
+    part(head,new THREE.SphereGeometry(.009,8,6),eye,side*.074,-.028,-.197);
+  }
+  part(head,new THREE.SphereGeometry(.025,10,8),skin,0,-.055,-.194,[.72,.78,.85]);
+  part(head,new THREE.BoxGeometry(.052,.009,.012),skinShade,0,-.105,-.183);
+
+  // Arms with shoulder pivots, sleeves, forearms and hands.
   const pivots={};
   for(const side of [-1,1]){
-    const arm=new THREE.Group();arm.position.set(side*.36,1.43,0);root.add(arm);
+    const arm=new THREE.Group();arm.position.set(side*.285,1.34,0);root.add(arm);
     pivots[side<0?"leftArm":"rightArm"]=arm;
-    part(arm,new THREE.CylinderGeometry(.105,.085,.39,10),shirt,0,-.19,0);
-    part(arm,new THREE.CylinderGeometry(.078,.07,.31,10),skin,0,-.53,0);
-    part(arm,new THREE.SphereGeometry(.075,10,8),skin,0,-.7,-.005);
-    const leg=new THREE.Group();leg.position.set(side*.155,.84,0);root.add(leg);
+    part(arm,new THREE.SphereGeometry(.125,12,10),shirt,0,-.035,0,[.92,1,.9]);
+    capsule(arm,.105,.09,.235,shirt,0,-.16,0);
+    part(arm,new THREE.TorusGeometry(.085,.012,6,14),shirtShade,0,-.275,0,[1,1,.85]);
+    capsule(arm,.073,.064,.28,skin,0,-.42,0);
+    part(arm,new THREE.SphereGeometry(.067,12,10),skin,0,-.575,-.005,[.92,1,.8]);
+    // Fingertips give the hands a more human silhouette.
+    for(let finger=-1;finger<=1;finger++)
+      part(arm,new THREE.SphereGeometry(.018,8,6),skin, finger*.027,-.625,-.025,[.8,1.5,.8]);
+
+    const leg=new THREE.Group();leg.position.set(side*.13,.78,0);root.add(leg);
     pivots[side<0?"leftLeg":"rightLeg"]=leg;
-    part(leg,new THREE.CylinderGeometry(.12,.095,.48,10),pants,0,-.25,0);
-    part(leg,new THREE.SphereGeometry(.105,10,8),pants,0,-.48,0);
-    part(leg,new THREE.BoxGeometry(.22,.13,.36),shoe,0,-.55,-.075);
-    part(leg,new THREE.BoxGeometry(.225,.045,.365),sole,0,-.625,-.075);
+    part(leg,new THREE.SphereGeometry(.125,12,10),pants,0,-.075,0,[1,.9,.92]);
+    capsule(leg,.12,.105,.32,pants,0,-.235,0);
+    part(leg,new THREE.SphereGeometry(.105,12,10),pantsLight,0,-.42,0,[1,.72,.92]);
+    capsule(leg,.087,.078,.31,pants,0,-.56,0);
+    part(leg,new THREE.BoxGeometry(.19,.13,.32),shoe,0,-.755,-.055);
+    part(leg,new THREE.BoxGeometry(.195,.035,.33),sole,0,-.824,-.055);
+    part(leg,new THREE.BoxGeometry(.12,.045,.012),pantsLight,0,-.69,-.218);
+    // Side seam and pocket details on the trousers.
+    part(leg,new THREE.BoxGeometry(.012,.22,.014),pantsLight,side*.105,-.25,-.105);
   }
-  // Subtle collar and shirt hem details.
-  part(root,new THREE.TorusGeometry(.11,.018,6,16),shirtDark,0,1.54,0);
-  root.userData.rig={pivots,head:headGroup,torso,phase:0};
+  root.userData.rig={pivots,head,torso,phase:0};
   return root;
 }
 function animateAvatar(avatar,dt,moving=false,sprinting=false,jumping=false){
