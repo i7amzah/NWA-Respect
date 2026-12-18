@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000">
+<title>NWA CLIMB — شاشة التحميل</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--ink:#eef0f2;--steel:#9aa0a7;--hold:#2f3338;--lit:#e9ecef;--btn:#d9dce0;--d:min(44vw,20vh,230px);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Tajawal",system-ui,sans-serif;overflow:hidden}
+.bg{position:fixed;inset:0 0 auto;height:50vh;overflow:hidden;background:radial-gradient(ellipse at 50% 85%,#555b61 0,#24292e 24%,#101316 52%,#030405 100%)}
+.bg:before,.bg:after{content:"";position:absolute;inset:0}
+.bg:before{opacity:.65;background:linear-gradient(160deg,transparent 20%,#090b0d 20.5% 21%,transparent 21.5%),linear-gradient(18deg,transparent 38%,#777e84 38.3% 38.7%,transparent 39%),repeating-linear-gradient(90deg,transparent 0 8%,#ffffff08 8.1% 8.3%,transparent 8.4% 16%)}
+.bg:after{background:linear-gradient(to bottom,rgba(0,0,0,.2),transparent 28%,#000 100%)}
+.shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 30%,transparent 25%,rgba(0,0,0,.72))}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.12;background-image:repeating-linear-gradient(0deg,#fff1 0 1px,transparent 1px 3px)}
+.stage{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:clamp(6px,1.6vh,16px);padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px));text-align:center}
+.mid,.side{display:contents}
+.ringbox{order:0;position:relative;width:calc(var(--d)*1.3);height:calc(var(--d)*1.3);display:grid;place-items:center;perspective:900px;flex:none}
+.ring{position:absolute;inset:0;width:100%;height:100%}
+.ring line{stroke:var(--hold);stroke-width:4;stroke-linecap:round;transition:stroke .25s}.ring line.lit{stroke:var(--lit)}
+.logo{width:var(--d);height:var(--d);display:grid;place-items:center;will-change:transform;filter:drop-shadow(0 18px 30px #000)}
+.logo img{width:100%;height:100%;object-fit:contain}
+.meters{order:1;font-family:"Lalezar","Tajawal",sans-serif;font-size:clamp(44px,12vw,80px);line-height:1;direction:ltr;font-variant-numeric:tabular-nums;text-shadow:0 2px 18px #000}
+.meters small{font-size:.32em;color:var(--steel);margin-inline-start:.25em}
+.tip{order:2;margin:0;min-height:1.6em;color:var(--steel);font-size:16px;text-shadow:0 1px 10px #000}
+.track{display:none}
+.cp{order:3;display:flex;padding:0;margin:2px 0 0;width:min(86vw,360px)}
+.cp li{list-style:none;flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;color:#6c7279;transition:color .4s}
+.cp li i{width:14px;height:14px;background:#000;border:2px solid var(--hold);transform:rotate(45deg);position:relative;transition:background .4s,border-color .4s}
+.cp li.ok{color:var(--ink)}.cp li.ok i{background:var(--lit);border-color:var(--lit)}
+.slot{order:4;position:relative;height:54px;width:100%;display:flex;justify-content:center}
+.enter{font-family:"Lalezar","Tajawal",sans-serif;font-size:28px;background:var(--btn);color:#000;border:0;padding:10px 46px;cursor:pointer;clip-path:polygon(3% 0,100% 8%,98% 100%,0 92%);position:absolute;top:0;opacity:0;pointer-events:none;transition:opacity .4s}
+.enter.show{opacity:1;pointer-events:auto}.enter:hover{background:#fff}.enter:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.done .meters,.done .tip,.done .cp{opacity:0;transition:opacity .3s}.done .ringbox{animation:pop .7s ease}
+@keyframes pop{40%{transform:scale(1.05)}}
+@media(min-width:900px) and (orientation:landscape){
+:root{--strip:clamp(170px,27vh,270px);--d:calc(var(--strip)*.6)}
+.bg{height:calc(100% - var(--strip) + 36px)}
+.stage{position:fixed;left:0;right:0;bottom:0;height:var(--strip);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;justify-content:normal;gap:clamp(24px,4vw,72px);padding:0 max(4vw,calc((100vw - 1640px)/2)) env(safe-area-inset-bottom,0px);text-align:start}
+.mid{display:flex;flex-direction:column;gap:14px;min-width:0}.side{display:grid;justify-items:center;align-items:center;min-width:clamp(200px,16vw,320px)}.side>*{grid-area:1/1}
+.tip{font-size:clamp(17px,1.5vw,24px);min-height:1.5em}
+.track{display:block;position:relative;height:6px;background:var(--hold)}.track b{position:absolute;top:0;bottom:0;inset-inline-start:0;width:0;background:var(--lit)}
+.cp{width:100%;margin:-24px 0 0}.cp li{align-items:flex-end;font-size:clamp(14px,1.2vw,19px)}
+.meters{font-size:clamp(60px,6.4vw,120px)}.slot{height:auto;width:auto}.enter{position:static;font-size:clamp(28px,2.4vw,42px);padding:12px clamp(40px,4vw,72px)}
+.done .cp{opacity:1}
+}
+@media(prefers-reduced-motion:reduce){.done .ringbox{animation:none}}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="shade"></div><div class="grain"></div>
+<main class="stage" id="stage">
+<div class="ringbox"><svg class="ring" id="ring" viewBox="0 0 200 200" aria-hidden="true"></svg><div class="logo" id="logo"><img src="./nwa-climb-logo.svg?v=1" alt="شعار NWA CLIMB"></div></div>
+<div class="mid"><p class="tip" id="tip">جاري تجهيز الجبل…</p><div class="track" aria-hidden="true"><b id="fill"></b></div><ul class="cp" id="cp"><li><i></i>الخريطة</li><li><i></i>اللاعبين</li><li><i></i>الصوت</li></ul></div>
+<div class="side"><div class="meters"><span id="m">0</span><small>m</small></div><div class="slot"><button class="enter" id="enter" type="button">ادخل اللعبة</button></div></div>
+</main>
+<script>
+(function(){
+var NS="http://www.w3.org/2000/svg",N=48,ring=document.getElementById("ring"),ticks=[];
+for(var i=0;i<N;i++){var a=i/N*Math.PI*2-Math.PI/2,l=document.createElementNS(NS,"line");l.setAttribute("x1",100+Math.cos(a)*88);l.setAttribute("y1",100+Math.sin(a)*88);l.setAttribute("x2",100+Math.cos(a)*97);l.setAttribute("y2",100+Math.sin(a)*97);ring.appendChild(l);ticks.push(l);}
+var logo=document.getElementById("logo"),tx=0,ty=0,cx=0,cy=0,mouse=false;
+addEventListener("pointermove",function(e){mouse=true;ty=(e.clientX/innerWidth-.5)*34;tx=-(e.clientY/innerHeight-.5)*34;});
+var stage=document.getElementById("stage"),m=document.getElementById("m"),tip=document.getElementById("tip"),btn=document.getElementById("enter"),fill=document.getElementById("fill"),cps=[].slice.call(document.querySelectorAll("#cp li"));
+var shown=0,target=0,lit=0,ti=0,tips=["انتبه لكل خطوة.","كل قفزة تقرّبك من القمة.","القمة أبعد مما تتخيل.","كمّل، ما بقي إلا القليل."];
+window.setLoadProgress=function(v){target=Math.max(target,Math.min(100,Number(v)||0));};
+addEventListener("message",function(e){if(e.source!==parent||e.data?.type!=="nwa:climb-progress")return;window.setLoadProgress(e.data.value);});
+function frame(now){shown+=(target-shown)*.06;if(target-shown<.05)shown=target;var n=Math.round(shown/100*N);if(n!==lit){for(var i=0;i<N;i++)ticks[i].classList.toggle("lit",i<n);lit=n;}fill.style.width=shown+"%";cps.forEach(function(li,k){li.classList.toggle("ok",shown>=(k+1)*100/3-.5);});m.textContent=Math.round(shown*10);if(!mouse){var t=now/1000;ty=Math.sin(t*.9)*13;tx=Math.cos(t*.7)*9;}cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;logo.style.transform="rotateX("+cx+"deg) rotateY("+cy+"deg) translateY("+(Math.sin(now/900)*4)+"px)";if(shown>=100&&!stage.classList.contains("done")){stage.classList.add("done");btn.classList.add("show");btn.focus({preventScroll:true});}requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+setInterval(function(){if(stage.classList.contains("done"))return;ti=(ti+1)%tips.length;tip.textContent=tips[ti];},2600);
+btn.addEventListener("click",function(){parent.postMessage({type:"nwa:enter"},"*");});
+parent.postMessage({type:"nwa:loading-ready"},"*");
+})();
+</script>
+</body>
+</html>
