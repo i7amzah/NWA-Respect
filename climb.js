@@ -156,7 +156,7 @@ function createWorld(){
   solid("moving-a",-1,25.3,-12,3.6,.38,3.6,yellow,{moving:{axis:"x",range:2.8,speed:1.05,phase:0}});
   solid("high-rise-roof",5,27.2,-9,8,.55,8,dark,{checkpoint:true});
   crate(8,28.55,-12,2.4,2,2.2,wood);
-  solid("steel-beam",12,29.9,-7,7,.3,1,light);
+  solid("steel-beam",12,29.9,-7,7,.3,1,pale);
   checkpointRoof("water-tower-roof",15,32.1,-1,7,7);
   detail(new THREE.CylinderGeometry(1.7,1.9,3.2,16),blue,15,34.2,-1);
   detail(new THREE.CylinderGeometry(.13,.13,4,8),dark,15,37.8,-1);
