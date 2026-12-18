@@ -355,7 +355,7 @@ function animate(now=performance.now()){
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&clock)clock.getDelta();});
 function start(){
   checkpoint=new THREE.Vector3(0,.02,0);
-  supabaseReady=initializeSupabase();reportLoadingProgress(68);createWorld();reportLoadingProgress(86);for(const p of movingPlatforms)p.mesh.userData.base=p.mesh.position[p.moving.axis==="x"?"x":"z"];
+  supabaseReady=initializeSupabase();reportLoadingProgress(68);createWorld();applyQuality("balanced");reportLoadingProgress(86);for(const p of movingPlatforms)p.mesh.userData.base=p.mesh.position[p.moving.axis==="x"?"x":"z"];
   lastCheckpoint=platforms.find(p=>p.mesh.name==="start-roof");bindKeyboard();if(isTouch)bindTouch();
   clock=new THREE.Clock();addEventListener("resize",resize);animate();reportLoadingProgress(96);
   showToast("استكشف الطريق، اقفز بدقة، واحفظ تقدمك.");
