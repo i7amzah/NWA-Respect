@@ -447,19 +447,19 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 </style>
 <style id="nwa-marquee-style">
 /* NWA centered synchronized diagonal marquee */
-.nwa-marquee{position:relative;z-index:8;width:100%;height:96px;margin:0 auto;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:8px 0;background:transparent;isolation:isolate}
+.nwa-marquee{position:relative;z-index:8;width:calc(100% - 228px);height:96px;margin:0 228px 0 0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:8px 0;background:transparent;isolation:isolate}
 .nwa-marquee-band{width:calc(100% + 64px);flex:0 0 auto;margin:0 0 0 -32px;overflow:hidden;transform:rotate(-2deg);border-top:1px solid #ffffff20;border-bottom:1px solid #ffffff20;backface-visibility:hidden}
 .nwa-marquee-band.is-silver{background:linear-gradient(90deg,#252b30,#111519);color:#f0f3f5;box-shadow:0 5px 18px #0008;transform:rotate(-2deg)}
-.nwa-marquee-band.is-dark{background:linear-gradient(90deg,#111519,#030405);color:#e1e5e8;margin-top:-2px;transform:rotate(2deg)}
+.nwa-marquee-band.is-dark{background:linear-gradient(90deg,#111519,#030405);color:#e1e5e8;margin-top:-2px;transform:translateY(-3px) rotate(1deg)}
 .nwa-marquee-track{display:flex;width:max-content;min-width:200%;animation:nwaMarqueeTogether 32s linear infinite;will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden}
-.nwa-marquee-track.is-reverse{animation-name:nwaMarqueeOpposite}
+.nwa-marquee-track.is-reverse{animation-name:nwaMarqueeTogether}
 .nwa-marquee-group{display:flex;flex:0 0 auto;align-items:center;gap:25px;padding:10px 13px;white-space:nowrap;font:900 11px/1.5 Arial,sans-serif;letter-spacing:2.1px}
 .nwa-marquee-group i{display:block;flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.8}
 @keyframes nwaMarqueeTogether{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 @keyframes nwaMarqueeOpposite{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
 body[data-nwa-theme="silver"] .nwa-marquee-band.is-silver{background:linear-gradient(90deg,#252b30,#111519);color:#f0f3f5}
 body[data-nwa-theme="silver"] .nwa-marquee-band.is-dark{background:linear-gradient(90deg,#111519,#030405);color:#e1e5e8}
-@media(max-width:900px) and (min-width:761px){.nwa-marquee{width:100%;margin:0 auto}}
+@media(max-width:900px) and (min-width:761px){.nwa-marquee{width:calc(100% - 190px);margin:0 190px 0 0}}
 @media(max-width:760px){.nwa-marquee{width:100%;height:84px;margin:0;padding:7px 0}.nwa-marquee-band{width:calc(100% + 38px);margin-left:-19px}.nwa-marquee-group{gap:18px;padding:9px 10px;font-size:9px;letter-spacing:1.4px}.nwa-marquee-group i{width:6px;height:6px;flex-basis:6px}}
 @media(prefers-reduced-motion:reduce){.nwa-marquee-track{animation:none!important}}
 </style>
