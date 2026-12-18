@@ -27,7 +27,7 @@ let groundedPlatform=null,lastCheckpoint=null;
 const platforms=[],movingPlatforms=[],keys=new Set(),moveInput={x:0,z:0};
 const PLAYER_RADIUS=.34,PLAYER_HEIGHT=1.72,GRAVITY=18.5,JUMP_SPEED=9.3,WORLD_LIMIT=120;
 const PLAYER_ID_KEY="nwa-climb-player-id",PLAYER_NAME_KEY="nwa-climb-player-name";
-try{playerId=localStorage.getItem(PLAYER_ID_KEY)||crypto.randomUUID();localStorage.setItem(PLAYER_ID_KEY,playerId);}catch{playerId=crypto.randomUUID();}
+try{playerId=localStorage.getItem(PLAYER_ID_KEY)||((crypto&&crypto.randomUUID)?crypto.randomUUID():"nwa-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2));localStorage.setItem(PLAYER_ID_KEY,playerId);}catch{playerId=(crypto&&crypto.randomUUID)?crypto.randomUUID():"nwa-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);}
 try{const saved=localStorage.getItem(PLAYER_NAME_KEY);if(saved)nameInput.value=saved;}catch{}
 async function initializeSupabase(){if(supabase)return true;if(!SUPABASE_URL||!SUPABASE_KEY)return false;try{const mod=await withTimeout(import("https://esm.sh/@supabase/supabase-js@2.119.2"),12000,"تحميل خدمة تسجيل الدخول");supabase=mod.createClient(SUPABASE_URL,SUPABASE_KEY,{realtime:{params:{eventsPerSecond:24}}});return true;}catch(e){console.warn("Supabase initialization failed",e);lobbyMessage.textContent="تعذر الاتصال بخدمة التحقق من حساب الإدارة.";return false;}}
 const NWA_ADMIN_USER_IDS=new Set(["355c4ab3-3b7e-4d31-a0a4-5dcea8ef8d2c","6db0bfa9-9602-415f-b0da-4bee548b6976"]);
