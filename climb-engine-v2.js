@@ -210,20 +210,75 @@ function createWorld(){
     const zone=Math.min(4,Math.floor(i/105));
     const checkpointStep=i>0&&i%12===0;
     const movingStep=!checkpointStep&&i%11===7;
-    const width=checkpointStep?5.4:3.15;
-    const depth=checkpointStep?5.4:3.15;
+    const kind=i%35;
+    let width=checkpointStep?5.4:3.15;
+    let depth=checkpointStep?5.4:3.15;
+    let routeMaterial=checkpointStep?yellow:upperMaterials[zone];
     const options={checkpoint:checkpointStep};
-    if(movingStep)options.moving={axis:i%2?"x":"z",range:.85,speed:.72,phase:i*.31};
-    solid(checkpointStep?"upper-checkpoint-"+i:"upper-route-"+i,x,topY-.18,z,width,.36,depth,checkpointStep?yellow:upperMaterials[zone],options);
-    // Guard rails and small construction details are visual only, keeping jumps fair.
+    if(movingStep)options.moving={axis:i%2?"x":"z",range:1.05,speed:.78,phase:i*.31};
+    // Rotate through distinct climb obstacles while keeping every landing collision-safe.
+    if(!checkpointStep && (kind===2||kind===3||kind===4||kind===5)){width=5.8;depth=3.5;routeMaterial=kind%2?rust:blue;}
+    if(!checkpointStep && (kind===10||kind===11)){width=4.8;depth=2.15;routeMaterial=dark;}
+    if(!checkpointStep && kind===18){width=5.2;depth=3.1;routeMaterial=wood;}
+    if(!checkpointStep && kind===25){width=3.8;depth=3.8;routeMaterial=yellow;}
+    solid(checkpointStep?"upper-checkpoint-"+i:"upper-route-"+i,x,topY-.18,z,width,.36,depth,routeMaterial,options);
+
+    // Shipping containers: ribbed sides and corner posts, with wide tops for precision jumps.
+    if(!checkpointStep && [2,3,4,5].includes(kind)){
+      const sideMat=makeMaterial(kind%2?0x8e503d:0x315d73);
+      for(let rib=-2.5;rib<=2.5;rib+=.42)
+        detail(new THREE.BoxGeometry(.075,1.05,.075),sideMat,x+rib,topY-.88,z+1.72);
+      for(const cx of [-2.75,2.75])for(const cz of [-1.62,1.62])
+        detail(new THREE.BoxGeometry(.16,1.25,.16),pale,x+cx,topY-.82,z+cz);
+    }
+    // Narrow steel plates and suspended bridge rails.
+    if(!checkpointStep && [10,11,12,13].includes(kind)){
+      for(const side of [-1,1]){
+        detail(new THREE.BoxGeometry(.1,.72,.1),yellow,x+side*(width/2-.12),topY+.34,z);
+        detail(new THREE.BoxGeometry(.12,.1,depth),pale,x+side*(width/2-.12),topY+.72,z);
+      }
+      if(kind===12||kind===13)
+        for(let cable=-1.5;cable<=1.5;cable+=1.5)
+          detail(new THREE.BoxGeometry(.07,.07,depth+.8),dark,x+cable,topY+1.05,z);
+    }
+    // Cars and buses perched on rooftops; their upper surfaces remain the jump platforms.
+    if(!checkpointStep && kind===18){
+      detail(new THREE.BoxGeometry(3.7,.72,2.05),red,x,topY+.48,z);
+      detail(new THREE.BoxGeometry(1.85,.68,1.72),glass,x-.1,topY+1.12,z);
+      for(const wx of [-1.15,1.15])for(const wz of [-.96,.96])
+        detail(new THREE.CylinderGeometry(.32,.32,.18,14),rubber,x+wx,topY+.3,z+wz,0,0,Math.PI/2);
+    }
+    if(!checkpointStep && kind===19){
+      detail(new THREE.BoxGeometry(5.3,1.65,2.35),blue,x,topY+.98,z);
+      for(let wx=-1.9;wx<=1.91;wx+=1.25)
+        detail(new THREE.BoxGeometry(1,.9,.08),glass,x+wx,topY+1.15,z-1.2);
+    }
+    // Scaffold frames and crane-like crossbars.
+    if(!checkpointStep && [7,8,22,23].includes(kind)){
+      for(const side of [-1,1]){
+        detail(new THREE.BoxGeometry(.13,2.4,.13),yellow,x+side*1.55,topY+1.2,z);
+        detail(new THREE.BoxGeometry(3.2,.13,.13),yellow,x,topY+2.35,z);
+        detail(new THREE.BoxGeometry(.1,2.2,.1),dark,x+side*1.55,topY+1.2,z+.55);
+      }
+      detail(new THREE.BoxGeometry(3.2,.1,.1),pale,x,topY+.72,z);
+    }
+    // Barrels and stacked crates decorate selected landings without blocking the route.
+    if(!checkpointStep && [15,16,28,29].includes(kind)){
+      crate(x+1.45,topY+.95,z+.7,1.05,1.25,1.05,wood);
+      detail(new THREE.CylinderGeometry(.32,.32,.82,12),rust,x-1.25,topY+.6,z+.55);
+      detail(new THREE.TorusGeometry(.33,.04,6,14),yellow,x-1.25,topY+.62,z+.55,Math.PI/2);
+    }
+    // Crane arms and moving lift platforms.
+    if(!checkpointStep && [31,32].includes(kind)){
+      detail(new THREE.BoxGeometry(4.8,.18,.18),yellow,x,topY+2.15,z);
+      detail(new THREE.BoxGeometry(.12,2,.12),dark,x+2.2,topY+1.15,z);
+      detail(new THREE.BoxGeometry(.08,1.2,.08),pale,x+2.2,topY+.55,z);
+    }
+    // Guard rails on selected safe landings.
     if(i%6===3){
       detail(new THREE.BoxGeometry(2.8,.12,.12),pale,x,topY+.62,z-1.35);
       detail(new THREE.BoxGeometry(.12,.9,.12),dark,x-1.3,topY+.42,z-1.35);
       detail(new THREE.BoxGeometry(.12,.9,.12),dark,x+1.3,topY+.42,z-1.35);
-    }
-    if(i%9===4){
-      detail(new THREE.CylinderGeometry(.24,.24,.72,12),rust,x+.85,topY+.54,z+.55);
-      detail(new THREE.TorusGeometry(.25,.045,6,14),yellow,x+.85,topY+.55,z+.55,Math.PI/2);
     }
     previousX=x;previousZ=z;
   }
