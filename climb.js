@@ -292,7 +292,8 @@ function bindLobby(){
   $("#join-room").addEventListener("click",joinRoom);
   $("#solo-play").addEventListener("click",soloPlay);
   $("#copy-room").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(roomCode);showToast("تم نسخ رمز الغرفة.");}catch{showToast("انسخ الرمز يدويًا: "+roomCode);}});
-  $("#leave-room").addEventListener("click",()=>leaveRoom(true));\n  $("#copy-room-hud").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(roomCode);showToast("تم نسخ رمز الغرفة.");}catch{showToast("رمز الغرفة: "+roomCode);}});
+  $("#leave-room").addEventListener("click",()=>leaveRoom(true));
+  $("#copy-room-hud").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(roomCode);showToast("تم نسخ رمز الغرفة.");}catch{showToast("رمز الغرفة: "+roomCode);}});
   raceStartButton.addEventListener("click",startRace);
   codeInput.addEventListener("input",()=>codeInput.value=codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8));
 }
@@ -302,7 +303,8 @@ function bindKeyboard(){
   canvas.addEventListener("click",()=>{if(!isTouch&&document.pointerLockElement!==canvas)canvas.requestPointerLock?.();});
   document.addEventListener("mousemove",e=>{if(document.pointerLockElement===canvas){yaw-=e.movementX*.0025;pitch=Math.max(-.78,Math.min(.45,pitch-e.movementY*.002));}});
   addEventListener("wheel",e=>{camera.userData.distance=Math.max(4.2,Math.min(10,(camera.userData.distance||6.6)+e.deltaY*.006));},{passive:true});
-  resetButton.addEventListener("click",respawn);\n  resetStartButton.addEventListener("click",()=>{checkpoint.set(0,.02,0);lastCheckpoint=platforms.find(p=>p.mesh.name==="start-roof");checkpointEl.textContent="نقطة البداية";gameOver=false;respawn();});
+  resetButton.addEventListener("click",respawn);
+  resetStartButton.addEventListener("click",()=>{checkpoint.set(0,.02,0);lastCheckpoint=platforms.find(p=>p.mesh.name==="start-roof");checkpointEl.textContent="نقطة البداية";gameOver=false;respawn();});
 }
 function bindTouch(){
   const zone=$("#stick-zone"),base=$("#stick-base"),knob=$("#stick-knob");let pointer=null,center={x:0,y:0};
