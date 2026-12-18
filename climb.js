@@ -129,7 +129,8 @@ function createWorld(){
 
   // A long, twisting route made from rooftops and recognizable oversized city objects.
   checkpointRoof("start-roof",0,0,0,14,14);
-  solid("first-step",-2,1.1,-3,3,.35,3,yellow);\n  solid("first-container",-3,1.25,-5,6,1.3,4,rust);
+  solid("first-step",-2,1.1,-3,3,.35,3,yellow);
+  solid("first-container",-3,1.25,-5,6,1.3,4,rust);
   solid("container-top",-3,2.95,-5,5.2,.3,3.3,blue,{checkpoint:true});
   crate(1,3.8,-8,2.2,1.6,2,wood);
   solid("loading-dock",4,4.65,-9,5,.45,5,pale);
@@ -141,7 +142,8 @@ function createWorld(){
   solid("scaffold-step-2",10,9.8,5,3,.35,3,yellow);
   checkpointRoof("tower-roof",5,11.6,9,8,8);
   aircon(3,12.45,8);aircon(7,12.45,10);
-  solid("billboard-step",2,12.7,10,3,.35,3,yellow);\n  solid("billboard-base",-1,13.75,12,5,.5,4,dark);
+  solid("billboard-step",2,12.7,10,3,.35,3,yellow);
+  solid("billboard-base",-1,13.75,12,5,.5,4,dark);
   solid("billboard-platform",-1,14.8,12,3.5,.35,3,yellow);
   detail(new THREE.BoxGeometry(4.8,3,.25),red,-1,17,13.8);
   detail(new THREE.BoxGeometry(.18,2,.18),dark,-2.8,15.1,12);
