@@ -28,7 +28,7 @@ const DEFAULT_ROOM_LIMIT = Math.max(2, Math.min(24, Number(process.env.MAX_PLAYE
 const rooms = new Map();
 const socketRoom = new Map();
 const failedJoins = new Map();
-const CHAT_FILTER = [/\b(spamword1|spamword2)\b/gi];
+const CHAT_FILTER = [];
 
 const cleanText = (value, max) => String(value ?? "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, max);
 const normalizeRoomName = (value) => cleanText(value, 28).replace(/\s+/g, " ");
