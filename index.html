@@ -523,8 +523,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
       track.style.animationDuration=baseDuration+"s";
       track.classList.add("is-ready");
     }
-    root.addEventListener("mouseenter",function(){if(baseDuration&&!reduce)track.style.animationDuration=(baseDuration/HOVER)+"s";});
-    root.addEventListener("mouseleave",function(){if(baseDuration&&!reduce)track.style.animationDuration=baseDuration+"s";});
+
     if("ResizeObserver" in window)new ResizeObserver(build).observe(root);
     else window.addEventListener("resize",build);
     build();
@@ -957,7 +956,7 @@ if(url && key && !key.includes('PASTE_')) {
   }
 }
 </script>
-<script type="module" src="./nwa-inline-editor.js?v=20261217-english-dates"></script>
+<script type="module" src="./nwa-inline-editor.js?v=20261218-visitor-photos"></script>
 
 <script>
 document.body.classList.add('nwa-intro-open');
