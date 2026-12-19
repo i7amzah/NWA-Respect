@@ -963,8 +963,9 @@ if(url && key && !key.includes('PASTE_')) {
       if(wrap){wrap.replaceChildren();c.galleryImages.forEach(item=>{
         const card=document.createElement('article');card.className='photo';
         const visual=document.createElement('div');visual.className='visual';
-        const image=String(item.title||'').trim()==='اجتماع الأعضاء'?'./assets/members-meeting.png.png':String(item.image||'').trim();
-        if(image){const img=document.createElement('img');img.src=image;img.alt=String(item.title||'ذكرى من NWA');img.loading='lazy';img.decoding='async';img.style.cssText='width:100%;height:100%;object-fit:cover;display:block';visual.append(img);}
+        const image=String(item.image||'').trim()||(String(item.title||'').trim()==='اجتماع الأعضاء'?'./assets/members-meeting.png.png':'');
+        visual.style.height=Math.max(100,Math.min(700,Number(item.height)||250))+'px';
+        if(image){const img=document.createElement('img');img.src=image;img.alt=String(item.title||'ذكرى من NWA');img.loading='lazy';img.decoding='async';img.style.cssText='width:100%;height:100%;object-fit:'+(item.fit==='contain'?'contain':'cover')+';display:block';visual.append(img);}
         else{visual.textContent='NWA MOMENTS';}
         const info=document.createElement('div');info.className='photo-info';
         const h=document.createElement('h3');h.textContent=String(item.title||'ذكرى من NWA');
