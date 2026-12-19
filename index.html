@@ -1456,6 +1456,20 @@ body[data-nwa-theme="silver"] #nwa-theme-toggle{background:linear-gradient(145de
  function apply(theme){
   const silver=theme==='silver';
   document.body.dataset.nwaTheme=silver?'silver':'black';
+  const footerCredit=document.querySelector('footer span');
+  const discordLink=document.querySelector('footer a[aria-label="حساب Discord الخاص بصاحب الموقع"]');
+  [footerCredit,discordLink].forEach(item=>{
+   if(!item)return;
+   if(silver){
+    item.style.setProperty('color','#000000','important');
+    item.style.setProperty('border-color','#343b42','important');
+    item.style.setProperty('background','#ffffff55','important');
+   }else{
+    item.style.removeProperty('color');
+    item.style.removeProperty('border-color');
+    item.style.removeProperty('background');
+   }
+  });
   button.textContent=silver?'◐':'☼';
   button.setAttribute('aria-label',silver?'العودة إلى النمط الأسود':'التبديل إلى النمط الرصاصي');
   button.title=silver?'العودة إلى النمط الأسود':'التبديل إلى النمط الرصاصي';
