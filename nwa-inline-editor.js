@@ -355,7 +355,7 @@ function renderCategoryPencils(){
 }
 function renderGallery(){
  const list=content.galleryImages||[];
- $('e-gallery').innerHTML=list.map((v,i)=>'<div class="manage-row gallery-row" style="grid-template-columns:1fr auto"><div><label>رابط الصورة '+(i+1)+'</label><input data-gallery="'+i+'" data-key="image" type="url" placeholder="https://..." value="'+safe(v.image||'')+'"><label>عنوان الذكرى</label><input data-gallery="'+i+'" data-key="title" placeholder="عنوان الذكرى" value="'+safe(v.title||'')+'"><label>وصف الذكرى</label><textarea data-gallery="'+i+'" data-key="description" placeholder="وصف مختصر">'+safe(v.description||'')+'</textarea></div><button type="button" data-remove-gallery="'+i+'">حذف</button></div>').join('');
+ $('e-gallery').innerHTML=list.map((v,i)=>'<div class="manage-row gallery-row" style="grid-template-columns:1fr auto"><div><label>اختر صورة من جهازك</label><input data-gallery-file="'+i+'" type="file" accept="image/*"><label>رابط الصورة '+(i+1)+'</label><input data-gallery="'+i+'" data-key="image" type="text" placeholder="https://..." value="'+safe(v.image||'')+'"><label>ارتفاع الصورة (بالبكسل)</label><input data-gallery="'+i+'" data-key="height" type="number" min="100" max="700" value="'+safe(v.height||250)+'"><label>طريقة عرض الصورة</label><select data-gallery="'+i+'" data-key="fit"><option value="cover" '+(v.fit!=='contain'?'selected':'')+'>ملء البطاقة</option><option value="contain" '+(v.fit==='contain'?'selected':'')+'>إظهار الصورة كاملة</option></select><label>عنوان الذكرى</label><input data-gallery="'+i+'" data-key="title" placeholder="عنوان الذكرى" value="'+safe(v.title||'')+'"><label>وصف الذكرى</label><textarea data-gallery="'+i+'" data-key="description" placeholder="وصف مختصر">'+safe(v.description||'')+'</textarea></div><button type="button" data-remove-gallery="'+i+'">حذف</button></div>').join('');
 }
 function renderArchivePhotos(){
  const list=content.archivePhotos||[];
@@ -387,7 +387,7 @@ function readManageLists(){
   role:$('e-members').querySelector('[data-member="'+i+'"][data-key="role"]')?.value.trim()||'عضو'
  })).filter(m=>m.name);
  content.kickChannels=[...$('e-kicks').querySelectorAll('[data-kick]')].map(el=>el.value.trim().replace(/^@/,'')).filter(Boolean);
- content.galleryImages=[...$('e-gallery').querySelectorAll('[data-gallery][data-key="image"]')].map((el,i)=>({image:el.value.trim(),title:$('e-gallery').querySelector('[data-gallery="'+i+'"][data-key="title"]')?.value.trim()||'',description:$('e-gallery').querySelector('[data-gallery="'+i+'"][data-key="description"]')?.value.trim()||''}));
+ content.galleryImages=[...$('e-gallery').querySelectorAll('[data-gallery][data-key="image"]')].map((el,i)=>({image:el.value.trim(),title:$('e-gallery').querySelector('[data-gallery="'+i+'"][data-key="title"]')?.value.trim()||'',description:$('e-gallery').querySelector('[data-gallery="'+i+'"][data-key="description"]')?.value.trim()||'',height:Math.max(100,Math.min(700,Number($('e-gallery').querySelector('[data-gallery="'+i+'"][data-key="height"]')?.value)||250)),fit:$('e-gallery').querySelector('[data-gallery="'+i+'"][data-key="fit"]')?.value==='contain'?'contain':'cover'}));
  content.archivePhotos=[...$('e-archive-photos').querySelectorAll('[data-archive-photo][data-key="image"]')].map((el,i)=>({image:el.value.trim(),title:$('e-archive-photos').querySelector('[data-archive-photo="'+i+'"][data-key="title"]')?.value.trim()||'',description:$('e-archive-photos').querySelector('[data-archive-photo="'+i+'"][data-key="description"]')?.value.trim()||''})).filter(v=>v.image);
  content.archiveEvents=[...$('e-archive-events').querySelectorAll('[data-archive-event][data-key="title"]')].map((el,i)=>{
   const get=key=>$('e-archive-events').querySelector('[data-archive-event="'+i+'"][data-key="'+key+'"]')?.value.trim()||'';
@@ -476,6 +476,13 @@ $('e-archive-photos').addEventListener('change',async e=>{
  status('جارٍ تجهيز الصورة وحفظها ضمن بيانات الأرشيف...');
  try{const dataUrl=await compressArchiveImage(file);if(target)target.value=dataUrl;status('تمت إضافة الصورة. اضغط «حفظ التعديلات» لتثبيتها بالموقع.');}
  catch(err){status('تعذّرت إضافة الصورة: '+err.message);fileInput.value='';}
+});
+$('e-gallery').addEventListener('change',async e=>{
+ const input=e.target.closest('[data-gallery-file]');if(!input||!input.files?.[0])return;
+ const i=Number(input.dataset.galleryFile),target=$('e-gallery').querySelector('[data-gallery="'+i+'"][data-key="image"]');
+ status('جارٍ تجهيز الصورة...');
+ try{const url=await compressArchiveImage(input.files[0]);if(target)target.value=url;status('تمت إضافة الصورة. احفظ التعديلات لتظهر بالموقع.');}
+ catch(err){status('تعذّرت إضافة الصورة: '+err.message);input.value='';}
 });
 $('e-gallery').addEventListener('click',e=>{const b=e.target.closest('[data-remove-gallery]');if(!b)return;readManageLists();content.galleryImages.splice(Number(b.dataset.removeGallery),1);renderGallery();});
 $('e-members').addEventListener('click',e=>{const b=e.target.closest('[data-remove-member]');if(!b)return;readManageLists();content.members.splice(Number(b.dataset.removeMember),1);renderMembers();});
