@@ -774,17 +774,20 @@ function renderRoom(state) {
         stage.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;margin:16px auto;padding:12px;border:1px solid #56616b;border-radius:16px;background:linear-gradient(145deg,#20262c,#101418);text-align:center;';
         const frame = document.createElement('iframe');
         frame.id = 'game-room-draw-wheel-frame';
-        frame.src = './nwa-roulette.png.html?v=20261217-restore';
+        frame.src = './nwa-roulette.png.html?v=20261219-fit';
         frame.title = 'عجلة NWA الأصلية';
         frame.loading = 'eager';
-        frame.style.cssText = 'display:block;width:min(100%,470px);height:610px;border:0;border-radius:12px;background:#000;';
+        frame.style.cssText = 'display:block;width:min(100%,560px);height:640px;overflow:hidden;border:0;border-radius:12px;background:#000;';
         const result = document.createElement('strong');
         result.id = 'game-room-draw-result';
         result.style.cssText = 'font-size:20px;color:#f2f4f6;';
         const hint = document.createElement('p');
         hint.id = 'game-room-draw-turn-hint';
         hint.style.cssText = 'margin:0;color:#b9c2ca;line-height:1.8;font-size:13px;';
-        stage.append(frame,result,hint);
+        const history = document.createElement('div');
+        history.id = 'game-room-draw-elimination-history';
+        history.style.cssText = 'width:100%;display:flex;flex-direction:column;gap:7px;text-align:right;';
+        stage.append(frame,result,hint,history);
         $('game-room-elimination-help').insertAdjacentElement('beforebegin',stage);
       }
       const activePlayers = (state.players || []).filter(player => !player.eliminated);
@@ -802,6 +805,21 @@ function renderRoom(state) {
       $('game-room-draw-turn-hint').textContent = picker
         ? 'دور ' + picker.nickname + ' وحده: اكتب طرد رقم أو انعاش رقم أو انسحاب في شات KICK، بدون علامة تعجب.'
         : 'المضيف يضغط «سحب اسم» لبدء الاختيار العشوائي.';
+      const historyBox = $('game-room-draw-elimination-history');
+      const eliminatedPlayers = (state.players || []).filter(player => player.eliminated);
+      historyBox.replaceChildren();
+      if (eliminatedPlayers.length) {
+        const historyTitle = document.createElement('strong');
+        historyTitle.textContent = 'سجل الاستبعادات';
+        historyTitle.style.cssText = 'font-size:15px;color:#e5e7eb;margin-top:4px;';
+        historyBox.append(historyTitle);
+        eliminatedPlayers.forEach(player => {
+          const row = document.createElement('div');
+          row.style.cssText = 'padding:9px 12px;border:1px solid #424a52;border-radius:9px;background:#0b0e11;color:#d8dde2;font-size:14px;line-height:1.7;';
+          row.textContent = 'اللاعب رقم ' + player.number + ' (' + player.nickname + ') مستبعد من أصل ' + (state.players || []).length + ' لاعب';
+          historyBox.append(row);
+        });
+      }
       if (picker && state.draw_turn !== lastDrawTurn) {
         const selectedIndex = activePlayers.findIndex(player => player.id === picker.id);
         if (selectedIndex >= 0 && frame?.contentWindow) {
