@@ -551,12 +551,13 @@ function openQ(ci,r){
   $('qans').hidden=true;$('qans').textContent='الإجابة: '+q.a;
   const bt=$('qbtns');bt.innerHTML='';
   const rv=document.createElement('button');rv.className='btn';rv.textContent='إظهار الإجابة';rv.addEventListener('click',reveal);bt.appendChild(rv);
+  bt.hidden=!!q.videoRound;
   $('qov').classList.add('on');
   if(q.videoRound){
     video.src=q.videoUrl;video.currentTime=0;video.play().catch(()=>{});
     left=VIDEO_TIME;tick();
     videoTimer=setTimeout(()=>{
-      video.pause();video.hidden=true;$('qtext').hidden=false;
+      video.pause();video.hidden=true;$('qtext').hidden=false;bt.hidden=false;
       left=TIME;tick();startQuestionTimer();
     },VIDEO_TIME*1000);
   }else{left=TIME;tick();startQuestionTimer()}
