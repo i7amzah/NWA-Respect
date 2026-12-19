@@ -40,7 +40,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:460px}
 .chip{display:flex;align-items:center;gap:9px;min-height:46px;padding:6px 12px;font-size:14px;border-radius:999px;background:#25272b;border:1px solid var(--line)}
 .chip img,.chip b{width:32px;height:32px;flex:0 0 32px;border-radius:50%;object-fit:cover;border:1px solid #aeb1b6;background:#111;display:grid;place-items:center}
-.chip .pname{font-weight:800;overflow-wrap:anywhere}
+.chip .pnumber{font-size:12px;font-weight:900;color:#c9ccd1;white-space:nowrap}.chip .pname{font-weight:800;overflow-wrap:anywhere}.host-note{font-size:13px;color:var(--mid);text-align:center}
 .chip .seatno{font-size:15px;font-weight:900;padding:2px 8px;border-radius:7px;background:#c9ccd1;color:#000}
 .chip.seat{background:#c9ccd1;color:#000;border-color:#fff}
 .chip.out{opacity:.35;text-decoration:line-through}
@@ -83,121 +83,119 @@ h1{font-size:26px}
 <div class="bar"><i id="fill"></i></div></section><aside class="side">
 <div class="status" id="status" aria-live="polite"></div>
 <div class="win" id="win"></div>
-<div class="row"><button id="go">ابدأ الجولة</button></div>
+<div class="row"><span class="host-note">بدء الجولة وإدارتها من لوحة المضيف</span></div>
 <div class="chips" id="chips"></div></aside></main>
 <script>
-const MAXP=25,stage=document.getElementById('stage'),st=document.getElementById('status'),go=document.getElementById('go'),
+const MAXP=30,ring=document.getElementById('ring'),st=document.getElementById('status'),
 cnt=document.getElementById('count'),chips=document.getElementById('chips'),
 tm=document.getElementById('tm'),big=document.getElementById('big'),small=document.getElementById('small'),
 fill=document.getElementById('fill'),win=document.getElementById('win');
-const P=[],C=[];let phase='lobby',timers=[],iv=null,rnd_=1,N=0;
-const rnd=(a,b)=>a+Math.random()*(b-a),later=(f,ms)=>timers.push(setTimeout(f,ms));
+const P=[],C=[];let lastState=null,N=0;
 for(let k=0;k<MAXP-1;k++){
   const el=document.createElement('div');el.className='chair off';
-  el.innerHTML='<div class="in"></div>';document.getElementById('ring').appendChild(el);C.push({el,owner:null,in:el.firstChild});
+  el.innerHTML='<div class="in"></div>';ring.appendChild(el);
+  C.push({el,owner:null,num:null,in:el.firstChild});
 }
-const alive=()=>P.filter(p=>p.alive);
-function layout(){
-  const pool=Array.from({length:100},(_,i)=>i+1);
-  for(let i=99;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
-  C.forEach((c,k)=>{
-    c.num=pool[k];c.in.textContent=c.num;
-    const off=k>=N;c.el.classList.toggle('off',off);if(off)return;
-    const a=-Math.PI/2+k*2*Math.PI/N,d=a*180/Math.PI+90;
-    c.el.style.left=(50+39*Math.cos(a))+'%';c.el.style.top=(50+39*Math.sin(a))+'%';
-    c.el.style.transform='translate(-50%,-50%)';
+function safeAvatar(value){
+  try{const u=new URL(String(value||''));return u.protocol==='https:'?u.href:'';}catch(_){return '';}
+}
+function overlay(value,sub){
+  tm.classList.toggle('on',!!(value||sub));
+  big.textContent=value||'';small.textContent=sub||'';
+}
+function renderPlayers(){
+  chips.replaceChildren();
+  P.forEach(p=>{
+    const chip=document.createElement('span');
+    chip.className='chip'+(!p.alive?' out':p.seat!=null?' seat':'');
+    if(p.avatar){
+      const img=document.createElement('img');img.src=p.avatar;img.alt='';img.loading='lazy';
+      img.onerror=()=>{const fallback=document.createElement('b');fallback.textContent=[...(p.n||'؟')][0]||'؟';img.replaceWith(fallback);};
+      chip.appendChild(img);
+    }else{
+      const fallback=document.createElement('b');fallback.textContent=[...(p.n||'؟')][0]||'؟';chip.appendChild(fallback);
+    }
+    const number=document.createElement('span');number.className='pnumber';number.textContent='#'+(p.number||'—');
+    const name=document.createElement('span');name.className='pname';name.textContent=p.n;
+    chip.append(number,name);
+    if(p.seat!=null&&p.alive){
+      const seat=document.createElement('strong');seat.className='seatno';
+      seat.textContent='كرسي '+C[p.seat].num;chip.appendChild(seat);
+    }
+    chips.appendChild(chip);
   });
 }
-function refresh(champ){
-  C.forEach(c=>{const o=c.owner,pic=!!(o&&o.avOk);c.el.classList.toggle('taken',!!o);c.el.classList.toggle('pic',pic);c.in.style.backgroundImage=pic?'url('+JSON.stringify(o.av)+')':'';c.el.classList.toggle('open',phase==='grab'&&!o)});
-  cnt.textContent=(rnd_>1&&phase!=='lobby'?'الجولة '+rnd_+'، ':'')+'اللاعبين '+alive().length+'، الكراسي '+N;
-  chips.innerHTML='';
-  P.forEach(p=>{const s=document.createElement('span');
-    s.className='chip'+(p===champ?' champ':!p.alive?' out':p.seat!=null?' seat':'');
-    let a;if(p.avOk){a=document.createElement('img');a.src=p.av;a.alt=''}else{a=document.createElement('b');a.textContent=[...p.n][0]}
-    const x=document.createElement('span');x.className='pname';x.textContent=p.n;
-    s.append(a,x);
-    if(p.seat!=null&&p.alive){const seat=document.createElement('strong');seat.className='seatno';seat.textContent='كرسي '+C[p.seat].num;s.appendChild(seat)}
-    chips.appendChild(s)});
+function render(state){
+  if(!state)return;
+  const numbers=Array.isArray(state.chair_numbers)?state.chair_numbers.map(Number):[];
+  const picks=Array.isArray(state.chair_picks)?state.chair_picks:[];
+  P.length=0;
+  (Array.isArray(state.players)?state.players:[]).forEach(row=>{
+    P.push({id:row.id,n:row.kick_username||row.nickname||'لاعب',number:row.number,
+      kickUserId:row.kick_user_id,alive:!row.eliminated,seat:null,avatar:safeAvatar(row.avatar_url)});
+  });
+  picks.forEach(pick=>{
+    const player=P.find(p=>p.kickUserId&&p.kickUserId===pick.kick_user_id);
+    const seatIndex=numbers.indexOf(Number(pick.chair_number));
+    if(player&&seatIndex>=0)player.seat=seatIndex;
+  });
+  N=numbers.length;
+  C.forEach((chair,index)=>{
+    const number=numbers[index];chair.num=Number.isFinite(number)?number:null;
+    chair.in.textContent=chair.num==null?'':String(chair.num);
+    const owner=P.find(p=>p.seat===index&&p.alive)||null;chair.owner=owner;
+    chair.el.classList.toggle('off',index>=N);
+    chair.el.classList.toggle('taken',!!owner);
+    chair.el.classList.toggle('pic',!!(owner&&owner.avatar));
+    chair.el.classList.toggle('open',state.status==='active'&&!state.chair_round_completed_at&&!!state.chair_selection_opens_at&&Date.now()>=Date.parse(state.chair_selection_opens_at)&&!owner);
+    chair.in.style.backgroundImage=owner&&owner.avatar?'url('+JSON.stringify(owner.avatar)+')':'';
+    if(index<N){
+      const angle=-Math.PI/2+index*2*Math.PI/Math.max(N,1);
+      chair.el.style.left=(50+39*Math.cos(angle))+'%';
+      chair.el.style.top=(50+39*Math.sin(angle))+'%';
+      chair.el.style.transform='translate(-50%,-50%)';
+    }
+  });
+  const active=P.filter(p=>p.alive).length;
+  cnt.textContent='اللاعبون '+active+'، الكراسي '+N;
+  renderPlayers();win.replaceChildren();win.classList.remove('on');
+  if(state.status==='finished'){
+    const winner=P.find(p=>p.alive);
+    if(winner){
+      if(winner.avatar){const img=document.createElement('img');img.src=winner.avatar;img.alt='';win.appendChild(img);}
+      win.append('الفائز: '+winner.n+' (#'+winner.number+')');
+    }else win.textContent='انتهت الجولة بدون فائز';
+    win.classList.add('on');st.textContent='انتهت لعبة الكراسي';
+    overlay('الفائز',winner?winner.n:'');fill.style.width='0%';
+  }else if(state.status==='paused'){
+    st.textContent='الجولة متوقفة مؤقتاً من المضيف';overlay('متوقفة','بانتظار استئناف المضيف');
+  }else if(state.status==='lobby'){
+    st.textContent='بانتظار بدء المضيف للجولة';overlay('جاهزون؟','تبدأ الجولة من لوحة المضيف');
+  }else if(state.chair_round_completed_at){
+    const remaining=Math.max(0,Math.ceil((Date.parse(state.chair_round_completed_at)+4000-Date.now())/1000));
+    st.textContent='اكتملت الجولة '+state.chair_round+' — يتم تجهيز الجولة التالية';
+    overlay('اكتملت',remaining+' ثوانٍ للجولة التالية');fill.style.width='0%';
+  }else{
+    const opens=Date.parse(state.chair_selection_opens_at||''),now=Date.now();
+    if(Number.isFinite(opens)&&now<opens){
+      const left=Math.max(0,Math.ceil((opens-now)/1000));
+      st.textContent='استعدوا — بعد العد التنازلي اكتبوا رقم كرسي في شات KICK';
+      overlay(String(left),'الجولة '+state.chair_round);
+      fill.style.width=(Math.max(0,Math.min(1,(opens-now)/10000))*100)+'%';
+    }else if(Number.isFinite(opens)){
+      const closes=opens+20000,left=Math.max(0,Math.ceil((closes-now)/1000));
+      st.textContent='احجز كرسيك الآن! اكتب رقم كرسي متاح في شات KICK';
+      overlay('احجز!',left+' ثانية متبقية');
+      fill.style.width=(Math.max(0,Math.min(1,(closes-now)/20000))*100)+'%';
+    }else{st.textContent='بانتظار مزامنة الجولة…';overlay('NWA','غرفة الكراسي');}
+  }
 }
-function overlay(b,s){tm.classList.toggle('on',!!(b||s));big.textContent=b||'';small.textContent=s||''}
-function timer(ms,tick,done){
-  clearInterval(iv);const end=Date.now()+ms;
-  iv=setInterval(()=>{const r=end-Date.now();
-    if(r<=0){clearInterval(iv);fill.style.width='0';done();return}
-    fill.style.width=(r/ms*100)+'%';tick(r)},100);
-  fill.style.width='100%';
-}
-function svgAv(n){
-  const g=['#8e9399','#5d6065','#b4b7bc','#6e7177'][n%4];
-  return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="'+g+'"/><circle cx="32" cy="25" r="11" fill="#e4e6e9"/><path d="M10 64c2-16 12-24 22-24s20 8 22 24z" fill="#e4e6e9"/></svg>');
-}
-function setAv(p,url){
-  if(!url)return;p.av=url;p.avOk=false;
-  const im=new Image();im.onload=()=>{p.avOk=true;refresh()};im.onerror=()=>{};im.src=url;
-}
-function join(name,avatar){
-  if(phase!=='lobby'||P.length>=MAXP||P.some(p=>p.n===name))return false;
-  P.push({n:name,alive:true,seat:null,bot:false});setAv(P[P.length-1],avatar);N=Math.max(P.length-1,0);layout();refresh();return true;
-}
-let rot=0,raf=null;
-function spin(ms){
-  cancelAnimationFrame(raf);const ring=document.getElementById('ring'),base=rot%360;
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches){ring.style.setProperty('--rot',base+'deg');return}
-  const t0=performance.now(),total=720+Math.random()*180;
-  const f=t=>{const p=Math.min(1,(t-t0)/ms);rot=base+total*(1-Math.pow(1-p,2.2));ring.style.setProperty('--rot',rot+'deg');if(p<1)raf=requestAnimationFrame(f)};
-  raf=requestAnimationFrame(f);
-}
-function startCount(){
-  timers.forEach(clearTimeout);timers=[];
-  alive().forEach(p=>p.seat=null);C.forEach(c=>{c.owner=null});
-  N=alive().length-1;layout();phase='count';refresh();spin(10000);
-  go.disabled=true;
-  st.textContent='استعدوا! بعد المؤقت اكتبوا رقم الكرسي بالشات';
-  timer(10000,r=>overlay(Math.ceil(r/1000),'الجولة '+rnd_),()=>grab());
-}
-function grab(){
-  phase='grab';overlay('احجز!',null);big.style.fontSize='max(22px,7.5cqw)';
-  st.textContent='اكتبوا رقم الكرسي الآن!';refresh();
-  alive().filter(p=>p.bot).forEach(p=>later(()=>{
-    const f=C.map((c,k)=>k).filter(k=>k<N&&!C[k].owner);if(f.length)reserve(p.n,C[f[Math.floor(Math.random()*f.length)]].num);
-  },rnd(300,5500)));
-  timer(20000,()=>{},()=>endRound());
-}
-function reserve(name,num){
-  const p=P.find(p=>p.n===name&&p.alive),k=C.findIndex((c,i)=>i<N&&c.num===Number(num));
-  if(phase!=='grab'||!p||p.seat!=null||!(k>=0&&k<N)||C[k].owner)return false;
-  p.seat=k;C[k].owner=p;refresh();
-  if(alive().every((q,i,a)=>a.filter(x=>x.seat!=null).length===N)){phase='end';clearInterval(iv);fill.style.width='0';later(endRound,800)}
-  return true;
-}
-function endRound(){
-  if(phase==='lobby'||phase==='over')return;
-  phase='end';clearInterval(iv);fill.style.width='0';big.style.fontSize='';
-  const out=alive().filter(p=>p.seat==null);
-  if(out.length===alive().length){st.textContent='ما حد حجز كرسي، نعيد الجولة';overlay('',null);later(startCount,2500);return}
-  out.forEach(p=>p.alive=false);refresh();
-  const names=out.slice(0,4).map(p=>p.n).join('، ')+(out.length>4?' و'+(out.length-4)+' غيرهم':'');
-  st.textContent='طلع: '+names;overlay('',null);
-  const left=alive();
-  if(left.length===1){later(()=>champion(left[0]),1500)}
-  else later(()=>{rnd_++;startCount()},3500);
-}
-function champion(p){
-  phase='over';overlay('الفائز',p.n);big.style.fontSize='clamp(20px,7vw,34px)';
-  win.textContent='الفائز: '+p.n;if(p.avOk){const im=document.createElement('img');im.src=p.av;im.alt='';win.prepend(im)}win.classList.add('on');st.textContent='انتهت اللعبة';
-  refresh(p);go.textContent='ابدأ من جديد';go.disabled=false;
-}
-function start(){
-  if(phase==='over'){P.forEach(p=>{p.alive=true;p.seat=null});win.classList.remove('on')}
-  else if(phase!=='lobby')return;
-  if(P.length<2){st.textContent='لازم لاعبين اثنين على الأقل، اكتبوا دخول';return}
-  rnd_=1;big.style.fontSize='';startCount();
-}
-go.addEventListener('click',start);
-st.textContent='اكتبوا دخول بالشات للمشاركة، وبعدين اضغط ابدأ الجولة';refresh();
-/* ربط Kick: دخول → nwaRoom.join(اسم) ، رسالة رقم → nwaRoom.reserve(اسم, رقم) ، للبدء nwaRoom.start() */
-window.nwaRoom={join,reserve,pick:reserve,start,setAvatar:(n,u)=>{const p=P.find(p=>p.n===n);if(p)setAv(p,u)}};
+window.addEventListener('message',event=>{
+  if(event.origin!==location.origin||event.source!==parent||event.data?.type!=='nwa-chairs-sync')return;
+  lastState=event.data.state||null;render(lastState);
+});
+window.setInterval(()=>{if(lastState)render(lastState);},1000);
+st.textContent='بانتظار ربط غرفة الجولة…';overlay('NWA','غرفة الكراسي');
 </script>
 </body>
 </html>
