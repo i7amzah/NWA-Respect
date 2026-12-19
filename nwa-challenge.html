@@ -338,7 +338,8 @@ function renderSetup(){
     h.append(gn,gc);g.appendChild(h);
     const gr=document.createElement('div');gr.className='grid';
     m.c.forEach(([n,i])=>{const ok=ready(n),on=SEL.includes(n),b=document.createElement('button');
-      b.className='tile'+(on?' on':'')+(ok?'':' soon');b.disabled=!ok&&!on;
+      const limitReached=SEL.length>=MAXSEL&&!on;
+      b.className='tile'+(on?' on':'')+((!ok||limitReached)?' soon':'');b.disabled=(!ok&&!on)||limitReached;
       const ic=document.createElement('div');ic.className='ic';if(ICONIMG[n]){const im=document.createElement('img');im.src=ICONIMG[n];im.alt=n;ic.appendChild(im)}else ic.textContent=i;const nm=document.createElement('b');nm.textContent=n;
       b.append(ic,nm);if(!ok){const x=document.createElement('small');x.textContent='قريباً';b.appendChild(x)}
       if(on){const k=document.createElement('span');k.className='ck';k.textContent='✓';b.appendChild(k)}
