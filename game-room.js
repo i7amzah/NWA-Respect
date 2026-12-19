@@ -489,8 +489,8 @@ loadGameStats();
 function openModal(game) {
   selectedGame = games[game] ? game : 'general';
   const personalGeneralFit = new URLSearchParams(location.search).get('i7fit') === '1';
-  document.body.classList.toggle('i7-general-fit', personalGeneralFit && selectedGame === 'general');
-  document.querySelector('.game-room-card')?.classList.toggle('i7-general-fit-card', personalGeneralFit && selectedGame === 'general');
+  document.body.classList.toggle('i7-general-fit', personalGeneralFit);
+  document.querySelector('.game-room-card')?.classList.toggle('i7-general-fit-card', personalGeneralFit);
   $('game-room-title').textContent = games[selectedGame].title;
   $('game-room-description').textContent = selectedGame === 'draw' || selectedGame === 'chairs'
     ? 'أنشئ الجولة، والمتابعون يدخلون تلقائياً بكتابة دخول في شات KICK.'
