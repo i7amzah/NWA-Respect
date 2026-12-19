@@ -7,7 +7,7 @@ const db = window.NWA_SUPABASE_URL && window.NWA_SUPABASE_PUBLISHABLE_KEY
 let lastDrawTurn = null;
 
 const games = {
-  general: { title: 'معلومات عامة', kind: 'quiz' },
+  general: { title: 'حلبة التحدي | NWA', kind: 'quiz' },
   flags: { title: 'أعلام الدول', kind: 'quiz' },
   animals: { title: 'خمن الحيوان من الصورة', kind: 'quiz' },
   draw: { title: 'الروليت', kind: 'elimination' },
