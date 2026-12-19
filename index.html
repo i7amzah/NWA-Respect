@@ -515,7 +515,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
       track.querySelectorAll(".ml-mq-clone").forEach(function(c){c.remove();});
       var groupWidth=group.getBoundingClientRect().width;
       if(!groupWidth)return;
-      var copies=Math.ceil(root.clientWidth/groupWidth)+1;
+      var copies=Math.ceil(root.clientWidth/groupWidth)+6;
       for(var i=1;i<copies;i++){
         var clone=group.cloneNode(true);
         clone.classList.add("ml-mq-clone");
