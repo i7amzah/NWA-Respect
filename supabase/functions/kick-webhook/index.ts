@@ -11,11 +11,46 @@ const json = (data: unknown, status = 200) =>
 
 function normalizeAnswer(value: string): string {
   return value.normalize("NFKC")
-    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, "")
     .replace(/[أإآٱ]/g, "ا")
-    .replace(/\s+/g, " ")
+    .replace(/[ىي]/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/[.,،؛:!?؟"'()\\[\\]{}]/g, "")
+    .replace(/\\s+/g, " ")
     .trim()
     .toLowerCase();
+}
+
+function editDistance(a: string, b: string): number {
+  const left = Array.from(a), right = Array.from(b);
+  const row = Array.from({ length: right.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= left.length; i++) {
+    let diagonal = row[0];
+    row[0] = i;
+    for (let j = 1; j <= right.length; j++) {
+      const above = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, diagonal + (left[i - 1] === right[j - 1] ? 0 : 1));
+      diagonal = above;
+    }
+  }
+  return row[right.length];
+}
+
+function findAnswerIndex(options: unknown[], answer: string): number {
+  const normalized = normalizeAnswer(answer);
+  const normalizedOptions = options.map(option => normalizeAnswer(String(option)));
+  const exact = normalizedOptions.findIndex(option => option === normalized);
+  if (exact >= 0) return exact;
+  const ranked = normalizedOptions.map((option, index) => ({
+    index,
+    distance: editDistance(normalized, option),
+    length: Math.max(Array.from(normalized).length, Array.from(option).length),
+  })).sort((a, b) => a.distance - b.distance);
+  if (!ranked.length) return -1;
+  const threshold = ranked[0].length >= 9 ? 2 : 1;
+  if (ranked[0].distance > threshold) return -1;
+  if (ranked[1] && ranked[1].distance === ranked[0].distance) return -1;
+  return ranked[0].index;
 }
 
 function pemBytes(pem: string): Uint8Array {
@@ -90,10 +125,101 @@ async function processMessage(event: any) {
       channel_username: String(room.kick_username),
       sender_user_id: sender?.user_id ? String(sender.user_id) : null,
       sender_username: String(sender?.username || "مستخدم").slice(0, 80),
+      sender_profile_picture: typeof sender?.profile_picture === "string" && sender.profile_picture.startsWith("https://")
+        ? sender.profile_picture.slice(0, 1000)
+        : null,
       content: content.slice(0, 500),
       sent_at: event?.created_at ? new Date(event.created_at).toISOString() : null,
     }, { onConflict: "kick_message_id", ignoreDuplicates: true });
     if (chatError) throw chatError;
+  }
+
+  // NWA game room: viewers join by typing دخول in the active KICK channel.
+  const { data: gameRoom, error: gameRoomError } = await db
+    .from("nwa_game_rooms")
+    .select("id,code,game_type,status,current_question,questions")
+    .eq("channel_username", String(room.kick_username))
+    .in("status", ["lobby", "active"])
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (gameRoomError) throw gameRoomError;
+
+  if (gameRoom && sender && !sender.is_anonymous && sender.user_id && sender.username) {
+    const kickId = String(sender.user_id);
+    const username = String(sender.username).slice(0, 24);
+    const command = content.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
+    // Only the plain Arabic commands are accepted; no exclamation or English aliases.
+    const plainCommand = command.replace(/^إنعاش(?=\s|$)/, "انعاش");
+
+    if (gameRoom.game_type === "draw") {
+      let drawCommand = "";
+      if (plainCommand === "دخول") drawCommand = "!دخول";
+      else if (plainCommand === "خروج" || plainCommand === "leave") drawCommand = "!خروج";
+      else if (plainCommand === "انسحاب") drawCommand = "!انسحاب";
+      else if (/^طرد\s+[0-9]{1,3}$/.test(plainCommand)) drawCommand = "!" + plainCommand;
+      else if (/^انعاش\s+[0-9]{1,3}$/.test(plainCommand)) drawCommand = "!" + plainCommand;
+
+      if (drawCommand) {
+        const { error: drawError } = await db.rpc("process_nwa_draw_command", {
+          p_channel_username: String(room.kick_username),
+          p_kick_user_id: kickId,
+          p_nickname: username,
+          p_command: drawCommand,
+        });
+        if (drawError) throw drawError;
+      }
+    } else if (plainCommand === "دخول") {
+      // Chairs are locked once the host starts; late arrivals wait for the next room.
+      const canJoin = gameRoom.status === "lobby" ||
+        (gameRoom.status === "active" && gameRoom.game_type !== "chairs");
+      if (canJoin) {
+        const { error: joinError } = await db.from("nwa_game_players").upsert({
+          room_id: gameRoom.id,
+          nickname: username,
+          kick_user_id: kickId,
+          player_token: crypto.randomUUID(),
+        }, { onConflict: "room_id,kick_user_id", ignoreDuplicates: true });
+        if (joinError) throw joinError;
+      }
+    }
+
+    // Chair rounds: viewers claim a free chair by typing its number in KICK chat.
+    if (gameRoom.game_type === "chairs" && gameRoom.status === "active" && /^\d{1,2}$/.test(command)) {
+      const { error: chairError } = await db.rpc("submit_nwa_chair_choice", {
+        p_room_code: gameRoom.code,
+        p_kick_user_id: kickId,
+        p_nickname: username,
+        p_chair_number: Number(command),
+      });
+      if (chairError) throw chairError;
+    }
+
+    // For quiz games, answers can also be sent directly in KICK chat.
+    if (plainCommand !== "دخول" && gameRoom.status === "active" &&
+        ["general", "flags", "animals", "football", "fastest"].includes(String(gameRoom.game_type))) {
+      const question = gameRoom.questions?.[Number(gameRoom.current_question)];
+      if (question && Array.isArray(question.options)) {
+        const answerIndex = findAnswerIndex(question.options, content);
+        if (answerIndex >= 0) {
+          const { data: player } = await db.from("nwa_game_players")
+            .select("id")
+            .eq("room_id", gameRoom.id)
+            .eq("kick_user_id", kickId)
+            .maybeSingle();
+          if (player) {
+            const { error: answerError } = await db.rpc("submit_nwa_game_answer", {
+              p_room_code: gameRoom.code,
+              p_player_token: (await db.from("nwa_game_players").select("player_token")
+                .eq("id", player.id).single()).data?.player_token,
+              p_question_index: Number(gameRoom.current_question),
+              p_answer_index: answerIndex,
+            });
+            if (answerError) throw answerError;
+          }
+        }
+      }
+    }
   }
 
   const { data: config, error: configError } = await db
