@@ -38,7 +38,10 @@ button.ghost{background:#1a1b1e;color:var(--silver);border:1px solid var(--line)
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:460px}
-.chip{font-size:13px;padding:2px 10px;border-radius:999px;background:#25272b;border:1px solid var(--line)}
+.chip{display:flex;align-items:center;gap:9px;min-height:46px;padding:6px 12px;font-size:14px;border-radius:999px;background:#25272b;border:1px solid var(--line)}
+.chip img,.chip b{width:32px;height:32px;flex:0 0 32px;border-radius:50%;object-fit:cover;border:1px solid #aeb1b6;background:#111;display:grid;place-items:center}
+.chip .pname{font-weight:800;overflow-wrap:anywhere}
+.chip .seatno{font-size:15px;font-weight:900;padding:2px 8px;border-radius:7px;background:#c9ccd1;color:#000}
 .chip.seat{background:#c9ccd1;color:#000;border-color:#fff}
 .chip.out{opacity:.35;text-decoration:line-through}
 .chip.champ{background:#fff;color:#000;font-weight:800}
@@ -80,11 +83,11 @@ h1{font-size:26px}
 <div class="bar"><i id="fill"></i></div></section><aside class="side">
 <div class="status" id="status" aria-live="polite"></div>
 <div class="win" id="win"></div>
-<div class="row"><button id="go">ابدأ الجولة</button><button class="ghost" id="test">لاعبين تجريبيين</button></div>
+<div class="row"><button id="go">ابدأ الجولة</button></div>
 <div class="chips" id="chips"></div></aside></main>
 <script>
 const MAXP=25,stage=document.getElementById('stage'),st=document.getElementById('status'),go=document.getElementById('go'),
-test=document.getElementById('test'),cnt=document.getElementById('count'),chips=document.getElementById('chips'),
+cnt=document.getElementById('count'),chips=document.getElementById('chips'),
 tm=document.getElementById('tm'),big=document.getElementById('big'),small=document.getElementById('small'),
 fill=document.getElementById('fill'),win=document.getElementById('win');
 const P=[],C=[];let phase='lobby',timers=[],iv=null,rnd_=1,N=0;
@@ -112,8 +115,10 @@ function refresh(champ){
   P.forEach(p=>{const s=document.createElement('span');
     s.className='chip'+(p===champ?' champ':!p.alive?' out':p.seat!=null?' seat':'');
     let a;if(p.avOk){a=document.createElement('img');a.src=p.av;a.alt=''}else{a=document.createElement('b');a.textContent=[...p.n][0]}
-    const x=document.createElement('span');x.textContent=p.seat!=null&&p.alive?p.n+' ← '+C[p.seat].num:p.n;
-    s.append(a,x);chips.appendChild(s)});
+    const x=document.createElement('span');x.className='pname';x.textContent=p.n;
+    s.append(a,x);
+    if(p.seat!=null&&p.alive){const seat=document.createElement('strong');seat.className='seatno';seat.textContent='كرسي '+C[p.seat].num;s.appendChild(seat)}
+    chips.appendChild(s)});
 }
 function overlay(b,s){tm.classList.toggle('on',!!(b||s));big.textContent=b||'';small.textContent=s||''}
 function timer(ms,tick,done){
@@ -135,10 +140,6 @@ function join(name,avatar){
   if(phase!=='lobby'||P.length>=MAXP||P.some(p=>p.n===name))return false;
   P.push({n:name,alive:true,seat:null,bot:false});setAv(P[P.length-1],avatar);N=Math.max(P.length-1,0);layout();refresh();return true;
 }
-function addTest(){
-  for(let i=P.length+1;P.length<MAXP;i++){const p={n:'لاعب '+i,alive:true,seat:null,bot:true};P.push(p);setAv(p,svgAv(i))}
-  N=P.length-1;layout();refresh();
-}
 let rot=0,raf=null;
 function spin(ms){
   cancelAnimationFrame(raf);const ring=document.getElementById('ring'),base=rot%360;
@@ -151,7 +152,7 @@ function startCount(){
   timers.forEach(clearTimeout);timers=[];
   alive().forEach(p=>p.seat=null);C.forEach(c=>{c.owner=null});
   N=alive().length-1;layout();phase='count';refresh();spin(10000);
-  go.disabled=true;test.style.display='none';
+  go.disabled=true;
   st.textContent='استعدوا! بعد المؤقت اكتبوا رقم الكرسي بالشات';
   timer(10000,r=>overlay(Math.ceil(r/1000),'الجولة '+rnd_),()=>grab());
 }
@@ -193,7 +194,7 @@ function start(){
   if(P.length<2){st.textContent='لازم لاعبين اثنين على الأقل، اكتبوا دخول';return}
   rnd_=1;big.style.fontSize='';startCount();
 }
-go.addEventListener('click',start);test.addEventListener('click',addTest);
+go.addEventListener('click',start);
 st.textContent='اكتبوا دخول بالشات للمشاركة، وبعدين اضغط ابدأ الجولة';refresh();
 /* ربط Kick: دخول → nwaRoom.join(اسم) ، رسالة رقم → nwaRoom.reserve(اسم, رقم) ، للبدء nwaRoom.start() */
 window.nwaRoom={join,reserve,pick:reserve,start,setAvatar:(n,u)=>{const p=P.find(p=>p.n===n);if(p)setAv(p,u)}};
