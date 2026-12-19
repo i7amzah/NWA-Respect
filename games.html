@@ -220,7 +220,7 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 /* Prominent question number badge */
 #game-room-question-count{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:7px 18px;margin:8px 0 12px;border:1px solid #aebbc6;border-radius:999px;background:#c2cbd21a;color:#f3f6f8;font-size:17px;font-weight:900;letter-spacing:.3px}
 
-/* I7 PERSONAL GENERAL-QUIZ VIEW */
+/* I7 PERSONAL ALL-GAMES FIT VIEW */
 body.i7-general-fit #game-room-modal{padding:10px;overflow:hidden}
 body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card{width:min(1080px,calc(100vw - 24px));max-height:calc(100dvh - 20px);overflow:auto;padding:clamp(16px,2vw,26px)}
 body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card #game-room-live{min-width:0}
@@ -230,6 +230,9 @@ body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-r
 body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-room-options{grid-template-columns:1fr 1fr;gap:12px}
 body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-room-option{min-height:58px;padding:12px 14px;font-size:clamp(14px,1.25vw,17px)}
 body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-room-player-list{max-height:calc(100dvh - 250px);min-height:150px}
+body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card #game-room-elimination-area{min-width:0}
+body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card #game-room-chairs-design{height:min(680px,72dvh)!important;max-height:72dvh!important}
+body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card #game-room-draw-wheel-frame{height:min(560px,65dvh)!important;max-height:65dvh!important}
 body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-room-head h2{font-size:clamp(22px,2vw,28px)}
 @media(max-width:720px){
 body.i7-general-fit #game-room-modal{padding:7px}
@@ -239,6 +242,8 @@ body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-r
 body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-room-options{grid-template-columns:1fr 1fr;gap:8px}
 body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-room-option{min-height:48px;padding:9px;font-size:13px}
 body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-room-player-list{max-height:22dvh;min-height:90px}
+body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card #game-room-chairs-design{height:62dvh!important;max-height:62dvh!important}
+body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card #game-room-draw-wheel-frame{height:52dvh!important;max-height:52dvh!important}
 }
 </style>
 </head>
@@ -473,5 +478,5 @@ document.querySelectorAll('[data-coming]').forEach(button=>button.addEventListen
 document.getElementById('notice-close').addEventListener('click',()=>notice.classList.remove('show'));
 notice.addEventListener('click',event=>{if(event.target===notice)notice.classList.remove('show');});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){notice.classList.remove('show');}});
-</script><script type="module" src="./game-room.js?v=20261219-i7fit"></script></body>
+</script><script type="module" src="./game-room.js?v=20261219-i7fit-all"></script></body>
 </html>
