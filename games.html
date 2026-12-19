@@ -219,6 +219,27 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 
 /* Prominent question number badge */
 #game-room-question-count{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:7px 18px;margin:8px 0 12px;border:1px solid #aebbc6;border-radius:999px;background:#c2cbd21a;color:#f3f6f8;font-size:17px;font-weight:900;letter-spacing:.3px}
+
+/* I7 PERSONAL GENERAL-QUIZ VIEW */
+body.i7-general-fit #game-room-modal{padding:10px;overflow:hidden}
+body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card{width:min(1080px,calc(100vw - 24px));max-height:calc(100dvh - 20px);overflow:auto;padding:clamp(16px,2vw,26px)}
+body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card #game-room-live{min-width:0}
+body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-room-live-grid{grid-template-columns:minmax(0,1.65fr) minmax(230px,.75fr);gap:16px;align-items:start}
+body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-room-live-grid>.game-room-panel:first-child{min-width:0;padding:clamp(16px,2vw,24px)}
+body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-room-question{font-size:clamp(22px,2.5vw,32px);line-height:1.55;margin:16px 0 20px}
+body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-room-options{grid-template-columns:1fr 1fr;gap:12px}
+body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-room-option{min-height:58px;padding:12px 14px;font-size:clamp(14px,1.25vw,17px)}
+body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-room-player-list{max-height:calc(100dvh - 250px);min-height:150px}
+body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-room-head h2{font-size:clamp(22px,2vw,28px)}
+@media(max-width:720px){
+body.i7-general-fit #game-room-modal{padding:7px}
+body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card{width:calc(100vw - 14px);max-height:calc(100dvh - 14px);padding:13px}
+body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-room-live-grid{grid-template-columns:1fr;gap:9px}
+body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-room-question{font-size:clamp(20px,5vw,27px);line-height:1.45;margin:10px 0 14px}
+body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-room-options{grid-template-columns:1fr 1fr;gap:8px}
+body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-room-option{min-height:48px;padding:9px;font-size:13px}
+body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-room-player-list{max-height:22dvh;min-height:90px}
+}
 </style>
 </head>
 <body>
