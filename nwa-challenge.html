@@ -84,6 +84,15 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .chosen{flex:1;display:flex;flex-wrap:wrap;gap:6px;min-width:200px}
 .chp{font:inherit;font-weight:700;font-size:13px;border:1px solid #5d6065;background:#1b1c1f;color:#e4e6e9;border-radius:999px;padding:3px 12px;cursor:pointer}
 .qimg{width:min(60vw,300px);aspect-ratio:3/2;border:4px solid var(--silver);border-radius:8px;overflow:hidden}
+.video-rounds{width:100%;background:#111214;border:1px solid #454950;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.video-rounds[hidden]{display:none}
+.video-rounds h3{margin:0;font-size:18px}
+.video-round{display:grid;grid-template-columns:72px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;background:#090a0b;border:1px solid #33373d;border-radius:12px;padding:8px}
+.video-round strong{color:#fff;text-align:center}
+.video-round input{min-width:0;width:100%;font:inherit;font-size:13px;background:#000;color:#fff;border:1px solid #454950;border-radius:8px;padding:7px}
+.video-round input[type=file]{font-size:11px}
+.qvideo{width:min(88vw,760px);max-height:44vh;border:2px solid var(--silver);border-radius:14px;background:#000;object-fit:contain}
+@media(max-width:720px){.video-round{grid-template-columns:58px 1fr}.video-round input[type=file]{grid-column:1/-1}}
 .qimg svg{display:block;width:100%;height:100%}
 .btn:disabled{opacity:.4;cursor:default}
 
@@ -255,6 +264,7 @@ body{height:100vh;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-a
     <div class="nav"><h3>وسائل الفرق</h3></div>
     <p class="hint lead">كل فريق يختار 3 وسائل من أصل 5، بحرية كاملة وبشكل مستقل عن الفريق الثاني.</p>
     <div class="lw" id="lw"></div>
+    <div id="video-rounds" class="video-rounds" hidden></div>
     <div class="selbar"><button class="btn g" id="back2">→ رجوع للفئات</button><div class="chosen"><span class="hint" id="lhint"></span></div><button class="btn" id="start" disabled>ابدأ اللعبة</button></div>
   </section>
 </div></div>
@@ -277,6 +287,7 @@ body{height:100vh;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-a
 <div class="ov" id="qov">
   <div class="pill" id="qcat"></div>
   <div class="hint" id="qturn"></div>
+  <video id="qvideo" class="qvideo" playsinline preload="auto" hidden></video>
   <div class="qimg" id="qimg" hidden></div><div class="q" id="qtext"></div>
   <div class="tb"><b id="tn">40</b><div><i id="tf"></i></div></div>
   <div class="a" id="qans" hidden></div>
@@ -326,7 +337,15 @@ const EXTRA_BANK={"سياحة وسفر":[["في أي دولة تقع أهرام�
 for(const [n,qs] of Object.entries(EXTRA_BANK)) if(!BANK[n]) BANK[n]=qs.map(([q,a],i)=>[i<2?200:i<4?400:600,q,a]);
 const MAXSEL=6,ready=n=>!!BANK[n]&&BANK[n].length>=6,ICON={};MAIN.forEach(m=>m.c.forEach(([n,i])=>ICON[n]=i));
 let SEL=[];
-let teams=[],cats=[],turn=0,cur=null,iv=null,left=0;const TIME=40;
+let teams=[],cats=[],turn=0,cur=null,iv=null,left=0,videoTimer=null;const TIME=40,VIDEO_TIME=15;
+const VIDEO_ROUNDS=[
+{p:200,q:"ما لون القلم الذي ظهر في المقطع؟",a:"",videoUrl:""},
+{p:200,q:"ما الشيء الموجود بجانب الكوب في المقطع؟",a:"",videoUrl:""},
+{p:400,q:"كم كتابًا ظهر في المشهد؟",a:"",videoUrl:""},
+{p:400,q:"ما الكلمة المكتوبة على الورقة؟",a:"",videoUrl:""},
+{p:600,q:"ما الشيء الذي تغيّر مكانه أثناء المقطع؟",a:"",videoUrl:""},
+{p:600,q:"ما لون القطعة التي ظهرت في نهاية المقطع؟",a:"",videoUrl:""}
+];
 function renderSetup(){
   const box=$('setup'),top=box.scrollTop,sv=$('sv');sv.innerHTML='';
   $('stitle').textContent='اختاروا 6 فئات';
@@ -405,6 +424,33 @@ function buildLife(){
     p.append(h,st,g,el('p','lmsg',''));w.appendChild(p);
   });
   updateLife();
+  renderVideoSetup();
+}
+function renderVideoSetup(){
+  const box=$('video-rounds');
+  const active=SEL.includes('ركز شوي');
+  box.hidden=!active;
+  if(!active){box.innerHTML='';return}
+  box.innerHTML='<h3>🎬 تجهيز جولات «ركز شوي» — فيديو 15 ثانية لكل جولة</h3>';
+  VIDEO_ROUNDS.forEach((r,i)=>{
+    const row=el('div','video-round');
+    row.append(el('strong','',r.p+' نقطة'));
+    const q=document.createElement('input');q.type='text';q.value=r.q;q.placeholder='السؤال بعد الفيديو';
+    q.setAttribute('aria-label','سؤال الجولة '+(i+1));
+    q.addEventListener('input',()=>{r.q=q.value;updateLife()});
+    const a=document.createElement('input');a.type='text';a.value=r.a;a.placeholder='الإجابة الصحيحة';
+    a.setAttribute('aria-label','إجابة الجولة '+(i+1));
+    a.addEventListener('input',()=>{r.a=a.value;updateLife()});
+    const v=document.createElement('input');v.type='file';v.accept='video/*';
+    v.setAttribute('aria-label','فيديو الجولة '+(i+1));
+    v.addEventListener('change',()=>{
+      const file=v.files&&v.files[0];if(!file)return;
+      if(r.videoUrl)URL.revokeObjectURL(r.videoUrl);
+      r.videoUrl=URL.createObjectURL(file);v.title=file.name;updateLife();
+    });
+    row.append(q,a,v);box.appendChild(row);
+  });
+  box.append(el('p','hint','ارفعوا مقطعًا لكل جولة، ثم عدّلوا السؤال والإجابة لتطابق تفاصيل الفيديو. لا تبدأ اللعبة قبل تجهيز الجولات الست.'));
 }
 function updateLife(){
   document.querySelectorAll('#lw .lp').forEach(p=>{
@@ -417,8 +463,9 @@ function updateLife(){
     p.querySelector('.lmsg').textContent=full?'✓ اكتملت وسائل الفريق الثلاث':'اختاروا '+(LMAX-n===1?'وسيلة واحدة أخرى':(LMAX-n===2?'وسيلتين أخريين':'3 وسائل'));
   });
   const r=[0,1].map(t=>LMAX-LL[t].length),ok=r[0]===0&&r[1]===0;
-  $('start').disabled=!ok;
-  $('lhint').textContent=ok?'الفريقان جاهزان ✓':[0,1].filter(t=>r[t]>0).map(t=>tname(t)+': باقي '+r[t]).join(' • ');
+  const videoReady=!SEL.includes('ركز شوي')||VIDEO_ROUNDS.every(x=>x.videoUrl&&x.q.trim()&&x.a.trim());
+  $('start').disabled=!ok||!videoReady;
+  $('lhint').textContent=ok?(videoReady?'الفريقان جاهزان ✓':'جهّزوا فيديو وسؤالًا وإجابة لكل جولة من «ركز شوي»'):[0,1].filter(t=>r[t]>0).map(t=>tname(t)+': باقي '+r[t]).join(' • ');
 }
 /* ===== شريط الوسائل أثناء اللعب: كل وسيلة تُستعمل مرة واحدة فقط طوال اللعبة (ضغطتان للتأكيد)، ولا يوجد أي طريق لإرجاعها ===== */
 const armT={};
@@ -457,7 +504,7 @@ function renderLL(box,full){
 $('start').addEventListener('click',()=>{
   if(LL[0].length!==LMAX||LL[1].length!==LMAX)return;
   teams=[{n:tname(0),s:0},{n:tname(1),s:0}];
-  cats=SEL.map(n=>({n,q:selectRoundQuestions(n).map(([p,q,a,svg])=>({p,q,a,svg,used:false}))}));
+  cats=SEL.map(n=>({n,q:n==='ركز شوي'?VIDEO_ROUNDS.map(x=>({p:x.p,q:x.q,a:x.a,videoUrl:x.videoUrl,videoRound:true,used:false})):selectRoundQuestions(n).map(([p,q,a,svg])=>({p,q,a,svg,used:false}))}));
   turn=0;USED=[{},{}];renderLL($('ll'),false);renderLL($('qll'),true);
   $('setup').classList.remove('on');build();
 });
@@ -496,11 +543,26 @@ function refresh(){
 }
 function openQ(ci,r){
   const c=cats[ci],q=c.q[r];if(q.used)return;cur={ci,r,q};
-  $('qcat').textContent=c.n+' • '+q.p;$('qturn').textContent='الدور على '+teams[turn].n;$('qtext').textContent=q.q;const qi=$('qimg');if(q.svg){qi.innerHTML=q.svg;qi.hidden=false}else{qi.hidden=true;qi.innerHTML=''}
+  clearInterval(iv);clearTimeout(videoTimer);
+  $('qcat').textContent=c.n+' • '+q.p;$('qturn').textContent='الدور على '+teams[turn].n;
+  $('qtext').textContent=q.q;$('qtext').hidden=!!q.videoRound;
+  const qi=$('qimg');if(q.svg){qi.innerHTML=q.svg;qi.hidden=false}else{qi.hidden=true;qi.innerHTML=''}
+  const video=$('qvideo');video.pause();video.removeAttribute('src');video.load();video.hidden=!q.videoRound;
   $('qans').hidden=true;$('qans').textContent='الإجابة: '+q.a;
   const bt=$('qbtns');bt.innerHTML='';
   const rv=document.createElement('button');rv.className='btn';rv.textContent='إظهار الإجابة';rv.addEventListener('click',reveal);bt.appendChild(rv);
-  $('qov').classList.add('on');left=TIME;tick();clearInterval(iv);
+  $('qov').classList.add('on');
+  if(q.videoRound){
+    video.src=q.videoUrl;video.currentTime=0;video.play().catch(()=>{});
+    left=VIDEO_TIME;tick();
+    videoTimer=setTimeout(()=>{
+      video.pause();video.hidden=true;$('qtext').hidden=false;
+      left=TIME;tick();startQuestionTimer();
+    },VIDEO_TIME*1000);
+  }else{left=TIME;tick();startQuestionTimer()}
+}
+function startQuestionTimer(){
+  clearInterval(iv);
   iv=setInterval(()=>{left--;tick();if(left<=0)clearInterval(iv)},1000);
 }
 function tick(){$('tn').textContent=Math.max(left,0);$('tf').style.width=(Math.max(left,0)/TIME*100)+'%'}
@@ -510,6 +572,7 @@ function reveal(){
   const n=document.createElement('button');n.className='btn g';n.textContent='ما حد جاوب';n.addEventListener('click',()=>judge(-1));bt.appendChild(n);
 }
 function judge(i){
+  clearInterval(iv);clearTimeout(videoTimer);
   if(i>=0)teams[i].s+=cur.q.p;cur.q.used=true;turn=1-turn;
   $('qov').classList.remove('on');build();
   if(cats.every(c=>c.q.every(q=>q.used)))finish();
@@ -518,7 +581,7 @@ function finish(){
   const [a,b]=teams;$('endt').textContent=a.s===b.s?'تعادل! '+a.s+' نقطة لكل فريق':'الفائز: '+(a.s>b.s?a.n:b.n)+' ('+Math.max(a.s,b.s)+' نقطة)';
   $('end').classList.add('on');
 }
-const restart=()=>{clearInterval(iv);$('qov').classList.remove('on');$('end').classList.remove('on');LL=[[],[]];USED=[{},{}];renderSetup();setStep(1);$('setup').classList.add('on');$('setup').scrollTop=0;showEntry(true)};
+const restart=()=>{clearInterval(iv);clearTimeout(videoTimer);$('qvideo').pause();$('qov').classList.remove('on');$('end').classList.remove('on');LL=[[],[]];USED=[{},{}];renderSetup();setStep(1);$('setup').classList.add('on');$('setup').scrollTop=0;showEntry(true)};
 $('again').addEventListener('click',restart);$('endb').addEventListener('click',restart);
 $('endb').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')restart()});
 </script>
