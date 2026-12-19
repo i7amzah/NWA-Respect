@@ -194,6 +194,28 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 .game-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.game-stats-panel{min-width:0;padding:16px;border:1px solid #343d45;border-radius:12px;background:#090d10}.game-stats-panel h3{margin:0 0 12px;font-size:16px}
 .game-stats-list{display:grid;gap:9px}.game-stats-item{display:grid;gap:4px;padding:11px 12px;border:1px solid #ffffff12;border-radius:9px;background:#ffffff05}.game-stats-item strong{font-size:13px;color:#f4f6f8}.game-stats-item span,.game-stats-empty{font-size:11px;color:#aeb9c2}.game-stats-item details{margin-top:5px;color:#c4cdd4;font-size:11px}.game-stats-item summary{cursor:pointer}.game-stats-players{display:grid;gap:4px;padding:8px 0;color:#9da8b1}.game-stats-status{margin:14px 0 0;color:#9da8b1;font-size:11px}
 @media(max-width:760px){.game-stats-section{padding:16px}.game-stats-grid{grid-template-columns:1fr}}
+
+/* NWA GAME UI — larger, clearer controls and play area */
+.game-room-card{width:min(1080px,100%);max-height:94vh;padding:30px;border-radius:20px}
+.game-room-head{margin-bottom:20px}.game-room-head h2{font-size:30px}
+.game-room-close{width:48px;height:48px;font-size:25px}
+.game-room-muted{font-size:15px;line-height:2.05;margin:10px 0 20px}
+.game-room-field{gap:9px;margin:17px 0}.game-room-field label{font-size:15px}
+.game-room-field input{height:56px;padding:0 16px;font-size:16px}
+.game-room-actions{gap:12px;margin-top:20px}
+.game-room-actions button,.game-room-primary{min-height:54px;padding:12px 22px;font-size:15px;border-radius:10px}
+.game-room-live-grid{gap:18px;margin-top:20px}
+.game-room-panel{padding:20px;border-radius:14px}
+.game-room-panel h3{font-size:18px;margin-bottom:14px}
+.game-room-code{font-size:34px;letter-spacing:8px}
+.game-room-player-list{gap:10px;min-height:280px}
+.game-room-player{padding:13px 16px;font-size:15px;border-radius:9px}
+.game-room-question{font-size:clamp(27px,4vw,40px);line-height:1.65;margin:22px 0;padding:28px 22px;border:1px solid #7d899355;border-radius:16px;background:linear-gradient(145deg,#202830,#0b1014);text-align:center;min-height:150px;display:grid;place-items:center}
+.game-room-options{gap:12px}.game-room-option{min-height:60px;padding:14px 17px;font-size:16px;border-radius:11px}
+.game-room-note{font-size:15px;line-height:2;min-height:30px;margin-top:16px}
+.game-room-state{padding:16px;font-size:15px;line-height:2;margin:14px 0;border-radius:11px}
+.game-room-card.fastest-room{width:min(900px,100%);padding:30px}
+@media(max-width:620px){.game-room-card{padding:19px}.game-room-head h2{font-size:24px}.game-room-close{width:44px;height:44px}.game-room-live-grid{gap:12px}.game-room-panel{padding:16px}.game-room-question{font-size:25px;min-height:130px;padding:20px 14px}.game-room-option{min-height:56px;font-size:15px}.game-room-actions button,.game-room-primary{min-height:50px;font-size:14px}}
 </style>
 </head>
 <body>
