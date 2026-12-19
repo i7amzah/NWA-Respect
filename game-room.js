@@ -859,8 +859,11 @@ function renderRoom(state) {
         chair_selection_opens_at: state.chair_selection_opens_at,
         chair_round_completed_at: state.chair_round_completed_at
       };
+      preview.__nwaChairSnapshot = chairSnapshot;
       const sendChairSnapshot = () => {
-        if (preview.contentWindow) preview.contentWindow.postMessage({ type: 'nwa-chairs-sync', state: chairSnapshot }, location.origin);
+        if (preview.contentWindow && preview.__nwaChairSnapshot) {
+          preview.contentWindow.postMessage({ type: 'nwa-chairs-sync', state: preview.__nwaChairSnapshot }, location.origin);
+        }
       };
       if (preview.dataset.nwaSyncReady !== '1') {
         preview.addEventListener('load', sendChairSnapshot);
