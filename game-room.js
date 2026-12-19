@@ -396,6 +396,7 @@ let hostToken = '';
 let playerToken = '';
 let roomState = null;
 let pollHandle = null;
+let roomRefreshInFlight = false;
 let lastAction = '';
 let lastStatsRoomCode = '';
 
@@ -522,7 +523,9 @@ function setRoomView(code, host, player) {
   note('');
   if (pollHandle) clearInterval(pollHandle);
   refreshRoom();
-  pollHandle = setInterval(refreshRoom, 800);
+  pollHandle = setInterval(() => {
+    if (!document.hidden) refreshRoom();
+  }, 2500);
 }
 
 async function createRoom() {
@@ -879,13 +882,16 @@ function renderRoom(state) {
   }
 }
 async function refreshRoom() {
-  if (!db || !roomCode) return;
+  if (!db || !roomCode || roomRefreshInFlight || document.hidden) return;
+  roomRefreshInFlight = true;
   try {
     const data = await callGameApi('state', { p_room_code: roomCode });
     if (!data?.ok) throw new Error(data?.message || 'الغرفة غير موجودة.');
     renderRoom(data);
   } catch (error) {
     note(error.message || 'تعذر تحديث الغرفة.', true);
+  } finally {
+    roomRefreshInFlight = false;
   }
 }
 
