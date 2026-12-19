@@ -621,7 +621,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
    const a=document.createElement('a');a.className='btn';a.href='https://kick.com/'+encodeURIComponent(handle);a.target='_blank';a.rel='noopener noreferrer';a.textContent='زيارة القناة';
    card.append(h,p,a);
    if(country){
-    const badge=document.createElement('span');badge.className='nwa-kick-country-flag';badge.textContent=country[1].flag;badge.title=country[1].name;badge.setAttribute('aria-label','الدولة: '+country[1].name);badge.setAttribute('role','img');badge.tabIndex=0;
+    const badge=document.createElement('span');badge.className='nwa-kick-country-flag';badge.textContent=country.flag;badge.title=country.name;badge.setAttribute('aria-label','الدولة: '+country[1].name);badge.setAttribute('role','img');badge.tabIndex=0;
     card.append(badge);
    }
    root.append(card);
