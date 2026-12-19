@@ -514,7 +514,7 @@ function reveal(){
   const n=document.createElement('button');n.className='btn g';n.textContent='ما حد جاوب';n.addEventListener('click',()=>judge(-1));bt.appendChild(n);
 }
 function judge(i){
-  clearInterval(iv);clearTimeout(videoTimer);
+  clearInterval(iv);
   if(i>=0)teams[i].s+=cur.q.p;cur.q.used=true;turn=1-turn;
   $('qov').classList.remove('on');build();
   if(cats.every(c=>c.q.every(q=>q.used)))finish();
