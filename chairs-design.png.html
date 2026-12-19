@@ -90,7 +90,7 @@ const MAXP=30,ring=document.getElementById('ring'),st=document.getElementById('s
 cnt=document.getElementById('count'),chips=document.getElementById('chips'),
 tm=document.getElementById('tm'),big=document.getElementById('big'),small=document.getElementById('small'),
 fill=document.getElementById('fill'),win=document.getElementById('win');
-const P=[],C=[];let lastState=null,N=0;
+const P=[],C=[];let lastState=null,N=0,lastPlayersSignature='';
 for(let k=0;k<MAXP-1;k++){
   const el=document.createElement('div');el.className='chair off';
   el.innerHTML='<div class="in"></div>';ring.appendChild(el);
@@ -104,6 +104,9 @@ function overlay(value,sub){
   big.textContent=value||'';small.textContent=sub||'';
 }
 function renderPlayers(){
+  const signature=JSON.stringify(P.map(p=>[p.number,p.n,p.alive,p.seat,p.avatar]));
+  if(signature===lastPlayersSignature)return;
+  lastPlayersSignature=signature;
   chips.replaceChildren();
   P.forEach(p=>{
     const chip=document.createElement('span');
@@ -148,7 +151,8 @@ function render(state){
     chair.el.classList.toggle('taken',!!owner);
     chair.el.classList.toggle('pic',!!(owner&&owner.avatar));
     chair.el.classList.toggle('open',state.status==='active'&&!state.chair_round_completed_at&&!!state.chair_selection_opens_at&&Date.now()>=Date.parse(state.chair_selection_opens_at)&&!owner);
-    chair.in.style.backgroundImage=owner&&owner.avatar?'url('+JSON.stringify(owner.avatar)+')':'';
+    const chairImage=owner&&owner.avatar?'url('+JSON.stringify(owner.avatar)+')':'';
+    if(chair.in.style.backgroundImage!==chairImage)chair.in.style.backgroundImage=chairImage;
     if(index<N){
       const angle=-Math.PI/2+index*2*Math.PI/Math.max(N,1);
       chair.el.style.left=(50+39*Math.cos(angle))+'%';
