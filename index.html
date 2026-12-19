@@ -538,7 +538,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 <nav><div class="brand">NWA<span>.RT</span></div><button class="menu" id="nwa-menu-toggle" type="button" aria-expanded="false" aria-controls="nwa-mobile-links">القائمة</button>
 <div class="links" id="nwa-mobile-links"><button class="nav-menu-close" id="nwa-menu-close" type="button" aria-label="إغلاق القائمة">✕ إغلاق القائمة</button><div class="nav-group" data-nav-category-index="3"><a class="nav-group-title nav-group-title-link" href="#home">الرئيسية</a></div><div class="nav-group" data-nav-category-index="4"><a class="nav-group-title nav-group-title-link" href="#about">من نحن</a></div><div class="nav-group" data-nav-category-index="5"><a class="nav-group-title nav-group-title-link" href="#history">الحكاية</a></div><div class="nav-group" data-nav-category-index="6"><a class="nav-group-title nav-group-title-link" href="#leaders">القيادة</a></div><div class="nav-group" data-nav-category-index="7"><a class="nav-group-title nav-group-title-link" href="#members">قائمة الأعضاء</a></div><div class="nav-group" data-nav-category-index="8"><a class="nav-group-title nav-group-title-link" href="#kick-channels">قنوات Kick</a></div><div class="nav-group" data-nav-category-index="9"><a class="nav-group-title nav-group-title-link" href="#gallery">معرض الذكريات</a></div><div class="nav-group archive-group" data-nav-category-index="0"><a class="nav-group-title nav-group-title-link" href="#timeline">أرشيف NWA</a></div><div class="nav-group" data-nav-category-index="13"><a class="nav-group-title nav-group-title-link" href="#games-hub">ساحة الألعاب</a></div><div class="nav-group" data-nav-category-index="10"><a class="nav-group-title nav-group-title-link" href="#achievements">الإنجازات</a></div><div class="nav-group" data-nav-category-index="2"><a class="nav-group-title nav-group-title-link" href="#discord">منصات NWA</a></div><div class="nav-group" data-nav-category-index="11"><a class="nav-group-title nav-group-title-link" href="#suggestions">اقتراحات</a></div><div class="nav-scrollbar" aria-label="شريط تمرير قائمة الأقسام"><div class="nav-scrollbar-thumb"></div></div></div></nav>
 <header class="hero" id="home"><div class="hero-inner">
-<img class="logo" src="./nwa-hero.gif.gif?v=2" alt="NWA logo">
+<img class="logo" src="./nwa-hero.gif.gif?v=2" alt="NWA logo" onerror="this.onerror=null;this.src='./intro-logo.png.webp?v=1'">
 <div class="kicker">RESPECT ROLEPLAY • FIVEM</div><h1>NWA.RT</h1><p>حكاية تُكتب داخل مدينة ريسبكت. وجوه وأحداث وذكريات صنعت هوية NWA.</p><a class="btn" href="#about">اكتشف الحكاية</a><div class="scroll">SCROLL TO EXPLORE</div>
 </div></header>
 
@@ -721,7 +721,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
       <a class="btn" href="./games.html">دخول ساحة الألعاب</a>
       <div class="nwa-direct-games" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px">
       <a class="btn" href="./nwa-challenge.html" style="display:inline-flex;align-items:center;gap:8px"><img src="./nwa-favicon.webp?v=3" width="26" height="26" alt=""> NWA Quiz</a>
-      <a class="btn" href="https://i7amzah.github.io/NWA-Code/codenames.html" style="display:inline-flex;align-items:center;gap:8px"><svg width="26" height="20" viewBox="0 0 240 160" fill="none" aria-hidden="true"><rect x="55" y="24" width="130" height="112" rx="13" stroke="#d7e0e6" stroke-width="3"/><g stroke="#aab8c2" stroke-width="2"><path d="M98 24v112M142 24v112M55 61h130M55 99h130"/></g><g fill="#e8eef2"><circle cx="76" cy="43" r="5"/><circle cx="120" cy="80" r="5"/><circle cx="164" cy="118" r="5"/></g></svg> NWA CODE</a>
+      <a class="btn" href="https://i7amzah.github.io/NWA-Code/codenames.html" style="display:inline-flex;align-items:center;gap:8px"><svg width="26" height="20" viewBox="0 0 240 160" fill="none" aria-hidden="true"><rect x="55" y="24" width="130" height="112" rx="13" stroke="#d7e0e6" stroke-width="3"/><g stroke="#aab8c2" stroke-width="2"><path d="M98 24v112M142 24v112M55 61h130M55 99h130"/></g><g fill="#e8eef2"><circle cx="76" cy="43" r="5"/><circle cx="120" cy="80" r="5"/><circle cx="164" cy="118" r="5"/></g></svg> NWA Codenames</a>
       </div>
     </div>
   </article>
@@ -1452,10 +1452,20 @@ body[data-nwa-theme="silver"] #nwa-back-to-top{background:linear-gradient(145deg
 body[data-nwa-theme="silver"] #nwa-theme-toggle{background:linear-gradient(145deg,#e1e4e6,#aeb4ba);color:#171a1d;border-color:#68727a;box-shadow:0 6px 22px #343b4135}
 @media(max-width:760px){#nwa-theme-toggle{left:30px;top:10px;bottom:auto;transform:none;width:40px;height:40px}#nwa-theme-toggle:hover{transform:scale(1.06)}}
 </style>
-<button id="nwa-theme-toggle" type="button" aria-label="تبديل نمط الألوان" title="تبديل نمط الألوان">☼</button>
+<div id="nwa-theme-picker" role="group" aria-label="ألوان الموقع"><button type="button" data-theme="black">أسود</button><button type="button" data-theme="silver">رصاصي</button></div>
+<style>
+#nwa-theme-picker{position:fixed;left:30px;top:10px;z-index:1500;display:flex;gap:5px;direction:rtl}
+#nwa-theme-picker button{font:800 13px Cairo,Arial,sans-serif;border:1px solid #929aa1;border-radius:7px;padding:8px 11px;cursor:pointer}
+#nwa-theme-picker button[data-theme=black]{background:#151719;color:#fff}
+#nwa-theme-picker button[data-theme=silver]{background:#bfc5ca;color:#111}
+#nwa-theme-picker button[aria-pressed=true]{outline:2px solid #8e969e;outline-offset:2px}
+body[data-nwa-theme=black] .nwa-direct-games .btn,body[data-nwa-theme=black] .admin-only-platform-link .btn{background:#c2c8ce!important;color:#090b0d!important;border-color:#dce1e5!important}
+body[data-nwa-theme=silver] .nwa-direct-games .btn,body[data-nwa-theme=silver] .admin-only-platform-link .btn{background:#20262b!important;color:#f4f6f7!important;border-color:#20262b!important}
+@media(max-width:760px){#nwa-theme-picker{left:8px;top:10px}#nwa-theme-picker button{padding:6px 7px}}
+</style>
 <script id="nwa-theme-toggle-script">
 (function(){
- const button=document.getElementById('nwa-theme-toggle');
+ const picker=document.getElementById('nwa-theme-picker'); const button=picker;
  if(!button||button.dataset.ready==='1')return;
  button.dataset.ready='1';
  const key='nwa-color-theme';
@@ -1476,18 +1486,14 @@ body[data-nwa-theme="silver"] #nwa-theme-toggle{background:linear-gradient(145de
     item.style.removeProperty('background');
    }
   });
-  button.textContent=silver?'◐':'☼';
+  picker.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===(silver?'silver':'black'))));
   button.setAttribute('aria-label',silver?'العودة إلى النمط الأسود':'التبديل إلى النمط الرصاصي');
   button.title=silver?'العودة إلى النمط الأسود':'التبديل إلى النمط الرصاصي';
  }
  let saved='black';
  try{saved=localStorage.getItem(key)==='silver'?'silver':'black'}catch(_){}
  apply(saved);
- button.addEventListener('click',function(){
-  const next=document.body.dataset.nwaTheme==='silver'?'black':'silver';
-  apply(next);
-  try{localStorage.setItem(key,next)}catch(_){}
- });
+ picker.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){const next=b.dataset.theme;apply(next);try{localStorage.setItem(key,next)}catch(_){}})});
 })();
 </script>
 
