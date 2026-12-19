@@ -840,44 +840,46 @@ function renderRoom(state) {
       if (!preview) {
         preview = document.createElement('iframe');
         preview.id = 'game-room-chairs-design';
-        preview.src = './chairs-design.png.html';
-        preview.title = 'تصميم لعبة الكراسي NWA';
-        preview.setAttribute('loading','lazy');
-        preview.style.cssText = 'display:block;width:100%;height:680px;border:1px solid #34383e;border-radius:16px;background:#050505;margin:14px 0;';
+        preview.src = './chairs-design.png.html?v=20261219-live';
+        preview.title = 'غرفة كراسي NWA';
+        preview.setAttribute('loading','eager');
+        preview.style.cssText = 'display:block;width:100%;height:760px;max-height:86vh;border:1px solid #34383e;border-radius:16px;background:#050505;margin:14px 0;';
         $('game-room-elimination-area').append(preview);
       }
-      let grid = $('game-room-chairs-grid');
-      if (!grid) {
-        grid = document.createElement('div');
-        grid.id = 'game-room-chairs-grid';
-        grid.style.cssText = 'display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px;';
-        $('game-room-elimination-area').append(grid);
+      const chairSnapshot = {
+        status: state.status,
+        chair_round: state.chair_round,
+        players: (state.players || []).map(player => ({
+          id: player.id, nickname: player.nickname, kick_username: player.kick_username,
+          kick_user_id: player.kick_user_id, avatar_url: player.avatar_url,
+          number: player.number, eliminated: player.eliminated
+        })),
+        chair_numbers: Array.isArray(state.chair_numbers) ? state.chair_numbers : [],
+        chair_picks: Array.isArray(state.chair_picks) ? state.chair_picks : [],
+        chair_selection_opens_at: state.chair_selection_opens_at,
+        chair_round_completed_at: state.chair_round_completed_at
+      };
+      const sendChairSnapshot = () => {
+        if (preview.contentWindow) preview.contentWindow.postMessage({ type: 'nwa-chairs-sync', state: chairSnapshot }, location.origin);
+      };
+      if (preview.dataset.nwaSyncReady !== '1') {
+        preview.addEventListener('load', sendChairSnapshot);
+        preview.dataset.nwaSyncReady = '1';
       }
-      grid.replaceChildren();
-      const picks = Array.isArray(state.chair_picks) ? state.chair_picks : [];
-      const occupied = new Set(picks.map(p => Number(p.chair_number)));
-      (Array.isArray(state.chair_numbers) ? state.chair_numbers : []).forEach(number => {
-        const seat = document.createElement('div');
-        seat.textContent = occupied.has(Number(number)) ? '✓ ' + number : String(number);
-        seat.title = occupied.has(Number(number))
-          ? (picks.find(p => Number(p.chair_number) === Number(number))?.nickname || 'محجوز')
-          : 'كرسي متاح';
-        seat.style.cssText = 'padding:10px 4px;text-align:center;border:1px solid ' + (occupied.has(Number(number)) ? '#7b8790' : '#424e58') + ';border-radius:10px;background:' + (occupied.has(Number(number)) ? '#34414a' : '#171d22') + ';color:#eef2f5;font-weight:700;';
-        grid.append(seat);
-      });
+      sendChairSnapshot();
       if (state.chair_round_completed_at) {
-        const deadline = new Date(state.chair_round_completed_at).getTime() + 4000;
-        const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+        const seconds = Math.max(0, Math.ceil((new Date(state.chair_round_completed_at).getTime() + 4000 - Date.now()) / 1000));
         $('game-room-elimination-help').textContent = 'اكتملت الجولة ' + state.chair_round + ' — الجولة التالية خلال ' + seconds + ' ثوانٍ.';
       } else if (state.chair_selection_opens_at) {
-        const seconds = Math.max(0, Math.ceil((new Date(state.chair_selection_opens_at).getTime() - Date.now()) / 1000));
+        const opens = new Date(state.chair_selection_opens_at).getTime();
+        const seconds = Math.max(0, Math.ceil((opens - Date.now()) / 1000));
         $('game-room-elimination-help').textContent = seconds > 0
-          ? 'الجولة ' + state.chair_round + ' — يبدأ حجز الكراسي بعد ' + seconds + ' ثوانٍ. انتظر ولا ترسل رقم الآن.'
-          : 'الجولة ' + state.chair_round + ' — انتهى المؤقّت! اكتب رقم كرسي متاح في شات KICK الآن.';
+          ? 'الجولة ' + state.chair_round + ' — يبدأ الحجز بعد ' + seconds + ' ثوانٍ.'
+          : 'الجولة ' + state.chair_round + ' — اكتب رقم كرسي متاح في شات KICK خلال 20 ثانية.';
       }
     } else {
-      const grid = $('game-room-chairs-grid');
-      if (grid) grid.remove();
+      const preview = $('game-room-chairs-design');
+      if (preview) preview.remove();
     }
   }
 }
