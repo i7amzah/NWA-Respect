@@ -77,9 +77,13 @@ const visitorPhotosLaunch=document.createElement('button');
 visitorPhotosLaunch.id='nwa-visitor-photos-launch';
 visitorPhotosLaunch.type='button';
 visitorPhotosLaunch.textContent='صور الزوار';
-shortcuts.append(launch,archiveLaunch,eventAdminLaunch,suggestionsLaunch,visitorPhotosLaunch);
+const galleryLaunch=document.createElement('button');
+galleryLaunch.id='nwa-gallery-edit-launch';galleryLaunch.type='button';galleryLaunch.innerHTML='<span aria-hidden="true">✎</span><span>تعديل صور المعرض</span>';
+galleryLaunch.style.cssText='display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;padding:7px 4px;background:linear-gradient(145deg,#252c32,#151a1e);color:#e8edf1;border:1px solid #77828c55;border-radius:8px;font:800 10.5px Cairo,Arial;cursor:pointer';
+galleryLaunch.firstElementChild.style.cssText='font:21px Arial;line-height:1';
+shortcuts.append(launch,archiveLaunch,eventAdminLaunch,suggestionsLaunch,visitorPhotosLaunch,galleryLaunch);
 document.body.append(shortcuts);
-let pendingArchiveJump=false;
+let pendingArchiveJump=false;let pendingGalleryJump=false;
 const panel=document.createElement('div');
 panel.id='nwa-edit-panel';
 panel.innerHTML=`<div id="nwa-edit-box" dir="rtl">
@@ -170,6 +174,11 @@ if(cfg) db=createClient(window.NWA_SUPABASE_URL,window.NWA_SUPABASE_PUBLISHABLE_
 else launch.disabled=true;
 
 launch.addEventListener('click',()=>{panel.classList.add('open');status(cfg?'أدخل حساب الإدارة للبدء.':'إعداد الاتصال غير مكتمل.');});
+galleryLaunch.addEventListener('click',()=>{
+ pendingGalleryJump=true;panel.classList.add('open');
+ if(!$('nwa-edit-form').hidden){pendingGalleryJump=false;requestAnimationFrame(()=>$('e-gallery').scrollIntoView({behavior:'smooth',block:'start'}));}
+ else status('سجّل دخول الإدارة لتعديل صور المعرض.');
+});
 archiveLaunch.addEventListener('click',()=>{
  pendingArchiveJump=true;
  panel.classList.add('open');
@@ -459,6 +468,7 @@ async function loadContent(){
  };
  content.stories.forEach((v,i)=>{if(!v.text||v.text.startsWith('أضف تفاصيل'))v.text=defaults.stories[i].text;});
  fill(content);$('nwa-edit-login').hidden=true;$('nwa-edit-form').hidden=false;
+ if(pendingGalleryJump){pendingGalleryJump=false;requestAnimationFrame(()=>$('e-gallery').scrollIntoView({behavior:'smooth',block:'start'}));}
  if(pendingArchiveJump){pendingArchiveJump=false;requestAnimationFrame(()=>$('e-archive-events-title').scrollIntoView({behavior:'smooth',block:'start'}));}
  status(data?.content?'تم تحميل بيانات الموقع. عدّل البيانات ثم احفظ.':'لم يوجد سجل بعد؛ ظهرت البيانات الافتراضية. اضغط حفظ التعديلات لإنشاء السجل الأول.');
 }
