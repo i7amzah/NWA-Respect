@@ -49,7 +49,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .cat{font:inherit;font-weight:800;font-size:16px;border:1.5px solid #3a3d42;background:#16171a;color:#c9ccd1;border-radius:999px;padding:6px 18px;cursor:pointer}
 .cat.on{background:linear-gradient(#e4e6e9,#9a9ea4);color:#000;border-color:#fff}
 .hint{color:var(--mid);font-size:14px}
-@media (max-width:640px){.scores{grid-template-columns:1fr 1fr}.turn{display:none}.board{gap:4px}.ch{padding:3px 2px}}
+@media (max-width:760px){.picklayout{grid-template-columns:1fr}.pickedpanel{position:static;order:-1}.pickedlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.pickeditem{min-width:0}.pickeditem span:nth-child(2){overflow-wrap:anywhere}}\n@media (max-width:640px){.scores{grid-template-columns:1fr 1fr}.turn{display:none}.board{gap:4px}.ch{padding:3px 2px}}
 
 #setup{justify-content:flex-start;align-items:center;padding:16px 12px 0}
 .sw{width:min(96vw,980px);display:flex;flex-direction:column;gap:12px;text-align:right}
@@ -62,6 +62,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .cnt{font-weight:900;font-size:20px;color:var(--silver)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;padding-bottom:6px}
 .groups{display:flex;flex-direction:column;gap:44px;padding-bottom:10px}
+.picklayout{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;align-items:start;direction:rtl}.pickedpanel{position:sticky;top:12px;background:linear-gradient(160deg,#202226,#0d0e10);border:1px solid #555a62;border-radius:16px;padding:14px;min-height:150px}.pickedpanel h3{margin:0 0 12px;color:#e4e6e9;font-size:18px}.pickedlist{display:flex;flex-direction:column;gap:9px}.pickeditem{display:flex;align-items:center;gap:9px;background:#111214;border:1px solid #454950;border-radius:12px;padding:7px;color:#f2f3f5;font-weight:800;font-size:13px}.pickeditem .picon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;font-size:25px;border-radius:10px;background:#25272b;overflow:hidden}.pickeditem .picon img{width:100%;height:100%;object-fit:contain}.pickeditem button{margin-inline-start:auto;border:0;background:transparent;color:#aeb4bd;font:inherit;cursor:pointer}.pickedpanel>small{display:block;color:#9da3ac;font-size:12px;margin-top:8px}
 .grp{display:flex;flex-direction:column;gap:12px}
 .gh{display:flex;align-items:center;gap:10px;margin:0;font-size:22px;font-weight:900;color:#000;background:linear-gradient(#e4e6e9,#9a9ea4);border-radius:12px;padding:6px 16px}
 .gh small{margin-inline-start:auto;font-size:13px;font-weight:800;color:#2b2d31}
@@ -246,7 +247,7 @@ body{height:100vh;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-a
     <ol class="steps" id="steps"><li class="on" data-s="1"><b>1</b> الفئات</li><li class="lock" data-s="2"><b>2</b> وسائل الفرق</li></ol></div>
   <section class="step on" id="step1">
     <div class="nav"><h3 id="stitle"></h3><span class="cnt" id="cc"></span></div>
-    <div class="groups" id="sv"></div>
+    <div class="picklayout"><div class="groups" id="sv"></div><aside class="pickedpanel"><h3>الفئات المختارة</h3><div id="pickedlist" class="pickedlist"></div><small id="pickedhint">ستظهر اختياراتكم هنا</small></aside></div>
     <div class="selbar"><div class="chosen" id="chosen"></div><button class="btn" id="next" disabled>التالي: وسائل الفرق ←</button></div>
   </section>
   <section class="step" id="step2">
@@ -345,6 +346,17 @@ function renderSetup(){
   });
   box.scrollTop=top;
   $('cc').textContent=SEL.length+' / '+MAXSEL;$('next').disabled=SEL.length!==MAXSEL;document.querySelector('#steps li[data-s="2"]').classList.toggle('lock',SEL.length!==MAXSEL);
+  const pl=$('pickedlist');pl.innerHTML='';
+  $('pickedhint').textContent=SEL.length?'تم اختيار '+SEL.length+' من '+MAXSEL+' فئات':'ستظهر اختياراتكم هنا';
+  SEL.forEach(n=>{
+    const item=document.createElement('div');item.className='pickeditem';
+    const pic=document.createElement('div');pic.className='picon';
+    if(ICONIMG[n]){const im=document.createElement('img');im.src=ICONIMG[n];im.alt=n;pic.appendChild(im)}else pic.textContent=ICON[n]||'📚';
+    const name=document.createElement('span');name.textContent=n;
+    const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','إزالة '+n);
+    remove.addEventListener('click',()=>{SEL=SEL.filter(v=>v!==n);renderSetup()});
+    item.append(pic,name,remove);pl.appendChild(item);
+  });
   const ch=$('chosen');ch.innerHTML='';
   SEL.forEach(n=>{const x=document.createElement('button');x.className='chp';x.textContent=ICON[n]+' '+n+' ✕';x.addEventListener('click',()=>{SEL=SEL.filter(y=>y!==n);renderSetup()});ch.appendChild(x)});
   if(!SEL.length){const e=document.createElement('span');e.className='hint';e.textContent='اختاروا 6 فئات من أي تصنيف';ch.appendChild(e)}
