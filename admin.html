@@ -18,6 +18,13 @@
 <div class="panel"><h2>الإنجازات</h2><div class="grid"><div class="field"><label>عدد الانتصارات</label><input id="wins" type="number" min="0"></div><div class="field"><label>عنوان الإنجاز</label><input id="achievementTitle"></div></div><div class="field"><label>وصف الإنجاز</label><textarea id="achievementText"></textarea></div></div>
 <div class="panel"><h2>الصور والشعار</h2><p class="hint">حالياً ضع رابط صورة مباشر يبدأ بـ https:// لكل صورة. لا ترفع مفاتيح أو ملفات خاصة هنا.</p><div class="field"><label>رابط شعار/صورة الواجهة (اختياري)</label><input id="heroImage" type="url" placeholder="https://..."></div><div class="grid" id="leaderImages"></div></div>
 <div class="panel"><div class="row"><button id="saveBtn">حفظ التغييرات</button><button class="secondary" id="reloadBtn">إعادة تحميل البيانات</button></div><div id="saveStatus" class="status"></div></div>
+<div class="panel" id="fullContentEditor">
+  <h2>إدارة محتوى الموقع بالكامل</h2>
+  <p class="hint">من هنا تقدر تعدّل أي بيانات محفوظة للموقع في قاعدة البيانات، بما فيها القوائم والأعضاء والقنوات والمنصات والمعارض والأرشيف والتصنيفات. هذا المحرر يحافظ على المفاتيح والبيانات الأخرى كما هي ما لم تغيّرها بنفسك.</p>
+  <div class="field"><label for="fullContentJson">بيانات الموقع (JSON)</label><textarea id="fullContentJson" spellcheck="false" style="min-height:420px;direction:ltr;text-align:left;font:13px/1.65 Consolas,monospace"></textarea></div>
+  <div class="row"><button id="saveFullContent" type="button">حفظ محتوى الموقع بالكامل</button><button class="secondary" id="formatFullContent" type="button">ترتيب النص</button><button class="secondary" id="reloadFullContent" type="button">استرجاع آخر نسخة محفوظة</button></div>
+  <div id="fullContentStatus" class="status">يعرض جميع بيانات الموقع المحفوظة في nwa_content.</div>
+</div>
 
 <div class="panel" id="nwa-gallery-moderation">
   <div class="row" style="justify-content:space-between;align-items:center"><h2>صور NWA المرسلة</h2><button class="secondary" id="refreshGallerySubmissions" type="button">تحديث الصور</button></div>
@@ -72,7 +79,7 @@ $('leaders').innerHTML=(d.leaders||[]).map((m,i)=>`<div><div class="field"><labe
 $('leaders').querySelectorAll('[data-leader]').forEach(el=>{const m=d.leaders[+el.dataset.leader]||{};el.value=m[el.dataset.key]||''});
 $('leaderImages').innerHTML=(d.leaders||[]).map((m,i)=>`<div class="field"><label>رابط صورة ${m.name||'القائد '+(i+1)}</label><input data-image="${i}" type="url" value=""></div>`).join('');$('leaderImages').querySelectorAll('[data-image]').forEach(el=>el.value=d.leaders[+el.dataset.image]?.image||'');}
 function collect(){const d={...current,about:$('about').value,historyIntro:$('historyIntro').value,wins:Number($('wins').value)||0,achievementTitle:$('achievementTitle').value,achievementText:$('achievementText').value,heroImage:$('heroImage').value};d.stories=[...$('stories').querySelectorAll('[data-story][data-key="title"]')].map((el,i)=>({tag:$(`[data-story="${i}"][data-key="tag"]`).value,title:el.value,text:$(`[data-story="${i}"][data-key="text"]`).value}));d.leaders=[...$('leaders').querySelectorAll('[data-leader][data-key="name"]')].map((el,i)=>({name:el.value,role:$(`[data-leader="${i}"][data-key="role"]`).value,image:$(`[data-image="${i}"]`)?.value||''}));d.leaders.forEach((m,i)=>m.image=$(`[data-image="${i}"]`)?.value||'');return d;}
-async function load(){status('saveStatus','جارٍ تحميل البيانات...');const {data,error}=await supabase.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;renderForms(data?.content||defaults);marqueePosition={x:Number(data?.content?.marqueePosition?.x)||0,y:Number(data?.content?.marqueePosition?.y)||0};syncMarqueeControls();status('saveStatus','تم تحميل البيانات.');attachMarqueeDrag();await loadGallerySubmissions();}
+async function load(){status('saveStatus','جارٍ تحميل البيانات...');const {data,error}=await supabase.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;renderForms(data?.content||defaults);$('fullContentJson').value=JSON.stringify(data?.content||defaults,null,2);status('fullContentStatus','تم تحميل كامل بيانات الموقع.');marqueePosition={x:Number(data?.content?.marqueePosition?.x)||0,y:Number(data?.content?.marqueePosition?.y)||0};syncMarqueeControls();status('saveStatus','تم تحميل البيانات.');attachMarqueeDrag();await loadGallerySubmissions();}
 
 async function loadGallerySubmissions(){
   const list=$('galleryPendingList'),state=$('galleryPendingStatus');
@@ -187,6 +194,11 @@ $('loginBtn').onclick=async()=>{
 $('logoutBtn').onclick=async()=>{await supabase.auth.signOut();location.reload()};
 $('saveBtn').onclick=async()=>{const btn=$('saveBtn');btn.disabled=true;status('saveStatus','جارٍ حفظ التغييرات...');const {error}=await supabase.from('nwa_content').upsert({id:1,content:collect()},{onConflict:'id'});btn.disabled=false;status('saveStatus',error?'فشل الحفظ: '+error.message:'تم حفظ التغييرات بنجاح. حدّث الصفحة الرئيسية لرؤية التعديلات.');};
 $('reloadBtn').onclick=()=>load().catch(e=>status('saveStatus','تعذر التحميل: '+e.message));
+
+$('reloadFullContent').onclick=async()=>{const btn=$('reloadFullContent');btn.disabled=true;try{const {data,error}=await supabase.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;const content=data?.content||defaults;current=content;$('fullContentJson').value=JSON.stringify(content,null,2);renderForms(content);status('fullContentStatus','تم استرجاع آخر نسخة محفوظة من قاعدة البيانات.');}catch(e){status('fullContentStatus','تعذر الاسترجاع: '+e.message);}finally{btn.disabled=false;}};
+$('formatFullContent').onclick=()=>{try{const parsed=JSON.parse($('fullContentJson').value);$('fullContentJson').value=JSON.stringify(parsed,null,2);status('fullContentStatus','تم ترتيب JSON. لم يتم الحفظ بعد.');}catch(e){status('fullContentStatus','صيغة JSON غير صحيحة: '+e.message);}};
+$('saveFullContent').onclick=async()=>{const btn=$('saveFullContent');btn.disabled=true;status('fullContentStatus','جارٍ التحقق والحفظ...');try{const parsed=JSON.parse($('fullContentJson').value);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('يجب أن تكون البيانات كائن JSON رئيسيًا.');const {error}=await supabase.from('nwa_content').upsert({id:1,content:parsed},{onConflict:'id'});if(error)throw error;current=parsed;renderForms(parsed);$('fullContentJson').value=JSON.stringify(parsed,null,2);status('fullContentStatus','تم حفظ كامل محتوى الموقع بنجاح. حدّث الموقع العام لرؤية التغييرات.');status('saveStatus','تم حفظ محتوى الموقع بالكامل.');}catch(e){status('fullContentStatus','لم يتم الحفظ: '+e.message);}finally{btn.disabled=false;}};
+
 function applyMarqueePosition(){
  const frame=$('admin-site-preview'),bar=frame?.contentDocument?.getElementById('nwa-marquee');
  if(bar)bar.style.transform='translate3d('+marqueePosition.x+'px,'+marqueePosition.y+'px,0)';
