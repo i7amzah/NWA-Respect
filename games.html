@@ -149,6 +149,8 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 .game-room-player{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid #303b44;border-radius:7px;background:#131a20;color:#dce3e8;font-size:12px}
 .game-room-player strong{color:#c2cbd2;white-space:nowrap}
 .game-room-question{font-size:19px;font-weight:900;line-height:1.8;margin:12px 0}
+.game-room-question-timer{width:max-content;min-width:180px;margin:8px auto 12px;text-align:center;font-weight:900;color:#e7edf2;border-color:#aeb8c255}
+.game-room-question-timer.urgent{color:#fff;border-color:#e0e5e9;background:#ffffff18}
 .game-room-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .game-room-option{min-height:43px;padding:9px;border:1px solid #495660;border-radius:8px;background:#202930;color:#f1f4f6;font:700 12px Cairo,Arial;text-align:right;cursor:pointer}
 .game-room-option:disabled{opacity:.55;cursor:default}
@@ -258,7 +260,7 @@ body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card #game-r
     <input class="gate-input" id="kick-username" name="username" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="مثال: moustache" required>
     <button class="gate-submit" id="gate-submit" type="submit">دخول ساحة الألعاب</button>
     <p class="gate-status" id="gate-status" role="status" aria-live="polite"></p>
-    <div class="viewer-guide"><strong>طريقة دخول اللاعبين</strong><ol><li>بعد دخول الساحة، اختار اللعبة التي بدأها المضيف.</li><li>اضغط «الانضمام إلى غرفة» واكتب رمز الجولة واسمك.</li><li>جاوب من أزرار اللعبة داخل الموقع، وتابع نقاطك مباشرة.</li><li>تقدر تتابع بث KICK من نفس الصفحة.</li></ol></div>
+    <div class="viewer-guide"><strong>طريقة دخول اللاعبين</strong><ol><li>بعد دخول الساحة، اختار اللعبة التي بدأها المضيف.</li><li>اكتب «دخول» في شات قناة KICK للانضمام تلقائياً.</li><li>أرسل رقم الإجابة من 1 إلى 4 أو نصها في الشات، وتابع نقاطك من الموقع.</li><li>تقدر تتابع بث KICK من نفس الصفحة.</li></ol></div>
   </form>
 </div>
 <header class="topbar"><a class="brand" href="./">NWA<span>.RT</span></a><div class="top-actions"><div class="status"><i></i> ساحة الألعاب</div><a class="back" href="./">العودة للموقع الرئيسي</a></div></header>
@@ -324,7 +326,7 @@ body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card #game-r
       <div class="game-room-panel">
         <h3>اللعبة</h3>
         <div class="game-room-state" id="game-room-waiting">بانتظار بدء الجولة.</div>
-        <div id="game-room-quiz-area" hidden><div class="game-room-muted" id="game-room-question-count"></div><div class="fastest-category" id="game-room-fastest-category" hidden>تحدي السرعة</div><div class="fastest-progress" id="game-room-fastest-progress" hidden><i id="game-room-fastest-progress-fill"></i></div><div class="game-room-question" id="game-room-question"></div><div class="game-room-options" id="game-room-options"></div><div class="game-room-muted" id="game-room-question-hint"></div></div>
+        <div id="game-room-quiz-area" hidden><div class="game-room-muted" id="game-room-question-count"></div><div class="game-room-state game-room-question-timer" id="game-room-question-timer" hidden>الوقت المتبقي: 10 ثوانٍ</div><div class="fastest-category" id="game-room-fastest-category" hidden>تحدي السرعة</div><div class="fastest-progress" id="game-room-fastest-progress" hidden><i id="game-room-fastest-progress-fill"></i></div><div class="game-room-question" id="game-room-question"></div><div class="game-room-options" id="game-room-options"></div><div class="game-room-muted" id="game-room-question-hint"></div></div>
         <div id="game-room-elimination-area" hidden><div class="game-room-state" id="game-room-elimination-count"></div><p class="game-room-muted" id="game-room-elimination-help"></p><div id="game-room-chairs-rules" class="game-room-state" hidden><strong>قواعد الكراسي</strong><ol style="margin:8px 0 0;padding-right:20px;line-height:2"><li>كل جولة فيها كرسي أقل من عدد اللاعبين الباقين.</li><li>انتظر انتهاء مؤقّت الجولة قبل اختيار كرسي.</li><li>بعد انتهاء المؤقّت، اكتب رقم كرسي متاح في شات KICK.</li><li>الكرسي لأول لاعب يرسل رقمه، ولا يمكن حجز أكثر من كرسي.</li><li>اللاعب الذي لا يحصل على كرسي يخرج من اللعبة.</li><li>آخر لاعب يبقى في المنافسة هو الفائز.</li></ol></div><div id="game-room-draw-rules" class="game-room-state" hidden><strong>قواعد الروليت</strong><ol style="margin:8px 0 0;padding-right:20px;line-height:2"><li>اكتب <bdi>دخول</bdi> في شات KICK للانضمام.</li><li>اكتب <bdi>خروج</bdi> لمغادرة اللعبة قبل بدء الجولة.</li><li>لكل لاعب رقم ثابت يظهر بجانب اسمه.</li><li>المضيف يضغط «سحب اسم»، والروليت تختار لاعباً عشوائياً من جميع المشاركين.</li><li>اللاعب الذي يظهر اسمه وحده يملك القرار في دوره.</li><li>يستطيع المختار كتابة <bdi>طرد [رقم]</bdi> لاستبعاد لاعب آخر.</li><li>أو يكتب <bdi>انعاش [رقم]</bdi> لإعادة لاعب مستبعد.</li><li>أو يكتب <bdi>انسحاب</bdi> إذا أراد الانسحاب من دوره.</li><li>بعد تنفيذ القرار تختار الروليت لاعباً جديداً تلقائياً، حتى يبقى فائز واحد.</li></ol><p style="margin:8px 0 0;color:#aeb9c2;font-size:11px">الأوامر لا تعمل إلا من حساب اللاعب الذي اختارته الروليت في دوره الحالي.</p></div></div>
         <div class="game-room-state" id="game-room-paused" hidden>الجولة متوقفة مؤقتاً.</div>
         <div class="game-room-state" id="game-room-finished" hidden></div>
@@ -333,7 +335,7 @@ body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card #game-r
         </div>
         <p class="game-room-muted" id="game-room-player-hint">انتظر بدء المضيف، ثم اختر إجابتك عند ظهور السؤال.</p>
       </div>
-      <div class="game-room-panel"><h3>المشاركون والنقاط</h3><div class="game-room-player-list" id="game-room-player-list"></div></div>
+      <div class="game-room-panel"><h3>المشاركون والنقاط</h3><div class="game-room-state" id="game-room-player-count">عدد المشاركين: 0</div><div class="game-room-player-list" id="game-room-player-list"></div></div>
     </div>
     <div class="game-room-actions"><button class="secondary" id="game-room-leave" type="button">العودة لاختيار لعبة</button></div>
   </section>
