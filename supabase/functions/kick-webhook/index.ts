@@ -38,6 +38,10 @@ function editDistance(a: string, b: string): number {
 
 function findAnswerIndex(options: unknown[], answer: string): number {
   const normalized = normalizeAnswer(answer);
+  const westernDigits = normalized
+    .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+    .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)));
+  if (/^[1-4]$/.test(westernDigits)) return Number(westernDigits) - 1;
   const normalizedOptions = options.map(option => normalizeAnswer(String(option)));
   const exact = normalizedOptions.findIndex(option => option === normalized);
   if (exact >= 0) return exact;
