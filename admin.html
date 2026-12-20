@@ -7,18 +7,38 @@
 <style>
 :root{color-scheme:dark;--bg:#08090a;--panel:#141719;--line:#343a40;--silver:#c1c7cd;--white:#f4f5f6}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#252b30,#08090a 60%);color:var(--white);font-family:Arial,'Tahoma',sans-serif;min-height:100vh;padding:28px 16px}.wrap{max-width:900px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}.brand{font-size:30px;font-weight:900;letter-spacing:4px}.brand span{color:#aeb6bd}.panel{background:#111416;border:1px solid var(--line);padding:24px;border-radius:14px;margin:16px 0;box-shadow:0 15px 50px #0006}h1,h2{margin-top:0}h1{font-size:27px}h2{font-size:19px;color:#d9dee2}p,.hint{color:#aab1b7;line-height:1.8}.field{display:grid;gap:7px;margin:14px 0}label{font-size:13px;color:#cbd1d6}input,textarea{width:100%;background:#090b0c;color:white;border:1px solid #41484f;border-radius:8px;padding:12px;font:inherit}textarea{min-height:90px;resize:vertical}button,.link{background:#dce1e5;color:#080a0b;border:0;padding:11px 18px;border-radius:8px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}button.secondary{background:#252b30;color:#e8ecef;border:1px solid #454c53}button:disabled{opacity:.5;cursor:wait}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.status{margin-top:12px;color:#c6d0d7;min-height:24px}.hidden{display:none}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .json-tree{display:grid;gap:10px;margin:14px 0}.json-node{border:1px solid #343c43;border-radius:10px;background:#0b0e10;padding:10px;min-width:0}.json-node-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.json-node-head strong{color:#e6ebef;font-size:13px;overflow-wrap:anywhere}.json-type{font-size:10px;color:#aeb8c0;border:1px solid #414a52;border-radius:20px;padding:2px 8px}.json-children{display:grid;gap:8px;margin:8px 0 0 12px;padding-right:10px;border-right:1px solid #343c43}.json-node input[type=text],.json-node input[type=number],.json-node textarea{margin-top:5px}.json-node textarea{min-height:62px}.json-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.json-actions button{font-size:11px;padding:7px 10px}.json-add{background:#252d33;color:#e9eef2;border:1px dashed #59636c}.json-delete{background:#342326;color:#ffdfe2;border:1px solid #69454a}.json-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.json-help{font-size:12px;color:#9ea8b0;line-height:1.7}
-@media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:17px}.top{align-items:flex-start;flex-direction:column}}
+.admin-shortcuts{margin-top:14px}.admin-shortcuts>*{flex:1 1 180px;text-align:center}.admin-shortcuts a{min-width:180px}@media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:17px}.top{align-items:flex-start;flex-direction:column}}
 </style>
 </head><body><main class="wrap">
 <div class="top"><div class="brand">NWA<span>.</span> <small style="font-size:12px;color:#929ba2;letter-spacing:1px">ADMIN</small></div><div class="row"><a class="link" href="./">عرض الموقع</a></div></div>
-<section id="login" class="panel"><h1>تسجيل دخول الإدارة</h1><p>هذه الصفحة مخصصة لإدارة موقع NWA. سجّل الدخول بالحساب الذي أنشأته في Supabase.</p><div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><button id="loginBtn">تسجيل الدخول</button><div id="loginStatus" class="status"></div></section>
+<section id="entryChoice" class="panel" style="text-align:center;padding:34px 24px">
+  <div class="brand" style="margin-bottom:10px">NWA<span>.</span></div>
+  <h1>مرحبًا بك في موقع NWA</h1>
+  <p>اختر وين بدك تروح.</p>
+  <div class="row" style="justify-content:center;margin-top:20px">
+    <a class="link" href="./">عرض الموقع الأصلي</a>
+    <button id="openAdminLogin" type="button">لوحة الأزرار</button>
+  </div>
+</section>
+<section id="login" class="panel hidden"><h1>تسجيل دخول الإدارة</h1><p>هذه الصفحة مخصصة لإدارة موقع NWA. سجّل الدخول بالحساب الذي أنشأته في Supabase.</p><div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><button id="loginBtn">تسجيل الدخول</button><div id="loginStatus" class="status"></div></section>
 <section id="editor" class="hidden">
+<div class="panel" id="adminButtonMenu">
+  <div class="row" style="justify-content:space-between;align-items:center"><h2>لوحة الأزرار</h2><button class="secondary" id="backToAdminButtons" type="button">القائمة الرئيسية</button></div>
+  <p class="hint">اختر القسم الذي تريد تعديله مباشرة.</p>
+  <div class="row admin-shortcuts">
+    <button type="button" data-admin-target="aboutEditor">تعديل الموقع</button>
+    <button type="button" data-admin-target="fullContentEditor">تحميل صور أرشيف NWA</button>
+    <a class="link" href="./games.html#game-admin">إدارة ساحة الألعاب</a>
+    <button type="button" data-admin-target="adminSuggestions">اقتراحات الزوار</button>
+    <button type="button" data-admin-target="nwa-gallery-moderation">صور الزوار</button>
+  </div>
+</div>
 <div class="panel"><div class="row" style="justify-content:space-between"><h1>لوحة تحكم NWA</h1><button class="secondary" id="logoutBtn">تسجيل الخروج</button></div><p>عدّل البيانات ثم اضغط حفظ. التغييرات تُحفظ في قاعدة بيانات Supabase وتظهر في الموقع الرئيسي.</p></div>
-<div class="panel"><h2>من نحن</h2><div class="field"><label>نبذة العصابة</label><textarea id="about"></textarea></div></div>
-<div class="panel"><h2>حكاية NWA</h2><div class="field"><label>مقدمة الحكاية</label><textarea id="historyIntro"></textarea></div><div class="grid" id="stories"></div></div>
-<div class="panel"><h2>القيادة</h2><div class="grid" id="leaders"></div></div>
-<div class="panel"><h2>الإنجازات</h2><div class="grid"><div class="field"><label>عدد الانتصارات</label><input id="wins" type="number" min="0"></div><div class="field"><label>عنوان الإنجاز</label><input id="achievementTitle"></div></div><div class="field"><label>وصف الإنجاز</label><textarea id="achievementText"></textarea></div></div>
-<div class="panel"><h2>الصور والشعار</h2><p class="hint">حالياً ضع رابط صورة مباشر يبدأ بـ https:// لكل صورة. لا ترفع مفاتيح أو ملفات خاصة هنا.</p><div class="field"><label>رابط شعار/صورة الواجهة (اختياري)</label><input id="heroImage" type="url" placeholder="https://..."></div><div class="grid" id="leaderImages"></div></div>
+<div class="panel" id="aboutEditor"><h2>من نحن</h2><div class="field"><label>نبذة العصابة</label><textarea id="about"></textarea></div></div>
+<div class="panel" id="storyEditor"><h2>حكاية NWA</h2><div class="field"><label>مقدمة الحكاية</label><textarea id="historyIntro"></textarea></div><div class="grid" id="stories"></div></div>
+<div class="panel" id="leadersEditor"><h2>القيادة</h2><div class="grid" id="leaders"></div></div>
+<div class="panel" id="achievementsEditor"><h2>الإنجازات</h2><div class="grid"><div class="field"><label>عدد الانتصارات</label><input id="wins" type="number" min="0"></div><div class="field"><label>عنوان الإنجاز</label><input id="achievementTitle"></div></div><div class="field"><label>وصف الإنجاز</label><textarea id="achievementText"></textarea></div></div>
+<div class="panel" id="imagesEditor"><h2>الصور والشعار</h2><p class="hint">حالياً ضع رابط صورة مباشر يبدأ بـ https:// لكل صورة. لا ترفع مفاتيح أو ملفات خاصة هنا.</p><div class="field"><label>رابط شعار/صورة الواجهة (اختياري)</label><input id="heroImage" type="url" placeholder="https://..."></div><div class="grid" id="leaderImages"></div></div>
 <div class="panel"><div class="row"><button id="saveBtn">حفظ التغييرات</button><button class="secondary" id="reloadBtn">إعادة تحميل البيانات</button></div><div id="saveStatus" class="status"></div></div>
 <div class="panel" id="fullContentEditor">
   <h2>إدارة محتوى الموقع بالكامل</h2>
@@ -44,22 +64,6 @@
   <p class="hint">تقدر تحذف أي صورة منشورة من المعرض بأي وقت، وسيتم حذفها من الموقع نهائيًا.</p>
   <div id="galleryApprovedStatus" class="status">جارٍ تحميل الصور المنشورة...</div>
   <div id="galleryApprovedList" style="display:flex;flex-wrap:wrap;gap:14px;margin-top:12px"></div>
-</div>
-<div class="panel" id="adminEventManager">
-  <h2>إدارة الفعاليات والمشاركين</h2>
-  <p class="hint">تعديل إعدادات التحدي وأسئلته، ومراجعة نقاط المشاركين وتعديلها أو حذف المشاركين.</p>
-  <div class="grid">
-    <div class="field"><label for="adminEventTitle">عنوان الفعالية</label><input id="adminEventTitle"></div>
-    <div class="field"><label for="adminEventQuestion">رقم السؤال الحالي</label><input id="adminEventQuestion" type="number" min="0" value="0"></div>
-  </div>
-  <div class="field"><label><input id="adminEventActive" type="checkbox" style="width:auto;margin-left:8px"> الفعالية مفعّلة</label></div>
-  <div class="field"><label for="adminEventQuestions">أسئلة الفعالية (JSON)</label><textarea id="adminEventQuestions" spellcheck="false" style="min-height:220px;direction:ltr;text-align:left;font:13px/1.6 Consolas,monospace"></textarea></div>
-  <div class="row"><button id="saveAdminEvent" type="button">حفظ إعدادات الفعالية</button><button class="secondary" id="refreshAdminEvent" type="button">تحديث البيانات</button></div>
-  <div id="adminEventStatus" class="status"></div>
-  <hr style="border:0;border-top:1px solid #454c53;margin:22px 0">
-  <div class="row" style="justify-content:space-between"><h2>المشاركون والنقاط</h2><button class="secondary" id="refreshEventPlayers" type="button">تحديث المشاركين</button></div>
-  <div id="adminEventPlayers" class="grid"></div>
-  <div id="adminEventPlayersStatus" class="status"></div>
 </div>
 <div class="panel" id="adminSuggestions">
   <div class="row" style="justify-content:space-between"><h2>اقتراحات الزوار</h2><button class="secondary" id="refreshAdminSuggestions" type="button">تحديث الاقتراحات</button></div>
@@ -158,7 +162,7 @@ $('leaders').innerHTML=(d.leaders||[]).map((m,i)=>`<div><div class="field"><labe
 $('leaders').querySelectorAll('[data-leader]').forEach(el=>{const m=d.leaders[+el.dataset.leader]||{};el.value=m[el.dataset.key]||''});
 $('leaderImages').innerHTML=(d.leaders||[]).map((m,i)=>`<div class="field"><label>رابط صورة ${m.name||'القائد '+(i+1)}</label><input data-image="${i}" type="url" value=""></div>`).join('');$('leaderImages').querySelectorAll('[data-image]').forEach(el=>el.value=d.leaders[+el.dataset.image]?.image||'');}
 function collect(){const d={...current,about:$('about').value,historyIntro:$('historyIntro').value,wins:Number($('wins').value)||0,achievementTitle:$('achievementTitle').value,achievementText:$('achievementText').value,heroImage:$('heroImage').value};d.stories=[...$('stories').querySelectorAll('[data-story][data-key="title"]')].map((el,i)=>({tag:$(`[data-story="${i}"][data-key="tag"]`).value,title:el.value,text:$(`[data-story="${i}"][data-key="text"]`).value}));d.leaders=[...$('leaders').querySelectorAll('[data-leader][data-key="name"]')].map((el,i)=>({name:el.value,role:$(`[data-leader="${i}"][data-key="role"]`).value,image:$(`[data-image="${i}"]`)?.value||''}));d.leaders.forEach((m,i)=>m.image=$(`[data-image="${i}"]`)?.value||'');return d;}
-async function load(){status('saveStatus','جارٍ تحميل البيانات...');const {data,error}=await supabase.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;renderForms(data?.content||defaults);$('fullContentJson').value=JSON.stringify(data?.content||defaults,null,2);renderVisualContent();status('fullContentStatus','تم تحميل كامل بيانات الموقع.');marqueePosition={x:Number(data?.content?.marqueePosition?.x)||0,y:Number(data?.content?.marqueePosition?.y)||0};syncMarqueeControls();status('saveStatus','تم تحميل البيانات.');attachMarqueeDrag();await loadGallerySubmissions();await loadAdminSuggestions();await loadAdminEvent();}
+async function load(){status('saveStatus','جارٍ تحميل البيانات...');const {data,error}=await supabase.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;renderForms(data?.content||defaults);$('fullContentJson').value=JSON.stringify(data?.content||defaults,null,2);renderVisualContent();status('fullContentStatus','تم تحميل كامل بيانات الموقع.');marqueePosition={x:Number(data?.content?.marqueePosition?.x)||0,y:Number(data?.content?.marqueePosition?.y)||0};syncMarqueeControls();status('saveStatus','تم تحميل البيانات.');attachMarqueeDrag();await loadGallerySubmissions();await loadAdminSuggestions();}
 
 
 async function loadAdminSuggestions(){
@@ -176,35 +180,6 @@ async function loadAdminSuggestions(){
    card.append(del);host.append(card);
   }
  }catch(e){state.textContent='تعذر تحميل الاقتراحات: '+e.message;}
-}
-async function loadAdminEvent(){
- const state=$('adminEventStatus');if(!supabase)return;state.textContent='جارٍ تحميل إعدادات الفعالية...';
- try{
-  const {data,error}=await supabase.from('nwa_event_config').select('id,title,active,current_question,questions').eq('id',1).maybeSingle();if(error)throw error;
-  const cfg=data||{title:'تحدي ذكريات NWA',active:false,current_question:0,questions:[]};
-  $('adminEventTitle').value=cfg.title||'';$('adminEventActive').checked=!!cfg.active;$('adminEventQuestion').value=Number(cfg.current_question)||0;$('adminEventQuestions').value=JSON.stringify(cfg.questions||[],null,2);
-  state.textContent='تم تحميل إعدادات الفعالية.';
-  await loadAdminEventPlayers();
- }catch(e){state.textContent='تعذر تحميل إعدادات الفعالية: '+e.message;}
-}
-async function loadAdminEventPlayers(){
- const host=$('adminEventPlayers'),state=$('adminEventPlayersStatus');if(!host||!supabase)return;host.replaceChildren();state.textContent='جارٍ تحميل المشاركين...';
- try{
-  const {data,error}=await supabase.from('nwa_event_players').select('id,nickname,score,kick_user_id,created_at').order('created_at',{ascending:false});if(error)throw error;
-  if(!data?.length){state.textContent='لا يوجد مشاركون حاليًا.';return;}state.textContent='عدد المشاركين: '+data.length;
-  for(const player of data){
-   const card=document.createElement('article');card.className='panel';card.style.margin='0';card.style.padding='13px';
-   const nickLabel=document.createElement('label');nickLabel.textContent='اسم المشارك';card.append(nickLabel);
-   const nick=document.createElement('input');nick.value=player.nickname||'';nick.style.margin='6px 0 10px';card.append(nick);
-   const scoreLabel=document.createElement('label');scoreLabel.textContent='النقاط';card.append(scoreLabel);
-   const score=document.createElement('input');score.type='number';score.min='0';score.value=String(player.score??0);score.style.margin='6px 0 10px';card.append(score);
-   if(player.kick_user_id){const kick=document.createElement('small');kick.textContent='KICK ID: '+player.kick_user_id;kick.style.cssText='display:block;color:#9ea8b0;margin-bottom:8px';card.append(kick);}
-   const actions=document.createElement('div');actions.className='row';
-   const save=makeJsonButton('حفظ التعديل','',async()=>{save.disabled=true;const {error}=await supabase.from('nwa_event_players').update({nickname:nick.value.trim(),score:Math.max(0,Number(score.value)||0)}).eq('id',player.id);if(error){state.textContent='تعذر تعديل المشارك: '+error.message;save.disabled=false;return;}state.textContent='تم تحديث بيانات المشارك.';save.disabled=false;});
-   const del=makeJsonButton('حذف المشارك','json-delete',async()=>{if(!confirm('تأكيد حذف المشارك «'+player.nickname+'»؟'))return;del.disabled=true;const {error}=await supabase.from('nwa_event_players').delete().eq('id',player.id);if(error){state.textContent='تعذر حذف المشارك: '+error.message;del.disabled=false;return;}await loadAdminEventPlayers();});
-   actions.append(save,del);card.append(actions);host.append(card);
-  }
- }catch(e){state.textContent='تعذر تحميل المشاركين: '+e.message;}
 }
 async function loadGallerySubmissions(){
   const list=$('galleryPendingList'),state=$('galleryPendingStatus');
@@ -277,17 +252,6 @@ async function loadGallerySubmissions(){
 }
 $('refreshGallerySubmissions')?.addEventListener('click',()=>loadGallerySubmissions());
 $('refreshAdminSuggestions')?.addEventListener('click',loadAdminSuggestions);
-$('refreshAdminEvent')?.addEventListener('click',loadAdminEvent);
-$('refreshEventPlayers')?.addEventListener('click',loadAdminEventPlayers);
-$('saveAdminEvent')?.addEventListener('click',async()=>{
- const btn=$('saveAdminEvent');btn.disabled=true;status('adminEventStatus','جارٍ حفظ إعدادات الفعالية...');
- try{
-  const questions=JSON.parse($('adminEventQuestions').value||'[]');if(!Array.isArray(questions))throw new Error('الأسئلة لازم تكون قائمة JSON.');
-  const {error}=await supabase.from('nwa_event_config').upsert({id:1,title:$('adminEventTitle').value.trim()||'تحدي ذكريات NWA',active:$('adminEventActive').checked,current_question:Math.max(0,Number($('adminEventQuestion').value)||0),questions,updated_at:new Date().toISOString()},{onConflict:'id'});
-  if(error)throw error;status('adminEventStatus','تم حفظ إعدادات الفعالية.');
- }catch(e){status('adminEventStatus','لم يتم الحفظ: '+e.message);}finally{btn.disabled=false;}
-});
-
 
 if(!url||!key||key.includes('PASTE_')){status('loginStatus','قبل الاستخدام: افتح nwa-config.js وأضف Publishable key من Supabase.');$('loginBtn').disabled=true;}else{
   supabase=createClient(url,key);
@@ -304,7 +268,7 @@ if(!url||!key||key.includes('PASTE_')){status('loginStatus','قبل الاستخ
     const {data,error}=await supabase.auth.getSession();
     if(error) throw error;
     if(data.session&&isNwaAdminSession(data.session)){
-      $('login').classList.add('hidden');
+      $('entryChoice').classList.add('hidden');$('login').classList.add('hidden');
       $('editor').classList.remove('hidden');
       await load();
        scrollToRequestedAdminSection();
@@ -315,13 +279,19 @@ if(!url||!key||key.includes('PASTE_')){status('loginStatus','قبل الاستخ
     status('loginStatus','تعذر الاتصال بـ Supabase: '+e.message);
   }
 }
+$('openAdminLogin').onclick=()=>{$('entryChoice').classList.add('hidden');$('login').classList.remove('hidden');};
+$('backToAdminButtons').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+document.querySelectorAll('[data-admin-target]').forEach(button=>button.addEventListener('click',()=>{
+  const target=document.getElementById(button.dataset.adminTarget);
+  if(target){target.scrollIntoView({behavior:'smooth',block:'start'});}
+}));
 $('loginBtn').onclick=async()=>{
   const btn=$('loginBtn');btn.disabled=true;status('loginStatus','جارٍ تسجيل الدخول...');
   try{
     const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
     if(error) throw error;
     if(!isNwaAdminSession(data.session)) throw new Error('هذا الحساب غير مصرح له بإدارة الموقع.');
-    $('login').classList.add('hidden');$('editor').classList.remove('hidden');
+    $('entryChoice').classList.add('hidden');$('login').classList.add('hidden');$('editor').classList.remove('hidden');
     await load();
     scrollToRequestedAdminSection();
   }catch(e){
