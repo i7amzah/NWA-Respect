@@ -16,7 +16,7 @@
   <h1>مرحبًا بك في موقع NWA</h1>
   <p>اختر وين بدك تروح.</p>
   <div class="row" style="justify-content:center;margin-top:20px">
-    <a class="link" href="./">عرض الموقع الأصلي</a>
+    <button id="openAdminDashboard" type="button">عرض لوحة الإدارة</button>
     <button id="openAdminLogin" type="button">لوحة الأزرار</button>
   </div>
 </section>
@@ -277,7 +277,15 @@ if(!url||!key||key.includes('PASTE_')){status('loginStatus','قبل الاستخ
     status('loginStatus','تعذر الاتصال بـ Supabase: '+e.message);
   }
 }
-$('openAdminLogin').onclick=()=>{if(hasAdminSession){$('entryChoice').classList.add('hidden');$('editor').classList.remove('hidden');scrollToRequestedAdminSection();}else{$('entryChoice').classList.add('hidden');$('login').classList.remove('hidden');}};
+function openAdminPanel(mode){
+  $('entryChoice').classList.add('hidden');
+  if(!hasAdminSession){$('login').classList.remove('hidden');return;}
+  $('editor').classList.remove('hidden');
+  $('adminButtonMenu').classList.toggle('hidden',mode==='dashboard');
+  scrollToRequestedAdminSection();
+}
+$('openAdminDashboard').onclick=()=>openAdminPanel('dashboard');
+$('openAdminLogin').onclick=()=>openAdminPanel('shortcuts');
 $('backToAdminButtons').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 document.querySelectorAll('[data-admin-target]').forEach(button=>button.addEventListener('click',()=>{
   const target=document.getElementById(button.dataset.adminTarget);
@@ -291,6 +299,7 @@ $('loginBtn').onclick=async()=>{
     if(!isNwaAdminSession(data.session)) throw new Error('هذا الحساب غير مصرح له بإدارة الموقع.');
     hasAdminSession=true;
     $('entryChoice').classList.add('hidden');$('login').classList.add('hidden');$('editor').classList.remove('hidden');
+    $('adminButtonMenu').classList.add('hidden');
     await load();
     scrollToRequestedAdminSection();
   }catch(e){
