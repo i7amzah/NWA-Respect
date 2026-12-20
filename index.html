@@ -351,6 +351,17 @@ footer{padding:38px 7%;background:#080a0b;border-top:1px solid #ffffff18}
 .games-hub-copy h3{margin:0 0 8px;font-size:25px}
 .games-hub-copy p{max-width:580px;margin:0 0 22px;color:#aeb7bf;line-height:2}
 .games-hub-copy .btn{display:inline-flex}
+.nwa-wins-wrap{max-width:1100px;margin:28px auto 0;padding:24px;border:1px solid #c2c8ce30;border-radius:14px;background:linear-gradient(145deg,#151a1e,#090c0e);box-shadow:0 16px 42px #0005}
+.nwa-wins-heading{margin:0 0 16px;text-align:right}
+.nwa-wins-heading h3{margin:0;color:#eef1f4;font-size:22px;font-weight:900}
+.nwa-wins-heading p{margin:3px 0 0;color:#9da8b1;font-size:11px;font-weight:700}
+.nwa-wins-status{margin:13px 0 0;color:#9da8b1;font-size:12px;text-align:center}
+.nwa-winner-card{min-width:0}
+.nwa-winner-avatar{overflow:hidden;padding:0}
+.nwa-winner-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.nwa-winner-details{overflow-wrap:anywhere}
+.nwa-winner-details span{line-height:1.8}
+@media(max-width:600px){.nwa-wins-wrap{padding:19px 14px;margin-top:22px}.nwa-wins-heading h3{font-size:20px}}
 @media(max-width:600px){.games-hub-card{flex-direction:column;align-items:stretch;text-align:center;padding:25px 20px;gap:18px}.games-hub-mark{width:170px;height:170px;flex-basis:170px;margin:auto}.games-hub-copy h3{font-size:22px}.games-hub-copy .btn{justify-content:center;width:100%}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
@@ -725,6 +736,14 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
       </div>
     </div>
   </article>
+  <div class="nwa-wins-wrap" id="nwa-wins">
+    <div class="nwa-wins-heading">
+      <h3>سجل الانتصارات</h3>
+      <p>داخل ساحة الألعاب</p>
+    </div>
+    <div id="nwa-wins-list" class="member-directory" aria-live="polite"></div>
+    <p id="nwa-wins-status" class="nwa-wins-status" role="status">جارٍ تحميل سجل الانتصارات…</p>
+  </div>
 </section>
 <section id="achievements"><div class="section-head"><div class="eyebrow">06 / HIGHLIGHTS</div><h2>الإنجازات</h2><p>إنجازات NWA داخل سيرفر Respect RP.</p></div><div class="features"><article class="feature"><b>7</b><h3>فوز على عصابات كاملة</h3><p>حققت NWA حتى الآن 7 انتصارات على عصابات كاملة.</p></article></div></section>
 <section id="discord"><div class="section-head"><div class="eyebrow">07 / COMMUNITY</div><h2>منصات NWA</h2><p>تابع حسابات NWA الرسمية وتواصل معنا عبر منصاتنا.</p></div><div class="features"><article class="feature"><h3>Discord</h3><p>انضم إلى مجتمع NWA على ديسكورد.</p><a class="btn" href="https://discord.gg/VJnWatANP" target="_blank" rel="noopener noreferrer">دخول سيرفر Discord</a></article><article class="feature"><h3>Twitter / X</h3><p>تابع آخر أخبار وإعلانات NWA على X.</p><a class="btn" href="https://x.com/NWA__RT?s=20" target="_blank" rel="noopener noreferrer">زيارة حساب NWA على X</a></article><article class="feature admin-only-platform-link"><h3>لوحة الإدارة</h3><p>الدخول إلى لوحة إدارة موقع NWA.</p><a class="btn" href="https://i7amzah.github.io/NWA-Respect/?view=admin">فتح لوحة الإدارة</a></article></div></section>
@@ -1465,6 +1484,7 @@ body[data-nwa-theme=silver] .nwa-direct-games .btn svg{filter:brightness(.25)}
 .hero .logo{position:relative;z-index:2;opacity:1;visibility:visible;object-fit:contain}
 @media(max-width:760px){#nwa-theme-picker{left:8px;top:10px}#nwa-theme-picker button{padding:6px 7px}}
 </style>
+<script type="module" src="./nwa-wins.js?v=1"></script>
 <script id="nwa-theme-toggle-script">
 (function(){
  const picker=document.getElementById('nwa-theme-picker'); const button=picker;
