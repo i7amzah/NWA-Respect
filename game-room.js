@@ -399,6 +399,9 @@ let pollHandle = null;
 let roomRefreshInFlight = false;
 let lastAction = '';
 let lastStatsRoomCode = '';
+let lastPlayerListSignature = '';
+let lastQuestionRenderKey = '';
+let timerHandle = null;
 
 function note(message, bad = false) {
   const el = $('game-room-note');
@@ -507,7 +510,9 @@ function closeModal() {
   modal.classList.remove('show');
   document.body.style.overflow = '';
   if (pollHandle) clearInterval(pollHandle);
+  if (timerHandle) clearInterval(timerHandle);
   pollHandle = null;
+  timerHandle = null;
 }
 document.querySelectorAll('[data-game]').forEach(button => button.addEventListener('click', () => openModal(button.dataset.game)));
 $('game-room-close').addEventListener('click', closeModal);
@@ -525,6 +530,10 @@ function setRoomView(code, host, player) {
   show('game-room-live');
   note('');
   if (pollHandle) clearInterval(pollHandle);
+  if (timerHandle) clearInterval(timerHandle);
+  lastPlayerListSignature = '';
+  lastQuestionRenderKey = '';
+  timerHandle = setInterval(updateQuestionTimer, 250);
   refreshRoom();
   pollHandle = setInterval(() => {
     if (!document.hidden) refreshRoom();
@@ -643,15 +652,26 @@ function renderRoom(state) {
   liveStatus.textContent = state.status === 'lobby' ? 'بانتظار بدء الجولة' : state.status === 'active' ? 'الجولة جارية' : state.status === 'paused' ? 'الجولة متوقفة مؤقتاً' : 'انتهت الجولة';
   liveStatus.style.fontSize = state.status === 'finished' ? '21px' : '';
   liveStatus.style.fontWeight = state.status === 'finished' ? '800' : '';
-  $('game-room-player-list').replaceChildren();
   const displayPlayers = [...(state.players || [])];
   if (['general','flags','animals','fastest','football'].includes(state.game_type)) {
     displayPlayers.sort((a,b) => (Number(b.score)||0) - (Number(a.score)||0) || (Number(a.number)||0) - (Number(b.number)||0));
   }
-  displayPlayers.forEach(player => $('game-room-player-list').append(addPlayerRow(player)));
-  if (!state.players?.length) {
-    const empty = document.createElement('p'); empty.className = 'game-room-muted'; empty.textContent = 'بانتظار انضمام اللاعبين…';
-    $('game-room-player-list').append(empty);
+  $('game-room-player-count').textContent = 'عدد المشاركين: ' + displayPlayers.length;
+  const playerSignature = JSON.stringify(displayPlayers.map(player => [
+    player.id, player.nickname, player.score, player.eliminated, player.number,
+    player.kick_username, player.avatar_url
+  ]));
+  if (playerSignature !== lastPlayerListSignature) {
+    const playerList = $('game-room-player-list');
+    playerList.replaceChildren();
+    displayPlayers.forEach(player => playerList.append(addPlayerRow(player)));
+    if (!displayPlayers.length) {
+      const empty = document.createElement('p');
+      empty.className = 'game-room-muted';
+      empty.textContent = 'بانتظار انضمام اللاعبين…';
+      playerList.append(empty);
+    }
+    lastPlayerListSignature = playerSignature;
   }
   const elim = ['draw','chairs'].includes(state.game_type);
   $('game-room-quiz-area').hidden = elim || state.status !== 'active';
@@ -662,7 +682,7 @@ function renderRoom(state) {
   $('game-room-start').hidden = state.status !== 'lobby';
   $('game-room-pause').hidden = state.status !== 'active' || !hostToken;
   $('game-room-resume').hidden = state.status !== 'paused' || !hostToken;
-  $('game-room-next').hidden = state.status !== 'active' || elim || ['general','flags','animals','fastest'].includes(state.game_type);
+  $('game-room-next').hidden = state.status !== 'active' || elim || !hostToken;
   $('game-room-spin').hidden = state.status !== 'active' || state.game_type !== 'draw' || !!state.draw_picker_id;
   $('game-room-end').hidden = state.status === 'finished';
   if (state.status === 'lobby') $('game-room-waiting').textContent = 'بانتظار المتابعين… اكتبوا ' + 'دخول' + ' في شات KICK للانضمام تلقائياً.';
@@ -710,7 +730,10 @@ function renderRoom(state) {
   }
   if (!elim && state.status === 'active') {
     const q = state.question;
-    if (q) {
+    const questionKey = JSON.stringify([state.game_type, state.current_question, q?.text, q?.image, q?.options]);
+    if (questionKey !== lastQuestionRenderKey) {
+      lastQuestionRenderKey = questionKey;
+      if (q) {
       $('game-room-question-count').textContent = 'السؤال ' + (state.current_question + 1) + ' من ' + state.question_count;
       const leadingChars = Array.from(q.text);
       const hasLeadingFlag = leadingChars.length >= 2 && leadingChars.slice(0, 2).every(char => {
@@ -753,16 +776,20 @@ function renderRoom(state) {
           item.append(key, label);
           opts.append(item);
         });
-        $('game-room-question-hint').textContent = 'انضم بكتابة «دخول» في شات KICK، ثم أرسل رقم الإجابة أو نصها في الشات. أول 3 إجابات صحيحة تحصل على نقطة، وبعدها ينتقل السؤال تلقائياً.';
+        $('game-room-question-hint').textContent = 'اكتب «دخول» في شات KICK، ثم أرسل رقم الإجابة أو نصها. أول إجابة صحيحة تحصد نقطة وينتقل السؤال فوراً. لكل سؤال 10 ثوانٍ.';
       } else {
         opts.hidden = true;
-        $('game-room-question-hint').textContent = 'اكتب دخول مرة واحدة في شات KICK للانضمام، ثم اكتب إجابتك هناك فقط. أول 3 إجابات صحيحة تحصل كل واحدة منها على نقطة، وبعد الثالثة ينتقل السؤال تلقائياً.';
+        $('game-room-question-hint').textContent = 'اكتب «دخول» في شات KICK للانضمام، ثم أرسل إجابتك هناك. أول 3 إجابات صحيحة تحصل على نقطة، أو ينتقل السؤال بعد 10 ثوانٍ.';
       }
     } else {
       $('game-room-question').textContent = 'انتهت الأسئلة.';
       $('game-room-options').replaceChildren();
     }
+    }
+  } else {
+    lastQuestionRenderKey = '';
   }
+  updateQuestionTimer();
   if (elim && state.status === 'active') {
     $('game-room-elimination-count').textContent = 'اللاعبون المتبقون: ' + state.active_count;
     $('game-room-chairs-rules').hidden = state.game_type !== 'chairs';
@@ -889,6 +916,27 @@ function renderRoom(state) {
     }
   }
 }
+function updateQuestionTimer() {
+  const timer = $('game-room-question-timer');
+  if (!timer) return;
+  if (!roomState || roomState.status !== 'active' || !roomState.question_started_at ||
+      !['general','flags','animals','fastest','football'].includes(roomState.game_type)) {
+    timer.hidden = true;
+    timer.classList.remove('urgent');
+    return;
+  }
+  const startedAt = Date.parse(roomState.question_started_at);
+  if (!Number.isFinite(startedAt)) {
+    timer.hidden = true;
+    return;
+  }
+  const seconds = Math.max(0, Math.ceil((startedAt + 10000 - Date.now()) / 1000));
+  const label = 'الوقت المتبقي: ' + seconds + ' ثوانٍ';
+  if (timer.textContent !== label) timer.textContent = label;
+  timer.hidden = false;
+  timer.classList.toggle('urgent', seconds <= 3);
+}
+
 async function refreshRoom() {
   if (!db || !roomCode || roomRefreshInFlight || document.hidden) return;
   roomRefreshInFlight = true;
@@ -946,6 +994,9 @@ $('game-room-reopen').addEventListener('click', async () => {
 });
 $('game-room-leave').addEventListener('click', () => {
   if (pollHandle) clearInterval(pollHandle);
-  pollHandle = null; roomCode = ''; hostToken = ''; playerToken = ''; roomState = null;
+  if (timerHandle) clearInterval(timerHandle);
+  pollHandle = null; timerHandle = null;
+  roomCode = ''; hostToken = ''; playerToken = ''; roomState = null;
+  lastPlayerListSignature = ''; lastQuestionRenderKey = '';
   show('game-room-choice'); note('غادرت عرض الغرفة. تقدر ترجع لها بالرمز من نفس المتصفح.');
 });
