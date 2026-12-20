@@ -45,6 +45,28 @@
   <div id="galleryApprovedStatus" class="status">جارٍ تحميل الصور المنشورة...</div>
   <div id="galleryApprovedList" style="display:flex;flex-wrap:wrap;gap:14px;margin-top:12px"></div>
 </div>
+<div class="panel" id="adminEventManager">
+  <h2>إدارة الفعاليات والمشاركين</h2>
+  <p class="hint">تعديل إعدادات التحدي وأسئلته، ومراجعة نقاط المشاركين وتعديلها أو حذف المشاركين.</p>
+  <div class="grid">
+    <div class="field"><label for="adminEventTitle">عنوان الفعالية</label><input id="adminEventTitle"></div>
+    <div class="field"><label for="adminEventQuestion">رقم السؤال الحالي</label><input id="adminEventQuestion" type="number" min="0" value="0"></div>
+  </div>
+  <div class="field"><label><input id="adminEventActive" type="checkbox" style="width:auto;margin-left:8px"> الفعالية مفعّلة</label></div>
+  <div class="field"><label for="adminEventQuestions">أسئلة الفعالية (JSON)</label><textarea id="adminEventQuestions" spellcheck="false" style="min-height:220px;direction:ltr;text-align:left;font:13px/1.6 Consolas,monospace"></textarea></div>
+  <div class="row"><button id="saveAdminEvent" type="button">حفظ إعدادات الفعالية</button><button class="secondary" id="refreshAdminEvent" type="button">تحديث البيانات</button></div>
+  <div id="adminEventStatus" class="status"></div>
+  <hr style="border:0;border-top:1px solid #454c53;margin:22px 0">
+  <div class="row" style="justify-content:space-between"><h2>المشاركون والنقاط</h2><button class="secondary" id="refreshEventPlayers" type="button">تحديث المشاركين</button></div>
+  <div id="adminEventPlayers" class="grid"></div>
+  <div id="adminEventPlayersStatus" class="status"></div>
+</div>
+<div class="panel" id="adminSuggestions">
+  <div class="row" style="justify-content:space-between"><h2>اقتراحات الزوار</h2><button class="secondary" id="refreshAdminSuggestions" type="button">تحديث الاقتراحات</button></div>
+  <p class="hint">تظهر هنا اقتراحات الزوار، ويمكن حذف أي اقتراح بعد مراجعته.</p>
+  <div id="adminSuggestionsList" class="grid"></div>
+  <div id="adminSuggestionsStatus" class="status"></div>
+</div>
 <div class="panel" id="sitePreviewPanel">
   <div class="row" style="justify-content:space-between">
     <h2>معاينة نسخة الأدمن للموقع</h2>
@@ -136,8 +158,54 @@ $('leaders').innerHTML=(d.leaders||[]).map((m,i)=>`<div><div class="field"><labe
 $('leaders').querySelectorAll('[data-leader]').forEach(el=>{const m=d.leaders[+el.dataset.leader]||{};el.value=m[el.dataset.key]||''});
 $('leaderImages').innerHTML=(d.leaders||[]).map((m,i)=>`<div class="field"><label>رابط صورة ${m.name||'القائد '+(i+1)}</label><input data-image="${i}" type="url" value=""></div>`).join('');$('leaderImages').querySelectorAll('[data-image]').forEach(el=>el.value=d.leaders[+el.dataset.image]?.image||'');}
 function collect(){const d={...current,about:$('about').value,historyIntro:$('historyIntro').value,wins:Number($('wins').value)||0,achievementTitle:$('achievementTitle').value,achievementText:$('achievementText').value,heroImage:$('heroImage').value};d.stories=[...$('stories').querySelectorAll('[data-story][data-key="title"]')].map((el,i)=>({tag:$(`[data-story="${i}"][data-key="tag"]`).value,title:el.value,text:$(`[data-story="${i}"][data-key="text"]`).value}));d.leaders=[...$('leaders').querySelectorAll('[data-leader][data-key="name"]')].map((el,i)=>({name:el.value,role:$(`[data-leader="${i}"][data-key="role"]`).value,image:$(`[data-image="${i}"]`)?.value||''}));d.leaders.forEach((m,i)=>m.image=$(`[data-image="${i}"]`)?.value||'');return d;}
-async function load(){status('saveStatus','جارٍ تحميل البيانات...');const {data,error}=await supabase.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;renderForms(data?.content||defaults);$('fullContentJson').value=JSON.stringify(data?.content||defaults,null,2);renderVisualContent();status('fullContentStatus','تم تحميل كامل بيانات الموقع.');marqueePosition={x:Number(data?.content?.marqueePosition?.x)||0,y:Number(data?.content?.marqueePosition?.y)||0};syncMarqueeControls();status('saveStatus','تم تحميل البيانات.');attachMarqueeDrag();await loadGallerySubmissions();}
+async function load(){status('saveStatus','جارٍ تحميل البيانات...');const {data,error}=await supabase.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;renderForms(data?.content||defaults);$('fullContentJson').value=JSON.stringify(data?.content||defaults,null,2);renderVisualContent();status('fullContentStatus','تم تحميل كامل بيانات الموقع.');marqueePosition={x:Number(data?.content?.marqueePosition?.x)||0,y:Number(data?.content?.marqueePosition?.y)||0};syncMarqueeControls();status('saveStatus','تم تحميل البيانات.');attachMarqueeDrag();await loadGallerySubmissions();await loadAdminSuggestions();await loadAdminEvent();}
 
+
+async function loadAdminSuggestions(){
+ const host=$('adminSuggestionsList'),state=$('adminSuggestionsStatus');if(!host||!supabase)return;host.replaceChildren();state.textContent='جارٍ تحميل الاقتراحات...';
+ try{
+  const {data,error}=await supabase.from('nwa_suggestions').select('id,suggestion,created_at').order('created_at',{ascending:false});
+  if(error)throw error;if(!data?.length){state.textContent='لا توجد اقتراحات حاليًا.';return;}
+  state.textContent='عدد الاقتراحات: '+data.length;
+  for(const item of data){
+   const card=document.createElement('article');card.className='panel';card.style.margin='0';card.style.padding='14px';
+   const body=document.createElement('p');body.textContent=item.suggestion;card.append(body);
+   const date=document.createElement('small');date.textContent=new Date(item.created_at).toLocaleString('ar-JO');date.style.color='#9ea8b0';card.append(date);
+   const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='حذف الاقتراح';del.style.marginTop='10px';
+   del.addEventListener('click',async()=>{if(!confirm('تأكيد حذف هذا الاقتراح؟'))return;del.disabled=true;const {error}=await supabase.from('nwa_suggestions').delete().eq('id',item.id);if(error){state.textContent='تعذر الحذف: '+error.message;del.disabled=false;return;}await loadAdminSuggestions();});
+   card.append(del);host.append(card);
+  }
+ }catch(e){state.textContent='تعذر تحميل الاقتراحات: '+e.message;}
+}
+async function loadAdminEvent(){
+ const state=$('adminEventStatus');if(!supabase)return;state.textContent='جارٍ تحميل إعدادات الفعالية...';
+ try{
+  const {data,error}=await supabase.from('nwa_event_config').select('id,title,active,current_question,questions').eq('id',1).maybeSingle();if(error)throw error;
+  const cfg=data||{title:'تحدي ذكريات NWA',active:false,current_question:0,questions:[]};
+  $('adminEventTitle').value=cfg.title||'';$('adminEventActive').checked=!!cfg.active;$('adminEventQuestion').value=Number(cfg.current_question)||0;$('adminEventQuestions').value=JSON.stringify(cfg.questions||[],null,2);
+  state.textContent='تم تحميل إعدادات الفعالية.';
+  await loadAdminEventPlayers();
+ }catch(e){state.textContent='تعذر تحميل إعدادات الفعالية: '+e.message;}
+}
+async function loadAdminEventPlayers(){
+ const host=$('adminEventPlayers'),state=$('adminEventPlayersStatus');if(!host||!supabase)return;host.replaceChildren();state.textContent='جارٍ تحميل المشاركين...';
+ try{
+  const {data,error}=await supabase.from('nwa_event_players').select('id,nickname,score,kick_user_id,created_at').order('created_at',{ascending:false});if(error)throw error;
+  if(!data?.length){state.textContent='لا يوجد مشاركون حاليًا.';return;}state.textContent='عدد المشاركين: '+data.length;
+  for(const player of data){
+   const card=document.createElement('article');card.className='panel';card.style.margin='0';card.style.padding='13px';
+   const nickLabel=document.createElement('label');nickLabel.textContent='اسم المشارك';card.append(nickLabel);
+   const nick=document.createElement('input');nick.value=player.nickname||'';nick.style.margin='6px 0 10px';card.append(nick);
+   const scoreLabel=document.createElement('label');scoreLabel.textContent='النقاط';card.append(scoreLabel);
+   const score=document.createElement('input');score.type='number';score.min='0';score.value=String(player.score??0);score.style.margin='6px 0 10px';card.append(score);
+   if(player.kick_user_id){const kick=document.createElement('small');kick.textContent='KICK ID: '+player.kick_user_id;kick.style.cssText='display:block;color:#9ea8b0;margin-bottom:8px';card.append(kick);}
+   const actions=document.createElement('div');actions.className='row';
+   const save=makeJsonButton('حفظ التعديل','',async()=>{save.disabled=true;const {error}=await supabase.from('nwa_event_players').update({nickname:nick.value.trim(),score:Math.max(0,Number(score.value)||0)}).eq('id',player.id);if(error){state.textContent='تعذر تعديل المشارك: '+error.message;save.disabled=false;return;}state.textContent='تم تحديث بيانات المشارك.';save.disabled=false;});
+   const del=makeJsonButton('حذف المشارك','json-delete',async()=>{if(!confirm('تأكيد حذف المشارك «'+player.nickname+'»؟'))return;del.disabled=true;const {error}=await supabase.from('nwa_event_players').delete().eq('id',player.id);if(error){state.textContent='تعذر حذف المشارك: '+error.message;del.disabled=false;return;}await loadAdminEventPlayers();});
+   actions.append(save,del);card.append(actions);host.append(card);
+  }
+ }catch(e){state.textContent='تعذر تحميل المشاركين: '+e.message;}
+}
 async function loadGallerySubmissions(){
   const list=$('galleryPendingList'),state=$('galleryPendingStatus');
   const approvedList=$('galleryApprovedList'),approvedState=$('galleryApprovedStatus');
@@ -208,6 +276,18 @@ async function loadGallerySubmissions(){
   }
 }
 $('refreshGallerySubmissions')?.addEventListener('click',()=>loadGallerySubmissions());
+$('refreshAdminSuggestions')?.addEventListener('click',loadAdminSuggestions);
+$('refreshAdminEvent')?.addEventListener('click',loadAdminEvent);
+$('refreshEventPlayers')?.addEventListener('click',loadAdminEventPlayers);
+$('saveAdminEvent')?.addEventListener('click',async()=>{
+ const btn=$('saveAdminEvent');btn.disabled=true;status('adminEventStatus','جارٍ حفظ إعدادات الفعالية...');
+ try{
+  const questions=JSON.parse($('adminEventQuestions').value||'[]');if(!Array.isArray(questions))throw new Error('الأسئلة لازم تكون قائمة JSON.');
+  const {error}=await supabase.from('nwa_event_config').upsert({id:1,title:$('adminEventTitle').value.trim()||'تحدي ذكريات NWA',active:$('adminEventActive').checked,current_question:Math.max(0,Number($('adminEventQuestion').value)||0),questions,updated_at:new Date().toISOString()},{onConflict:'id'});
+  if(error)throw error;status('adminEventStatus','تم حفظ إعدادات الفعالية.');
+ }catch(e){status('adminEventStatus','لم يتم الحفظ: '+e.message);}finally{btn.disabled=false;}
+});
+
 
 if(!url||!key||key.includes('PASTE_')){status('loginStatus','قبل الاستخدام: افتح nwa-config.js وأضف Publishable key من Supabase.');$('loginBtn').disabled=true;}else{
   supabase=createClient(url,key);
