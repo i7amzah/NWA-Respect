@@ -99,7 +99,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const $=id=>document.getElementById(id);
 const url=window.NWA_SUPABASE_URL, key=window.NWA_SUPABASE_PUBLISHABLE_KEY;
-let supabase=null, current={}, marqueePosition={x:0,y:0};
+let supabase=null, current={}, marqueePosition={x:0,y:0}, hasAdminSession=false;
 const NWA_ADMIN_USER_IDS=new Set(['355c4ab3-3b7e-4d31-a0a4-5dcea8ef8d2c','6db0bfa9-9602-415f-b0da-4bee548b6976']);
 function isNwaAdminSession(session){return !!session?.user?.id&&NWA_ADMIN_USER_IDS.has(session.user.id);}
 const defaults={about:'هنا تبدأ حكاية NWA. صفحة تجمع هوية العصابة وأفرادها وأبرز محطاتها داخل عالم الرول بلاي.',historyIntro:'محطات من تاريخ العصابة داخل Respect RP.',stories:[{tag:'البداية',title:'بداية الحكاية',text:'أضف تفاصيل بداية NWA.'},{tag:'مرحلة التطور',title:'تكوين الهوية',text:'أضف تفاصيل تطور العصابة.'},{tag:'محطات لا تُنسى',title:'ذكريات من المدينة',text:'أضف أبرز الذكريات.'}],leaders:[{name:'كاسبر باتريونس',role:'البوس',image:''},{name:'انزو سلفاتور',role:'كوبوس',image:''},{name:'ايريك سلفاتور',role:'كوبوس',image:''},{name:'باتريك كلارك',role:'كوبوس',image:''}],wins:7,achievementTitle:'فوز على عصابات كاملة',achievementText:'حققت NWA حتى الآن 7 انتصارات على عصابات كاملة.',heroImage:''};
@@ -268,10 +268,8 @@ if(!url||!key||key.includes('PASTE_')){status('loginStatus','قبل الاستخ
     const {data,error}=await supabase.auth.getSession();
     if(error) throw error;
     if(data.session&&isNwaAdminSession(data.session)){
-      $('entryChoice').classList.add('hidden');$('login').classList.add('hidden');
-      $('editor').classList.remove('hidden');
+      hasAdminSession=true;
       await load();
-       scrollToRequestedAdminSection();
     }else if(data.session){
       status('loginStatus','هذا الحساب لا يملك صلاحية إدارة موقع NWA.');
     }
@@ -279,7 +277,7 @@ if(!url||!key||key.includes('PASTE_')){status('loginStatus','قبل الاستخ
     status('loginStatus','تعذر الاتصال بـ Supabase: '+e.message);
   }
 }
-$('openAdminLogin').onclick=()=>{$('entryChoice').classList.add('hidden');$('login').classList.remove('hidden');};
+$('openAdminLogin').onclick=()=>{if(hasAdminSession){$('entryChoice').classList.add('hidden');$('editor').classList.remove('hidden');scrollToRequestedAdminSection();}else{$('entryChoice').classList.add('hidden');$('login').classList.remove('hidden');}};
 $('backToAdminButtons').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 document.querySelectorAll('[data-admin-target]').forEach(button=>button.addEventListener('click',()=>{
   const target=document.getElementById(button.dataset.adminTarget);
@@ -291,6 +289,7 @@ $('loginBtn').onclick=async()=>{
     const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
     if(error) throw error;
     if(!isNwaAdminSession(data.session)) throw new Error('هذا الحساب غير مصرح له بإدارة الموقع.');
+    hasAdminSession=true;
     $('entryChoice').classList.add('hidden');$('login').classList.add('hidden');$('editor').classList.remove('hidden');
     await load();
     scrollToRequestedAdminSection();
