@@ -38,7 +38,7 @@
   <div class="row admin-shortcuts">
     <button type="button" data-admin-target="aboutEditor">تعديل الموقع</button>
     <button type="button" data-admin-target="fullContentEditor">تحميل صور أرشيف NWA</button>
-    <a class="link" href="./games.html#game-admin">إدارة ساحة الألعاب</a>
+    <a class="link" href="./games.html?panel=admin#game-admin">إدارة ساحة الألعاب</a>
     <button type="button" data-admin-target="adminSuggestions">اقتراحات الزوار</button>
     <button type="button" data-admin-target="nwa-gallery-moderation">صور الزوار</button>
   </div>
@@ -298,7 +298,7 @@ function enterAdminAfterAuth(){
   $('login').classList.add('hidden');
   $('editor').classList.remove('hidden');
   $('adminButtonMenu').classList.add('hidden');
-  if(selectedAdminTarget==='games'){location.href='./games.html#game-admin';return;}
+  if(selectedAdminTarget==='games'){location.href='./games.html?panel=admin#game-admin';return;}
   if(selectedAdminTarget){
     const target=document.getElementById(selectedAdminTarget);
     if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
