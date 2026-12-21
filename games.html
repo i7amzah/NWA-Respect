@@ -125,7 +125,8 @@ footer strong{display:block;color:#c2cbd2;font:900 16px Arial,sans-serif;letter-
 .game-admin label{display:block;margin:9px 0 5px;color:#c4cdd4;font-size:11px}.game-admin input,.game-admin textarea,.game-admin select{width:100%;padding:10px;border:1px solid #414c55;border-radius:7px;background:#080b0d;color:#f4f6f8;font:inherit}
 .game-admin textarea{min-height:65px;resize:vertical}.game-admin-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.game-admin button{padding:10px 16px;border:1px solid #c2cbd2;border-radius:7px;background:#c2cbd2;color:#080a0c;font-weight:800;cursor:pointer}.game-admin button.secondary{background:#202830;color:#e3e9ed;border-color:#48545e}
 .game-admin-status{min-height:22px;margin-top:12px;color:#c3cdd4;font-size:12px}.game-admin-login{max-width:430px}.game-admin-login input{margin:6px 0 12px}
-@media(max-width:650px){.game-admin-grid{grid-template-columns:1fr}.game-admin{padding:17px}}
+.game-admin-winners{margin-top:24px;padding-top:20px;border-top:1px solid #39434b}.game-admin-winners-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.game-admin-winners h3{margin:0 0 5px;color:#edf2f5;font-size:18px}.game-admin-winners p{margin:0 0 10px}.game-admin-winners-list{display:grid;gap:8px;margin-top:12px}.game-admin-winner{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 13px;border:1px solid #333e47;border-radius:8px;background:#0a0e11}.game-admin-winner strong{display:block;color:#f1f4f6}.game-admin-winner small{color:#aab4bc}.game-admin-winner button{padding:7px 11px;background:#2b1719;border-color:#754044;color:#ffd9d9;white-space:nowrap}
+@media(max-width:650px){.game-admin-grid{grid-template-columns:1fr}.game-admin{padding:17px}.game-admin-winner{align-items:flex-start;flex-direction:column}.game-admin-winner button{width:100%}}
 
 .game-room-modal{position:fixed;inset:0;z-index:120;display:none;place-items:center;padding:16px;background:#020405df;backdrop-filter:blur(12px);overflow:auto}
 .game-room-modal.show{display:grid}
@@ -302,6 +303,7 @@ body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card #game-r
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div class="eyebrow">NWA ADMINISTRATION</div><h2>إدارة ساحة الألعاب</h2><p>تحكم بأسماء الألعاب ووصفها وحالتها. التعديلات تنعكس على صفحة الساحة للزوار.</p></div><a class="back" href="./games.html">العودة للساحة</a></div>
 <div class="game-admin-login" id="game-admin-login"><label for="game-admin-email">البريد الإلكتروني للإدارة</label><input id="game-admin-email" type="email" autocomplete="username"><label for="game-admin-password">كلمة المرور</label><input id="game-admin-password" type="password" autocomplete="current-password"><button id="game-admin-login-btn" type="button">تسجيل الدخول</button></div>
 <div id="game-admin-editor" hidden><div class="game-admin-grid" id="game-admin-fields"></div><div class="game-admin-actions"><button id="game-admin-save" type="button">حفظ التعديلات</button><button class="secondary" id="game-admin-reload" type="button">إعادة تحميل</button><button class="secondary" id="game-admin-logout" type="button">تسجيل الخروج</button></div>
+<section class="game-admin-winners"><div class="game-admin-winners-head"><div><h3>إدارة سجل الانتصارات</h3><p>تقدر تحذف لاعب من سجلاته المحفوظة، وراح تنشال انتصاراته ونقاطه من الترتيب.</p></div><button class="secondary" id="game-admin-winners-refresh" type="button">تحديث السجل</button></div><div id="game-admin-winners-list" class="game-admin-winners-list"><p>سجّل الدخول لعرض السجل.</p></div></section>
 </div><div class="game-admin-status" id="game-admin-status" role="status"></div></section>
 <div class="game-room-modal" id="game-room-modal" role="dialog" aria-modal="true" aria-labelledby="game-room-title">
 <div class="game-room-card">
@@ -349,6 +351,38 @@ import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2
 const adminQuery=new URLSearchParams(location.search).get('panel')==='admin',root=document.getElementById('game-admin'),statusBox=document.getElementById('game-admin-status');
 function applyGameHistoryVisibility(){const panel=document.getElementById('game-stats-history')?.closest('.game-stats-panel');if(!panel)return;const visible=content.gameHub?.historyVisible!==false;panel.hidden=!visible&&!adminQuery;const toggle=document.getElementById('game-admin-toggle-history');if(toggle)toggle.textContent=visible?'إخفاء سجل الجولات من الموقع':'إظهار سجل الجولات في الموقع';}
 const say=s=>{statusBox.textContent=s};let db=null,content={},entries=[];
+async function loadAdminWinners(){
+ const list=document.getElementById('game-admin-winners-list');
+ if(!list||!db)return;
+ list.textContent='جارٍ تحميل سجل الانتصارات...';
+ try{
+  const {data,error}=await db.rpc('nwa_admin_game_winners');
+  if(error)throw error;
+  list.replaceChildren();
+  if(!Array.isArray(data)||!data.length){list.textContent='ما في سجلات لاعبين حالياً.';return;}
+  data.forEach(player=>{
+   const row=document.createElement('div');row.className='game-admin-winner';
+   const info=document.createElement('div');
+   const name=document.createElement('strong');name.textContent=player.nickname||'لاعب';
+   const meta=document.createElement('small');meta.textContent=(player.wins||0)+' فوز · '+(player.points||0)+' نقطة · '+(player.games_played||0)+' جولة';
+   info.append(name,meta);
+   const remove=document.createElement('button');remove.type='button';remove.textContent='حذف من السجل';
+   remove.addEventListener('click',async()=>{
+    if(!window.confirm('متأكد من حذف '+(player.nickname||'هذا اللاعب')+' من جميع سجلات الانتصارات والنقاط؟'))return;
+    remove.disabled=true;remove.textContent='جارٍ الحذف...';
+    try{
+     const {data:result,error:removeError}=await db.rpc('nwa_admin_remove_game_player',{p_identity:player.identity});
+     if(removeError)throw removeError;
+     if(!result?.ok)throw new Error('تعذر حذف اللاعب.');
+     say('تم حذف '+(player.nickname||'اللاعب')+' من سجل الانتصارات.');
+     await loadAdminWinners();
+    }catch(e){say('تعذر الحذف: '+(e.message||'حاول مرة أخرى.'));remove.disabled=false;remove.textContent='حذف من السجل';}
+   });
+   row.append(info,remove);list.append(row);
+  });
+ }catch(e){list.textContent='تعذر تحميل سجل الانتصارات: '+(e.message||'تحقق من صلاحيات الإدارة.');}
+}
+document.getElementById('game-admin-winners-refresh')?.addEventListener('click',loadAdminWinners);
 const defaults=[
 {title:'تحدي NWA',description:'فريقان وفئات وأسئلة ونقاط، بدون دخول أو مشاركة المتابعين.',status:'متاحة'},
 {title:'أعلام الدول',description:'شاهد العلم، اعرف الدولة، واجمع النقاط مع كل إجابة صحيحة.',status:'متاحة'},
@@ -362,8 +396,8 @@ for(const [key,label,tag] of [['title','اسم اللعبة','input'],['descript
 function collect(){document.querySelectorAll('#game-admin-fields [data-field]').forEach(el=>entries[+el.dataset.index][el.dataset.field]=el.value.trim());}
 async function load(){const {data,error}=await db.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;content=data?.content||{};const saved=content.gameHub?.games;entries=Array.isArray(saved)&&saved.length===defaults.length?saved.map((x,i)=>({...defaults[i],...x})):defaults.map(x=>({...x}));draw();renderCards(entries);applyGameHistoryVisibility();say('تم تحميل إعدادات ساحة الألعاب.');}
 const url=window.NWA_SUPABASE_URL,key=window.NWA_SUPABASE_PUBLISHABLE_KEY;if(url&&key)db=createClient(url,key);
-if(adminQuery){root.classList.add('open');document.getElementById('intro').classList.add('hide');document.getElementById('channel-gate').classList.remove('show');document.body.style.overflow='auto';if(!db)say('إعداد الاتصال بقاعدة البيانات غير مكتمل.');else{const {data}=await db.auth.getSession();if(data.session){document.getElementById('game-admin-login').hidden=true;document.getElementById('game-admin-editor').hidden=false;document.getElementById('game-admin-toggle-history').hidden=false;try{await load()}catch(e){say('تعذر التحميل: '+e.message)}}}
-document.getElementById('game-admin-login-btn').addEventListener('click',async()=>{const b=document.getElementById('game-admin-login-btn');b.disabled=true;say('جارٍ تسجيل الدخول...');try{const {error}=await db.auth.signInWithPassword({email:document.getElementById('game-admin-email').value.trim(),password:document.getElementById('game-admin-password').value});if(error)throw error;document.getElementById('game-admin-login').hidden=true;document.getElementById('game-admin-editor').hidden=false;document.getElementById('game-admin-toggle-history').hidden=false;await load()}catch(e){say('تعذر تسجيل الدخول: '+e.message)}finally{b.disabled=false}});
+if(adminQuery){root.classList.add('open');document.getElementById('intro').classList.add('hide');document.getElementById('channel-gate').classList.remove('show');document.body.style.overflow='auto';if(!db)say('إعداد الاتصال بقاعدة البيانات غير مكتمل.');else{const {data}=await db.auth.getSession();if(data.session){document.getElementById('game-admin-login').hidden=true;document.getElementById('game-admin-editor').hidden=false;document.getElementById('game-admin-toggle-history').hidden=false;try{await load();await loadAdminWinners()}catch(e){say('تعذر التحميل: '+e.message)}}}
+document.getElementById('game-admin-login-btn').addEventListener('click',async()=>{const b=document.getElementById('game-admin-login-btn');b.disabled=true;say('جارٍ تسجيل الدخول...');try{const {error}=await db.auth.signInWithPassword({email:document.getElementById('game-admin-email').value.trim(),password:document.getElementById('game-admin-password').value});if(error)throw error;document.getElementById('game-admin-login').hidden=true;document.getElementById('game-admin-editor').hidden=false;document.getElementById('game-admin-toggle-history').hidden=false;await load();await loadAdminWinners()}catch(e){say('تعذر تسجيل الدخول: '+e.message)}finally{b.disabled=false}});
 document.getElementById('game-admin-save').addEventListener('click',async()=>{collect();const b=document.getElementById('game-admin-save');b.disabled=true;say('جارٍ حفظ التعديلات...');try{const {error}=await db.from('nwa_content').upsert({id:1,content:{...content,gameHub:{...(content.gameHub||{}),games:entries}}},{onConflict:'id'});if(error)throw error;content={...content,gameHub:{...(content.gameHub||{}),games:entries}};renderCards(entries);say('تم حفظ إعدادات ساحة الألعاب بنجاح.')}catch(e){say('فشل الحفظ: '+e.message)}finally{b.disabled=false}});
 document.getElementById('game-admin-reload').addEventListener('click',()=>load().catch(e=>say('تعذر التحميل: '+e.message)));document.getElementById('game-admin-logout').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
 document.getElementById('game-admin-toggle-history').addEventListener('click',async()=>{
