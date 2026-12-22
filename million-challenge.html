@@ -3,81 +3,169 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#08090b">\n<link rel="icon" href="./nwa-favicon.webp?v=3" type="image/webp" sizes="64x64">
+<meta name="theme-color" content="#08090b">
+<link rel="icon" href="./nwa-favicon.webp?v=3" type="image/webp" sizes="64x64">
 <title>NWA Million | تحدّي المليون</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--black:#080808;--panel:#151515;--line:#66717a;--silver:#c8c8c8;--white:#fff}
+:root{color-scheme:dark;--bg:#08090b;--panel:#15191d;--line:#66717a;--silver:#c8d0d6;--white:#fff;--muted:#8e9aa3;--blue:#263640;--blue2:#40535f;--green:#174b36;--red:#5a2024}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;padding:18px;background:radial-gradient(ellipse at 50% 8%,#383838 0%,#101010 42%,#000 100%);color:var(--silver);font-family:Cairo,Arial,sans-serif;display:grid;place-items:center}
-.wrap{width:min(960px,100%);text-align:center}
-.brand{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 15px;color:#d5dce1;font:900 13px Arial,sans-serif;letter-spacing:5px}
-.brand img{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 0 14px #cbd5dd55)}
-.brand span{display:block;text-align:right}
-.brand small{display:block;margin-top:4px;color:#8d989f;font:700 9px Arial,sans-serif;letter-spacing:3px}
-h1{font-size:clamp(34px,7vw,66px);line-height:1.25;color:#eee;margin:0;text-shadow:0 8px 28px #000}
-h1:after{content:"";display:block;width:110px;height:2px;margin:13px auto 0;background:linear-gradient(90deg,transparent,#dce3e8,transparent)}
-h1{font-size:clamp(34px,7vw,66px);line-height:1.25;color:#eee;margin:0;text-shadow:0 8px 28px #000}
-.rule{width:180px;height:2px;margin:18px auto 30px;background:linear-gradient(90deg,transparent,#ddd,transparent)}
-.stage{position:relative;min-height:360px;padding:25px 18px;border:1px solid #68737c;border-radius:18px;background:linear-gradient(145deg,#20272c,#080a0b 72%);box-shadow:0 28px 90px #000b;overflow:hidden}
-.stage:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 7px,#ffffff05 8px,transparent 9px)}
-.menu{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,220px));justify-content:center;gap:22px;margin:27px auto 10px}
-.tile{min-height:175px;border:1px solid #87939c;border-radius:12px;background:linear-gradient(145deg,#333d45,#101416 75%);color:#fff;font:900 21px Cairo,Arial;cursor:pointer;box-shadow:0 14px 35px #0009,inset 0 1px #ffffff20;transition:.18s}
-.tile:hover{transform:translateY(-3px);border-color:#e4ebf0;background:linear-gradient(145deg,#4a555e,#1a2024)}
-.symbol{display:block;font:900 46px Arial,sans-serif;margin-bottom:14px;color:#eee}
-.rules,.question{display:none;position:relative;z-index:2;max-width:720px;margin:10px auto 0;padding:20px;border:1px solid #87939c;border-radius:13px;background:#080b0df5;text-align:right}
-.rules.show,.question.show{display:block;animation:rise .16s ease both}
-.rules h2,.question h2{margin:0 0 15px;text-align:center;color:#fff;font-size:23px}
-.rules p{font-size:14px;line-height:2;margin:10px 0;padding:9px 12px;color:#d5dce1;border:1px solid #ffffff12;border-radius:8px;background:#ffffff06}
+body{margin:0;min-height:100vh;padding:16px;background:radial-gradient(ellipse at 50% 0%,#343b40 0%,#111416 43%,#050606 100%);color:var(--silver);font-family:Cairo,Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+.wrap{width:min(1120px,100%);margin:auto;text-align:center}
+.brand{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 12px;color:#e4e9ec;font:900 13px Arial,sans-serif;letter-spacing:4px}
+.brand img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 0 12px #dbe5eb55)}
+.brand small{display:block;margin-top:4px;color:#9aa5ac;font:700 9px Arial,sans-serif;letter-spacing:3px}
+h1{font-size:clamp(32px,6vw,58px);line-height:1.25;color:#f5f6f7;margin:0;text-shadow:0 8px 28px #000}
+.rule{width:170px;height:2px;margin:15px auto 22px;background:linear-gradient(90deg,transparent,#dce3e8,transparent)}
+.stage{position:relative;padding:clamp(15px,3vw,28px);border:1px solid #68737c;border-radius:18px;background:linear-gradient(145deg,#20272c,#090b0c 72%);box-shadow:0 24px 80px #000b;overflow:hidden}
+.stage:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 7px,#ffffff04 8px,transparent 9px)}
+.screen{position:relative;z-index:1}
+.hidden{display:none!important}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,220px));justify-content:center;gap:20px;margin:22px auto 8px}
+.tile{min-height:165px;border:1px solid #87939c;border-radius:12px;background:linear-gradient(145deg,#333d45,#101416 75%);color:#fff;font-weight:900;font-size:20px;box-shadow:0 14px 35px #0009,inset 0 1px #ffffff20;transition:.18s}
+.tile:hover{transform:translateY(-3px);border-color:#e4ebf0}
+.symbol{display:block;font:900 42px Arial;margin-bottom:12px;color:#eee}
+.rules{max-width:740px;margin:8px auto;text-align:right}
+.rules h2,.result h2{color:#fff;text-align:center;margin:0 0 14px}
+.rules p{font-size:14px;line-height:1.9;margin:9px 0;padding:9px 12px;color:#d5dce1;border:1px solid #ffffff12;border-radius:8px;background:#ffffff06}
 .rules p b{color:#fff}
-.rules .rule-intro{margin:0 0 13px;padding:0;border:0;background:none;color:#9eaab3;text-align:center}
-.back{display:block;margin:17px auto 0;padding:9px 22px;border:1px solid #888;border-radius:30px;background:#171717;color:#fff;font:700 14px Cairo;cursor:pointer}
-.lifelines{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:4px auto 20px}
-.life{padding:9px 17px;border:1px solid #aaa;border-radius:50px;background:#151515;color:#fff;font-weight:800}
-.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.answer{padding:13px;border:1px solid #777;border-radius:9px;background:#181818;color:#eee;font:700 15px Cairo}
-.note{margin:18px 0 0;color:#888;font-size:11px}
-@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@media(max-width:560px){body{padding:10px}.brand{margin-bottom:10px}.brand img{width:42px;height:42px}.stage{padding:18px 10px;min-height:340px}.menu{grid-template-columns:1fr;max-width:300px;margin-top:17px;gap:13px}.tile{min-height:112px}.symbol{font-size:31px;margin-bottom:4px}.answers{grid-template-columns:1fr}.rules,.question{padding:15px}.rules p{font-size:12px;line-height:1.9}}
+.primary,.secondary,.life,.answer,.next{border:1px solid #87939c;border-radius:10px;color:#fff;background:linear-gradient(145deg,#303b43,#14191c);font-weight:800}
+.primary,.secondary,.next{padding:10px 25px;margin:14px 6px 0}
+.primary:hover,.secondary:hover,.next:hover,.life:hover,.answer:hover{border-color:#fff;filter:brightness(1.16)}
+.game-layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px;align-items:start;text-align:right}
+.main-game{min-width:0}
+.topline{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.progress{color:#fff;font-weight:900;font-size:15px}
+.prize-now{color:#dce5eb;font-weight:900}
+.lifelines{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:4px 0 17px}
+.life{padding:8px 15px;border-radius:30px;font-size:13px}
+.life.used{opacity:.35;filter:grayscale(1);text-decoration:line-through;cursor:not-allowed}
+.question-box{padding:18px 16px;border:1px solid #9aa6ad;border-radius:12px;background:linear-gradient(145deg,#28343b,#101416);text-align:center;box-shadow:inset 0 1px #ffffff12}
+.question-box small{color:#aebbc3;font-weight:800}
+.question-box h2{color:#fff;font-size:clamp(18px,3vw,25px);line-height:1.7;margin:8px 0 0}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:14px}
+.answer{min-height:58px;padding:10px 13px;text-align:right;font-size:15px}
+.answer span{color:#e4edf2;margin-left:8px}
+.answer.selected{border-color:#dce7ee;background:#40515c}
+.answer.correct{border-color:#54c78b;background:linear-gradient(145deg,#1b6042,#10271d)}
+.answer.wrong{border-color:#e27d7d;background:linear-gradient(145deg,#652a2d,#2c1113)}
+.answer:disabled{cursor:default;opacity:1}
+.feedback{min-height:34px;margin:12px 0 0;text-align:center;font-weight:900;color:#fff}
+.ladder{padding:12px;border:1px solid #687780;border-radius:12px;background:#0a0d0f}
+.ladder h3{text-align:center;color:#fff;margin:0 0 8px;font-size:16px}
+.level{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;margin:2px 0;border-radius:6px;color:#b8c2c8;font-size:12px}
+.level.safe{color:#fff;border:1px solid #73838c;background:#29343a}
+.level.current{color:#fff;background:#40535f;font-weight:900}
+.level.passed{color:#7ed6a6}
+.result{max-width:650px;margin:auto;padding:18px;border:1px solid #89969e;border-radius:13px;background:#0b0e10}
+.result p{line-height:1.9;color:#d6dfe4}
+.result .amount{font-size:clamp(28px,6vw,46px);font-weight:900;color:#fff}
+.dialog{margin:12px auto 0;padding:13px;border:1px solid #85939b;border-radius:10px;background:#101619;color:#fff;line-height:1.9}
+.dialog .bar{height:9px;border-radius:20px;background:#303b42;overflow:hidden;margin:5px 0 10px}
+.dialog .bar i{display:block;height:100%;background:#c6d2da}
+.note{margin:16px 0 0;color:#85919a;font-size:11px}
+@media(max-width:760px){body{padding:10px}.game-layout{grid-template-columns:1fr}.ladder{order:2}.ladder-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}.level{font-size:10px;padding:5px}.menu{gap:12px}.tile{min-height:125px}.symbol{font-size:32px;margin-bottom:5px}}
+@media(max-width:520px){.menu{grid-template-columns:1fr;max-width:300px}.answers{grid-template-columns:1fr}.stage{padding:13px 10px}.question-box{padding:14px 10px}.answer{min-height:51px}.ladder-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <main class="wrap">
-<div class="brand">NWA RESPECT RP</div>
-<h1>تحدّي المليون</h1>
-<div class="rule"></div>
-<section class="stage" aria-label="شاشة تحدّي المليون">
-<div class="menu" id="menu">
+<div class="brand"><img src="./nwa-favicon.webp" alt="NWA"><span>NWA RESPECT RP<small>THE MILLION CHALLENGE</small></span></div>
+<h1>تحدّي المليون</h1><div class="rule"></div>
+<section class="stage">
+<section id="home" class="screen">
+<div class="menu">
 <button class="tile" id="showRules"><span class="symbol">▤</span>شروط المسابقة</button>
 <button class="tile" id="startGame"><span class="symbol">▶</span>ابدأ اللعبة</button>
 </div>
-<section class="rules" id="rules">
-<h2>شروط المسابقة</h2>
-<p class="rule-intro">يرجى قراءة الشروط قبل بدء التحدّي</p>
-<p><b>١.</b> تتكوّن المسابقة من 15 سؤالاً، ولكل سؤال أربعة خيارات وإجابة صحيحة واحدة.</p>
-<p><b>٢.</b> تنتقل إلى السؤال التالي عند اختيار الإجابة الصحيحة، وتتقدّم في سلّم الجوائز.</p>
-<p><b>٣.</b> تتوفر لك ثلاث وسائل مساعدة، ويُسمح باستخدام كل وسيلة مرة واحدة فقط: حذف إجابتين، الاتصال بصديق، ورأي الجمهور.</p>
-<p><b>٤.</b> المرحلتان الآمنتان في المسابقة هما 1,000 و32,000.</p>
-<p><b>٥.</b> عند الإجابة الخاطئة، تنتهي محاولتك وتعود إلى آخر مرحلة آمنة وصلت إليها.</p>
-<p><b>٦.</b> لا يمكن إعادة استخدام وسيلة المساعدة بعد تفعيلها.</p>
-<button class="back" id="backRules">رجوع</button>
+<p class="note">15 سؤالاً • 4 خيارات • الطريق إلى المليون</p>
 </section>
-<section class="question" id="question">
-<div class="lifelines"><span class="life">50 : 50</span><span class="life">اتصال</span><span class="life">الجمهور</span></div>
-<h2>ما الدولة التي يطلق عليها لقب أرض الكنانة؟</h2>
-<div class="answers"><div class="answer">أ - ليبيا</div><div class="answer">ب - مصر</div><div class="answer">ج - الأردن</div><div class="answer">د - السودان</div></div>
-<p class="note">هذه شاشة عرض تجريبية للتصميم؛ نظام الأسئلة والإجابات الفعلي قيد التجهيز.</p>
-<button class="back" id="backMenu">رجوع للقائمة</button>
+<section id="rules" class="screen rules hidden">
+<h2>شروط المسابقة</h2>
+<p><b>١.</b> تتكوّن المسابقة من 15 سؤالاً، ولكل سؤال أربعة خيارات وإجابة صحيحة واحدة.</p>
+<p><b>٢.</b> يجب اختيار إجابة واحدة لكل سؤال. الإجابة الصحيحة تنقلك إلى السؤال التالي وترفع قيمة جائزتك.</p>
+<p><b>٣.</b> لديك ثلاث وسائل مساعدة: حذف إجابتين (50:50)، الاتصال بصديق، ورأي الجمهور. كل وسيلة تُستخدم مرة واحدة فقط طوال المحاولة.</p>
+<p><b>٤.</b> المرحلتان الآمنتان هما السؤال الخامس (1,000) والسؤال العاشر (32,000).</p>
+<p><b>٥.</b> إذا كانت إجابتك خاطئة تنتهي المحاولة، وتحتفظ بآخر مبلغ وصلت إليه في مرحلة آمنة.</p>
+<p><b>٦.</b> لا يمكن إعادة وسيلة المساعدة بعد استخدامها، حتى لو رجعت للقائمة وبدأت محاولة جديدة؟ <b>تُعاد الوسائل عند بدء محاولة جديدة فقط.</b></p>
+<button class="secondary" id="backRules">رجوع</button>
+</section>
+<section id="game" class="screen hidden">
+<div class="game-layout">
+<div class="main-game">
+<div class="topline"><span class="progress" id="progress">السؤال 1 من 15</span><span class="prize-now" id="prizeNow">الجائزة: 100</span></div>
+<div class="lifelines">
+<button class="life" id="fifty">50 : 50</button>
+<button class="life" id="phone">اتصال بصديق</button>
+<button class="life" id="audience">رأي الجمهور</button>
+</div>
+<div class="question-box"><small id="category">معلومات عامة</small><h2 id="questionText"></h2></div>
+<div class="answers" id="answers"></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<div id="nextWrap" class="hidden"><button class="next" id="nextQuestion">السؤال التالي ←</button></div>
+<div id="helper" class="dialog hidden" aria-live="polite"></div>
+</div>
+<aside class="ladder"><h3>سلّم الجوائز</h3><div class="ladder-grid" id="ladder"></div></aside>
+</div>
+</section>
+<section id="result" class="screen result hidden">
+<h2 id="resultTitle">انتهت المسابقة</h2>
+<p id="resultText"></p>
+<div class="amount" id="resultAmount"></div>
+<button class="primary" id="playAgain">العب من جديد</button>
+<button class="secondary" id="homeAgain">العودة للقائمة</button>
 </section>
 </section>
 </main>
 <script>
-const menu=document.getElementById('menu'),rules=document.getElementById('rules'),question=document.getElementById('question');
-function show(which){menu.style.display=which==='menu'?'grid':'none';rules.classList.toggle('show',which==='rules');question.classList.toggle('show',which==='question');}
-document.getElementById('showRules').addEventListener('click',()=>show('rules'));
-document.getElementById('startGame').addEventListener('click',()=>show('question'));
-document.getElementById('backRules').addEventListener('click',()=>show('menu'));
-document.getElementById('backMenu').addEventListener('click',()=>show('menu'));
+const questions=[
+{c:"جغرافيا",q:"ما عاصمة اليابان؟",a:["سيول","طوكيو","بكين","بانكوك"],k:1},
+{c:"علوم",q:"ما الكوكب المعروف بالكوكب الأحمر؟",a:["الزهرة","المشتري","المريخ","عطارد"],k:2},
+{c:"معلومات عامة",q:"كم عدد أضلاع الشكل السداسي؟",a:["خمسة","ستة","سبعة","ثمانية"],k:1},
+{c:"تاريخ",q:"في أي قارة تقع دولة الأرجنتين؟",a:["أفريقيا","أوروبا","آسيا","أمريكا الجنوبية"],k:3},
+{c:"علوم",q:"ما الغاز الذي تمتصه النباتات من الهواء خلال عملية البناء الضوئي؟",a:["الأكسجين","النيتروجين","ثاني أكسيد الكربون","الهيدروجين"],k:2},
+{c:"جغرافيا",q:"أي نهر يمر بمدينة بغداد؟",a:["النيل","دجلة","الأردن","الفرات فقط"],k:1},
+{c:"أدب",q:"من مؤلف رواية «البؤساء»؟",a:["فيكتور هوغو","تشارلز ديكنز","ليو تولستوي","جول فيرن"],k:0},
+{c:"علوم",q:"ما الوحدة الأساسية لقياس شدة التيار الكهربائي؟",a:["الفولت","الأوم","الأمبير","الواط"],k:2},
+{c:"تاريخ",q:"في أي عام انتهت الحرب العالمية الثانية؟",a:["1942","1945","1948","1950"],k:1},
+{c:"فلك",q:"ما أكبر كواكب المجموعة الشمسية؟",a:["زحل","الأرض","نبتون","المشتري"],k:3},
+{c:"جغرافيا",q:"ما المضيق الذي يفصل بين قارتي آسيا وأمريكا الشمالية؟",a:["جبل طارق","بيرينغ","هرمز","ملقا"],k:1},
+{c:"علوم",q:"ما العنصر الكيميائي الذي رمزه Fe؟",a:["الفضة","الفلور","الحديد","الفرانسيوم"],k:2},
+{c:"تاريخ",q:"ما الحضارة القديمة التي اشتهرت باستخدام الكتابة المسمارية في بلاد الرافدين؟",a:["السومرية","الرومانية","الإغريقية","الفينيقية"],k:0},
+{c:"رياضيات",q:"ما مجموع زوايا الشكل الرباعي الداخلية؟",a:["180 درجة","270 درجة","360 درجة","540 درجة"],k:2},
+{c:"علوم",q:"أي طبقة من الغلاف الجوي تحتوي معظم طبقة الأوزون؟",a:["التروبوسفير","الستراتوسفير","الميزوسفير","الإكسوسفير"],k:1}
+];
+const prizes=[100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
+const letters=["أ","ب","ج","د"];
+const screens=["home","rules","game","result"];
+let index=0,locked=false,used={fifty:false,phone:false,audience:false},hiddenAnswers=[],safePrize=0;
+const $=id=>document.getElementById(id);
+function show(name){screens.forEach(s=>$(s).classList.toggle("hidden",s!==name));}
+function renderLadder(){ $("ladder").innerHTML=prizes.map((p,i)=>{let cls="level";if(i===4||i===9)cls+=" safe";if(i<index)cls+=" passed";if(i===index)cls+=" current";return '<div class="'+cls+'"><span>'+(i+1)+'.</span><b>'+p.toLocaleString("en-US")+'</b></div>'}).reverse().join("");}
+function renderQuestion(){
+locked=false;hiddenAnswers=[];$("helper").classList.add("hidden");$("feedback").textContent="";$("nextWrap").classList.add("hidden");
+const q=questions[index];$("progress").textContent="السؤال "+(index+1)+" من 15";$("prizeNow").textContent="الجائزة: "+prizes[index].toLocaleString("en-US");$("category").textContent=q.c;$("questionText").textContent=q.q;
+$("answers").innerHTML=q.a.map((a,i)=>'<button class="answer" data-index="'+i+'"><span>'+letters[i]+' -</span>'+a+'</button>').join("");
+document.querySelectorAll(".answer").forEach(btn=>btn.addEventListener("click",()=>choose(Number(btn.dataset.index))));
+renderLadder();updateLifelines();
+}
+function updateLifelines(){[["fifty","fifty"],["phone","phone"],["audience","audience"]].forEach(([id,key])=>{$(id).classList.toggle("used",used[key]);$(id).disabled=used[key]||locked;});}
+function choose(choice){
+if(locked||hiddenAnswers.includes(choice))return;locked=true;updateLifelines();
+const q=questions[index];const buttons=[...document.querySelectorAll(".answer")];buttons.forEach((b,i)=>{b.disabled=true;if(i===q.k)b.classList.add("correct");if(i===choice&&choice!==q.k)b.classList.add("wrong");});
+if(choice===q.k){$("feedback").textContent="إجابة صحيحة! أحسنت.";if(index===4)safePrize=1000;if(index===9)safePrize=32000;if(index===14){finish(true);return;}$("nextWrap").classList.remove("hidden");}
+else{$("feedback").textContent="إجابة غير صحيحة.";setTimeout(()=>finish(false),1100);}
+}
+function finish(won){show("result");$("resultTitle").textContent=won?"مبروك! ربحت المليون":"انتهت المحاولة";const amount=won?1000000:safePrize;$("resultAmount").textContent=amount.toLocaleString("en-US");$("resultText").textContent=won?"أجبت عن الأسئلة الخمسة عشر بشكل صحيح.":"إجابتك لم تكن صحيحة. جائزتك حسب آخر مرحلة آمنة وصلت إليها.";}
+function start(){index=0;safePrize=0;used={fifty:false,phone:false,audience:false};show("game");renderQuestion();}
+$("showRules").onclick=()=>show("rules");$("startGame").onclick=start;$("backRules").onclick=()=>show("home");
+$("nextQuestion").onclick=()=>{index++;renderQuestion();};
+$("playAgain").onclick=start;$("homeAgain").onclick=()=>show("home");
+$("fifty").onclick=()=>{if(used.fifty||locked)return;used.fifty=true;const wrong=questions[index].a.map((_,i)=>i).filter(i=>i!==questions[index].k);wrong.sort(()=>Math.random()-.5);hiddenAnswers=wrong.slice(0,2);document.querySelectorAll(".answer").forEach((b,i)=>{if(hiddenAnswers.includes(i)){b.disabled=true;b.style.visibility="hidden";}});$("helper").classList.remove("hidden");$("helper").textContent="تم حذف إجابتين خاطئتين. بقيت إجابة صحيحة وإجابة خاطئة.";updateLifelines();};
+$("phone").onclick=()=>{if(used.phone||locked)return;used.phone=true;const q=questions[index];const sure=Math.random()<.78;let guess=sure?q.k:[0,1,2,3].filter(i=>i!==q.k)[Math.floor(Math.random()*3)];$("helper").classList.remove("hidden");$("helper").textContent="صديقك يقول: أعتقد أن الإجابة هي ("+letters[guess]+") "+q.a[guess]+". لست متأكداً تماماً!";updateLifelines();};
+$("audience").onclick=()=>{if(used.audience||locked)return;used.audience=true;const q=questions[index];let vals=[8,8,8,8];vals[q.k]=48;let remaining=52;for(let i=0;i<4;i++){if(i!==q.k){let n=i===3?remaining:Math.floor(Math.random()*(remaining+1));vals[i]=n;remaining-=n;}}const sum=vals.reduce((a,b)=>a+b,0);$("helper").classList.remove("hidden");$("helper").innerHTML="<b>نتيجة تصويت الجمهور:</b>"+vals.map((v,i)=>'<div>'+letters[i]+': '+v+'%</div><div class="bar"><i style="width:'+v+'%"></i></div>').join("");updateLifelines();};
+show("home");
 </script>
 </body>
 </html>
