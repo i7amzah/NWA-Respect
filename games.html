@@ -42,6 +42,10 @@ h1 em{font-style:normal;color:#aeb9c2}
 .games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;padding-bottom:80px}
 .game{position:relative;min-width:0;overflow:hidden;border:1px solid #b9c4cd25;border-radius:15px;background:linear-gradient(145deg,#171d22,#0d1114 78%);box-shadow:0 16px 45px #0005;transition:transform .25s,border-color .25s,box-shadow .25s}
 .game:hover{transform:translateY(-6px);border-color:#c4ced766;box-shadow:0 24px 58px #0009,0 0 28px #b8c4ce0c}
+/* ترتيب الألعاب: اللعبة المرتبطة بالشات أولاً، ثم تحدّي المليون، ثم تحدّي المعلومات. */
+#game-nwa-code{order:-3}
+#game-million{order:-2}
+#game-general{order:-1}
 .art{height:205px;position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#8996a31c,transparent 60%),linear-gradient(145deg,#252e35,#101519 70%)}
 .art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,#111519 100%);pointer-events:none}
 .art svg{width:76%;height:76%;max-width:240px;max-height:165px;position:relative;z-index:1;filter:drop-shadow(0 14px 25px #0009)}
