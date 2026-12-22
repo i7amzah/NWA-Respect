@@ -3,27 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080808">
+<meta name="theme-color" content="#08090b">\n<link rel="icon" href="./nwa-favicon.webp?v=3" type="image/webp" sizes="64x64">
 <title>NWA Million | تحدّي المليون</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--black:#080808;--panel:#151515;--line:#777;--silver:#c8c8c8;--white:#fff}
+:root{color-scheme:dark;--black:#080808;--panel:#151515;--line:#66717a;--silver:#c8c8c8;--white:#fff}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;padding:18px;background:radial-gradient(ellipse at 50% 8%,#383838 0%,#101010 42%,#000 100%);color:var(--silver);font-family:Cairo,Arial,sans-serif;display:grid;place-items:center}
 .wrap{width:min(960px,100%);text-align:center}
-.brand{font:800 12px Arial,sans-serif;letter-spacing:8px;color:#999;margin-bottom:12px}
+.brand{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 15px;color:#d5dce1;font:900 13px Arial,sans-serif;letter-spacing:5px}
+.brand img{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 0 14px #cbd5dd55)}
+.brand span{display:block;text-align:right}
+.brand small{display:block;margin-top:4px;color:#8d989f;font:700 9px Arial,sans-serif;letter-spacing:3px}
+h1{font-size:clamp(34px,7vw,66px);line-height:1.25;color:#eee;margin:0;text-shadow:0 8px 28px #000}
+h1:after{content:"";display:block;width:110px;height:2px;margin:13px auto 0;background:linear-gradient(90deg,transparent,#dce3e8,transparent)}
 h1{font-size:clamp(34px,7vw,66px);line-height:1.25;color:#eee;margin:0;text-shadow:0 8px 28px #000}
 .rule{width:180px;height:2px;margin:18px auto 30px;background:linear-gradient(90deg,transparent,#ddd,transparent)}
-.stage{position:relative;min-height:390px;padding:28px 18px;border:1px solid #777;border-radius:18px;background:linear-gradient(145deg,#202020,#050505 72%);box-shadow:0 28px 90px #000b;overflow:hidden}
+.stage{position:relative;min-height:360px;padding:25px 18px;border:1px solid #68737c;border-radius:18px;background:linear-gradient(145deg,#20272c,#080a0b 72%);box-shadow:0 28px 90px #000b;overflow:hidden}
 .stage:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 7px,#ffffff05 8px,transparent 9px)}
-.menu{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,220px));justify-content:center;gap:22px;margin:35px auto 10px}
-.tile{min-height:190px;border:2px solid #999;border-radius:9px;background:linear-gradient(145deg,#555,#151515 70%);color:#fff;font:900 21px Cairo,Arial;cursor:pointer;box-shadow:8px 10px 0 #050505,0 0 28px #fff1;transition:.2s}
-.tile:hover{transform:translateY(-5px);border-color:#fff;background:linear-gradient(145deg,#777,#222)}
+.menu{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,220px));justify-content:center;gap:22px;margin:27px auto 10px}
+.tile{min-height:175px;border:1px solid #87939c;border-radius:12px;background:linear-gradient(145deg,#333d45,#101416 75%);color:#fff;font:900 21px Cairo,Arial;cursor:pointer;box-shadow:0 14px 35px #0009,inset 0 1px #ffffff20;transition:.18s}
+.tile:hover{transform:translateY(-3px);border-color:#e4ebf0;background:linear-gradient(145deg,#4a555e,#1a2024)}
 .symbol{display:block;font:900 46px Arial,sans-serif;margin-bottom:14px;color:#eee}
-.rules,.question{display:none;position:relative;z-index:2;max-width:720px;margin:15px auto 0;padding:20px;border:1px solid #999;border-radius:13px;background:#080808f2;text-align:right}
-.rules.show,.question.show{display:block;animation:rise .35s ease both}
+.rules,.question{display:none;position:relative;z-index:2;max-width:720px;margin:10px auto 0;padding:20px;border:1px solid #87939c;border-radius:13px;background:#080b0df5;text-align:right}
+.rules.show,.question.show{display:block;animation:rise .16s ease both}
 .rules h2,.question h2{margin:0 0 15px;text-align:center;color:#fff;font-size:23px}
-.rules p{font-size:14px;line-height:2;margin:7px 0;color:#ccc}
+.rules p{font-size:14px;line-height:2;margin:10px 0;padding:9px 12px;color:#d5dce1;border:1px solid #ffffff12;border-radius:8px;background:#ffffff06}
+.rules p b{color:#fff}
+.rules .rule-intro{margin:0 0 13px;padding:0;border:0;background:none;color:#9eaab3;text-align:center}
 .back{display:block;margin:17px auto 0;padding:9px 22px;border:1px solid #888;border-radius:30px;background:#171717;color:#fff;font:700 14px Cairo;cursor:pointer}
 .lifelines{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:4px auto 20px}
 .life{padding:9px 17px;border:1px solid #aaa;border-radius:50px;background:#151515;color:#fff;font-weight:800}
@@ -31,7 +38,7 @@ h1{font-size:clamp(34px,7vw,66px);line-height:1.25;color:#eee;margin:0;text-shad
 .answer{padding:13px;border:1px solid #777;border-radius:9px;background:#181818;color:#eee;font:700 15px Cairo}
 .note{margin:18px 0 0;color:#888;font-size:11px}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@media(max-width:560px){body{padding:10px}.stage{padding:18px 10px;min-height:360px}.menu{grid-template-columns:1fr;max-width:260px;margin-top:22px}.tile{min-height:125px}.symbol{font-size:34px;margin-bottom:5px}.answers{grid-template-columns:1fr}.rules,.question{padding:15px}.rules p{font-size:12px}}
+@media(max-width:560px){body{padding:10px}.brand{margin-bottom:10px}.brand img{width:42px;height:42px}.stage{padding:18px 10px;min-height:340px}.menu{grid-template-columns:1fr;max-width:300px;margin-top:17px;gap:13px}.tile{min-height:112px}.symbol{font-size:31px;margin-bottom:4px}.answers{grid-template-columns:1fr}.rules,.question{padding:15px}.rules p{font-size:12px;line-height:1.9}}
 </style>
 </head>
 <body>
