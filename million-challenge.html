@@ -65,6 +65,24 @@ h1{font-size:clamp(32px,6vw,58px);line-height:1.25;color:#f5f6f7;margin:0;text-s
 .result{max-width:650px;margin:auto;padding:18px;border:1px solid #89969e;border-radius:13px;background:#0b0e10}
 .result p{line-height:1.9;color:#d6dfe4}
 .result .amount{font-size:clamp(28px,6vw,46px);font-weight:900;color:#fff}
+.player-entry{width:min(360px,100%);margin:18px auto 0;padding:12px 15px;border:1px solid #687780;border-radius:10px;background:#0b0e10;color:#fff;font:700 15px Cairo,Arial;text-align:center;outline:none}
+.player-entry:focus{border-color:#dce5eb;box-shadow:0 0 0 2px #ffffff18}
+.cheque{position:relative;max-width:760px;margin:22px auto 8px;padding:clamp(18px,4vw,34px);overflow:hidden;border:3px double #aebbc3;border-radius:13px;color:#172027;background:linear-gradient(135deg,#e4e9ec 0%,#bfc9cf 25%,#f2f4f5 52%,#aebbc3 100%);box-shadow:0 18px 55px #000b,inset 0 0 0 7px #d5dde1}
+.cheque:before{content:"";position:absolute;inset:12px;border:1px solid #52616b66;border-radius:6px;pointer-events:none}
+.cheque:after{content:"NWA • RESPECT";position:absolute;left:-25px;bottom:25px;transform:rotate(-22deg);font:900 14px Arial;letter-spacing:4px;color:#34434d12}
+.cheque-top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #66757e;padding-bottom:12px;position:relative}
+.cheque-brand{font:900 17px Arial;letter-spacing:3px;color:#172027}
+.cheque-brand small{display:block;font:800 9px Arial;letter-spacing:2px;margin-top:5px;color:#46555e}
+.cheque-stamp{border:2px solid #354650;border-radius:50%;width:64px;height:64px;display:grid;place-items:center;font:900 11px Arial;transform:rotate(-12deg);color:#354650}
+.cheque-label{margin:18px 0 5px;text-align:right;font-weight:800;font-size:13px;color:#45545d}
+.cheque-name{padding:8px 4px;border-bottom:1px dashed #52616b;font-size:clamp(18px,3.5vw,25px);font-weight:900;text-align:right;color:#172027}
+.cheque-amount{margin:16px 0 10px;text-align:center;font:900 clamp(34px,8vw,64px) Arial,sans-serif;letter-spacing:1px;color:#111a20;text-shadow:0 1px #fff}
+.cheque-words{text-align:center;font-weight:900;font-size:clamp(13px,2vw,17px);color:#35434b}
+.cheque-bottom{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-top:22px;padding-top:12px;border-top:1px solid #66757e;font-size:11px;font-weight:900;color:#35434b}
+.cheque-sign{font-family:cursive;font-size:20px;border-bottom:1px solid #52616b;padding:0 12px 3px}
+.cheque.hidden{display:none!important}
+@keyframes chequeReveal{0%{opacity:0;transform:translateY(28px) scale(.94)}65%{opacity:1;transform:translateY(-4px) scale(1.015)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.cheque.reveal{animation:chequeReveal .9s cubic-bezier(.2,.8,.2,1) both}
 .dialog{margin:12px auto 0;padding:13px;border:1px solid #85939b;border-radius:10px;background:#101619;color:#fff;line-height:1.9}
 .dialog .bar{height:9px;border-radius:20px;background:#303b42;overflow:hidden;margin:5px 0 10px}
 .dialog .bar i{display:block;height:100%;background:#c6d2da}
@@ -84,7 +102,7 @@ h1{font-size:clamp(32px,6vw,58px);line-height:1.25;color:#f5f6f7;margin:0;text-s
 <button class="tile" id="showRules"><span class="symbol">▤</span>شروط المسابقة</button>
 <button class="tile" id="startGame"><span class="symbol">▶</span>ابدأ اللعبة</button>
 </div>
-<p class="note">بنك أسئلة متنوع • 15 مرحلة • الطريق إلى المليون</p>
+<input id="playerName" class="player-entry" maxlength="32" autocomplete="name" placeholder="اكتب اسمك ليظهر على شيك المليون"><p class="note">بنك أسئلة متنوع • 15 مرحلة • الطريق إلى المليون</p>
 </section>
 <section id="rules" class="screen rules hidden">
 <h2>شروط المسابقة</h2>
@@ -118,6 +136,7 @@ h1{font-size:clamp(32px,6vw,58px);line-height:1.25;color:#f5f6f7;margin:0;text-s
 <h2 id="resultTitle">انتهت المسابقة</h2>
 <p id="resultText"></p>
 <div class="amount" id="resultAmount"></div>
+<div id="millionCheque" class="cheque hidden" aria-label="شيك جائزة المليون"><div class="cheque-top"><div class="cheque-brand">NWA RESPECT<small>OFFICIAL MILLION PRIZE</small></div><div class="cheque-stamp">NWA<br>AWARD</div></div><div class="cheque-label">يُصرف إلى السيد / السيدة</div><div class="cheque-name" id="chequeName">الفائز</div><div class="cheque-amount">1,000,000</div><div class="cheque-words">مليون — جائزة تحدّي المليون</div><div class="cheque-bottom"><span>جائزة مقدّمة من NWA Respect RP</span><span>التوقيع <b class="cheque-sign">NWA</b></span></div></div>
 <button class="primary" id="playAgain">العب من جديد</button>
 <button class="secondary" id="homeAgain">العودة للقائمة</button>
 </section>
@@ -257,7 +276,7 @@ try{localStorage.setItem("nwaMillionSeen",JSON.stringify(updated));}catch(e){}
 const prizes=[100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
 const letters=["أ","ب","ج","د"];
 const screens=["home","rules","game","result"];
-let index=0,locked=false,used={fifty:false,phone:false,audience:false},hiddenAnswers=[],safePrize=0,answerTimer=null;
+let index=0,locked=false,used={fifty:false,phone:false,audience:false},hiddenAnswers=[],safePrize=0,answerTimer=null,playerName="الفائز";
 const $=id=>document.getElementById(id);
 function show(name){screens.forEach(s=>$(s).classList.toggle("hidden",s!==name));}
 function renderLadder(){ $("ladder").innerHTML=prizes.map((p,i)=>{let cls="level";if(i===4||i===9)cls+=" safe";if(i<index)cls+=" passed";if(i===index)cls+=" current";return '<div class="'+cls+'"><span>'+(i+1)+'.</span><b>'+p.toLocaleString("en-US")+'</b></div>'}).reverse().join("");}
@@ -305,8 +324,8 @@ answerTimer=setTimeout(()=>{
  }
 },4200);
 }
-function finish(won){clearRevealTimers();revealingAnswers=false;stopAllSound();playCue(won?"win":"lose");show("result");$("resultTitle").textContent=won?"مبروك! ربحت المليون":"انتهت المحاولة";const amount=won?1000000:safePrize;$("resultAmount").textContent=amount.toLocaleString("en-US");$("resultText").textContent=won?"أجبت عن الأسئلة الخمسة عشر بشكل صحيح.":"إجابتك لم تكن صحيحة. جائزتك حسب آخر مرحلة آمنة وصلت إليها.";}
-async function start(){await ensureAudio();clearRevealTimers();prepareQuestions();index=0;safePrize=0;used={fifty:false,phone:false,audience:false};show("game");playCue("start");startBed();renderQuestion();}
+function finish(won){clearRevealTimers();revealingAnswers=false;stopAllSound();playCue(won?"win":"lose");show("result");$("resultTitle").textContent=won?"مبروك! ربحت المليون":"انتهت المحاولة";const amount=won?1000000:safePrize;$("resultAmount").textContent=amount.toLocaleString("en-US");$("resultText").textContent=won?"أجبت عن الأسئلة الخمسة عشر بشكل صحيح.":"إجابتك لم تكن صحيحة. جائزتك حسب آخر مرحلة آمنة وصلت إليها.";$("millionCheque").classList.toggle("hidden",!won);$("millionCheque").classList.remove("reveal");if(won){$("chequeName").textContent=playerName;requestAnimationFrame(()=>$("millionCheque").classList.add("reveal"));}}
+async function start(){await ensureAudio();playerName=$("playerName").value.trim()||"الفائز";clearRevealTimers();prepareQuestions();index=0;safePrize=0;used={fifty:false,phone:false,audience:false};show("game");playCue("start");startBed();renderQuestion();}
 $("showRules").onclick=()=>{playCue("select");show("rules");};$("startGame").onclick=start;$("backRules").onclick=()=>{playCue("select");show("home");};
 $("nextQuestion").onclick=()=>{playCue("next");index++;renderQuestion();startBed();};
 $("playAgain").onclick=start;$("homeAgain").onclick=()=>{stopBed();playCue("select");show("home");};
