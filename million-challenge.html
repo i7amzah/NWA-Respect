@@ -121,8 +121,8 @@ h1{font-size:clamp(32px,6vw,58px);line-height:1.25;color:#f5f6f7;margin:0;text-s
 </section>
 </main>
 <script>
-/* NWA original sound layer: generated in-browser, no external audio files required. */
-let soundOn=true,audioCtx=null,bedTimer=null,bedIndex=0,activeTones=new Set();
+/* Original NWA sound system */
+let soundOn=true,audioCtx=null,bedTimer=null,bedIndex=0;
 async function ensureAudio(){
  if(!soundOn)return;
  const AudioCtx=window.AudioContext||window.webkitAudioContext;
@@ -133,14 +133,14 @@ async function ensureAudio(){
 function tone(freq,duration=.18,volume=.035,delay=0,type="sine"){
  if(!soundOn||!audioCtx)return;
  const t=audioCtx.currentTime+delay,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
- volume*=.10;
+ volume*=.48;
  osc.type=type;osc.frequency.setValueAtTime(freq,t);
  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),t+.025);
  gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
- osc.connect(gain);gain.connect(audioCtx.destination);activeTones.add(osc);osc.onended=()=>activeTones.delete(osc);osc.start(t);osc.stop(t+duration+.03);
+ osc.connect(gain);gain.connect(audioCtx.destination);osc.start(t);osc.stop(t+duration+.03);
 }
 function playCue(kind){
- if(!soundOn||!audioCtx||!["question","correct","wrong","lifeline","win","lose"].includes(kind))return;
+ if(!soundOn||!audioCtx)return;
  const cues={
   start:[[392,.24,.045,0],[523,.25,.045,.18],[659,.38,.05,.36],[784,.5,.045,.58]],
   question:[[440,.12,.018,0],[554,.16,.02,.12]],
@@ -155,7 +155,6 @@ function playCue(kind){
  (cues[kind]||[]).forEach(([f,d,v,delay])=>tone(f,d,v,delay,"sine"));
 }
 function startBed(){
- return;
  if(!soundOn||!audioCtx||bedTimer)return;
  const notes=[220,261.63,196,246.94,220,293.66,196,261.63];
  bedIndex=0;
@@ -165,14 +164,14 @@ function startBed(){
   tone(root,1.05,.003,0,"triangle");tone(root*1.5,1.05,.0015,.02,"sine");
  },2100);
 }
-function stopBed(){if(bedTimer){clearInterval(bedTimer);bedTimer=null;}}\nfunction stopAllSound(){stopBed();activeTones.forEach(osc=>{try{osc.stop();}catch(e){}});activeTones.clear();}
+function stopBed(){if(bedTimer){clearInterval(bedTimer);bedTimer=null;}}
 function refreshSoundButton(){
  const b=document.getElementById("soundToggle");
  if(b){b.textContent=soundOn?"الصوت: تشغيل":"الصوت: إيقاف";b.setAttribute("aria-pressed",String(soundOn));}
 }
 document.getElementById("soundToggle").addEventListener("click",async()=>{
  soundOn=!soundOn;
- if(soundOn){await ensureAudio();}
+ if(soundOn){await ensureAudio();playCue("select");if(!document.getElementById("game").classList.contains("hidden"))startBed();}
  else stopBed();
  refreshSoundButton();
 });
