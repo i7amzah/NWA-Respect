@@ -47,7 +47,8 @@ h1{font-size:clamp(32px,6vw,58px);line-height:1.25;color:#f5f6f7;margin:0;text-s
 .answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:14px}
 .answer{min-height:58px;padding:10px 13px;text-align:right;font-size:15px}
 .answer span{color:#e4edf2;margin-left:8px}
-.answer.selected{border-color:#dce7ee;background:#40515c}
+.answer.selected{border-color:#e5edf2;background:linear-gradient(145deg,#45535c,#202a30);box-shadow:0 0 0 2px #aab8c0 inset;animation:answerPulse 1.05s ease-in-out infinite alternate}
+@keyframes answerPulse{from{box-shadow:0 0 0 1px #82919a inset}to{box-shadow:0 0 0 3px #dce7ee inset}}
 .answer.correct{border-color:#54c78b;background:linear-gradient(145deg,#1b6042,#10271d)}
 .answer.wrong{border-color:#e27d7d;background:linear-gradient(145deg,#652a2d,#2c1113)}
 .answer:disabled{cursor:default;opacity:1}
@@ -132,6 +133,7 @@ async function ensureAudio(){
 function tone(freq,duration=.18,volume=.035,delay=0,type="sine"){
  if(!soundOn||!audioCtx)return;
  const t=audioCtx.currentTime+delay,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+ volume*=.48;
  osc.type=type;osc.frequency.setValueAtTime(freq,t);
  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),t+.025);
  gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
@@ -159,8 +161,8 @@ function startBed(){
  bedTimer=setInterval(()=>{
   if(!soundOn||!audioCtx)return;
   const root=notes[bedIndex++%notes.length];
-  tone(root,1.05,.008,0,"triangle");tone(root*1.5,1.05,.004,.02,"sine");
- },1250);
+  tone(root,1.05,.003,0,"triangle");tone(root*1.5,1.05,.0015,.02,"sine");
+ },2100);
 }
 function stopBed(){if(bedTimer){clearInterval(bedTimer);bedTimer=null;}}
 function refreshSoundButton(){
@@ -251,11 +253,12 @@ try{localStorage.setItem("nwaMillionSeen",JSON.stringify(updated));}catch(e){}
 const prizes=[100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
 const letters=["أ","ب","ج","د"];
 const screens=["home","rules","game","result"];
-let index=0,locked=false,used={fifty:false,phone:false,audience:false},hiddenAnswers=[],safePrize=0;
+let index=0,locked=false,used={fifty:false,phone:false,audience:false},hiddenAnswers=[],safePrize=0,answerTimer=null;
 const $=id=>document.getElementById(id);
 function show(name){screens.forEach(s=>$(s).classList.toggle("hidden",s!==name));}
 function renderLadder(){ $("ladder").innerHTML=prizes.map((p,i)=>{let cls="level";if(i===4||i===9)cls+=" safe";if(i<index)cls+=" passed";if(i===index)cls+=" current";return '<div class="'+cls+'"><span>'+(i+1)+'.</span><b>'+p.toLocaleString("en-US")+'</b></div>'}).reverse().join("");}
 function renderQuestion(){
+if(answerTimer){clearTimeout(answerTimer);answerTimer=null;}
 locked=false;hiddenAnswers=[];$("helper").classList.add("hidden");$("feedback").textContent="";$("nextWrap").classList.add("hidden");
 const q=questions[index];$("progress").textContent="السؤال "+(index+1)+" من 15";$("prizeNow").textContent="الجائزة: "+prizes[index].toLocaleString("en-US");$("category").textContent=q.c;$("questionText").textContent=q.q;
 $("answers").innerHTML=q.a.map((a,i)=>'<button class="answer" data-index="'+i+'"><span>'+letters[i]+' -</span>'+a+'</button>').join("");
@@ -264,15 +267,34 @@ renderLadder();updateLifelines();
 }
 function updateLifelines(){[["fifty","fifty"],["phone","phone"],["audience","audience"]].forEach(([id,key])=>{$(id).classList.toggle("used",used[key]);$(id).disabled=used[key]||locked;});}
 function choose(choice){
-if(locked||hiddenAnswers.includes(choice))return;locked=true;updateLifelines();
-const q=questions[index];const buttons=[...document.querySelectorAll(".answer")];buttons.forEach((b,i)=>{b.disabled=true;if(i===q.k)b.classList.add("correct");if(i===choice&&choice!==q.k)b.classList.add("wrong");});
-if(choice===q.k){playCue("correct");$("feedback").textContent="إجابة صحيحة! أحسنت.";if(index===4)safePrize=1000;if(index===9)safePrize=32000;if(index===14){finish(true);return;}$("nextWrap").classList.remove("hidden");}
-else{playCue("wrong");$("feedback").textContent="إجابة غير صحيحة.";setTimeout(()=>finish(false),1100);}
+if(locked||hiddenAnswers.includes(choice))return;
+locked=true;stopBed();updateLifelines();
+const q=questions[index];
+const buttons=[...document.querySelectorAll(".answer")];
+buttons.forEach((b,i)=>{b.disabled=true;if(i===choice)b.classList.add("selected");});
+$("feedback").textContent="الإجابة النهائية...";
+playCue("select");
+answerTimer=setTimeout(()=>{
+ answerTimer=null;
+ const selected=buttons[choice];
+ if(choice===q.k){
+  selected.classList.remove("selected");selected.classList.add("correct");
+  playCue("correct");$("feedback").textContent="إجابة صحيحة! أحسنت.";
+  if(index===4)safePrize=1000;if(index===9)safePrize=32000;
+  if(index===14){setTimeout(()=>finish(true),1250);return;}
+  $("nextWrap").classList.remove("hidden");
+ }else{
+  selected.classList.remove("selected");selected.classList.add("wrong");
+  buttons[q.k].classList.add("correct");
+  playCue("wrong");$("feedback").textContent="إجابة غير صحيحة.";
+  setTimeout(()=>finish(false),1500);
+ }
+},3000);
 }
 function finish(won){stopBed();playCue(won?"win":"lose");show("result");$("resultTitle").textContent=won?"مبروك! ربحت المليون":"انتهت المحاولة";const amount=won?1000000:safePrize;$("resultAmount").textContent=amount.toLocaleString("en-US");$("resultText").textContent=won?"أجبت عن الأسئلة الخمسة عشر بشكل صحيح.":"إجابتك لم تكن صحيحة. جائزتك حسب آخر مرحلة آمنة وصلت إليها.";}
 async function start(){await ensureAudio();prepareQuestions();index=0;safePrize=0;used={fifty:false,phone:false,audience:false};show("game");playCue("start");startBed();renderQuestion();}
 $("showRules").onclick=()=>{playCue("select");show("rules");};$("startGame").onclick=start;$("backRules").onclick=()=>{playCue("select");show("home");};
-$("nextQuestion").onclick=()=>{playCue("next");index++;renderQuestion();};
+$("nextQuestion").onclick=()=>{playCue("next");index++;renderQuestion();startBed();};
 $("playAgain").onclick=start;$("homeAgain").onclick=()=>{stopBed();playCue("select");show("home");};
 $("fifty").onclick=()=>{if(used.fifty||locked)return;playCue("lifeline");used.fifty=true;const wrong=questions[index].a.map((_,i)=>i).filter(i=>i!==questions[index].k);wrong.sort(()=>Math.random()-.5);hiddenAnswers=wrong.slice(0,2);document.querySelectorAll(".answer").forEach((b,i)=>{if(hiddenAnswers.includes(i)){b.disabled=true;b.style.visibility="hidden";}});$("helper").classList.remove("hidden");$("helper").textContent="تم حذف إجابتين خاطئتين. بقيت إجابة صحيحة وإجابة خاطئة.";updateLifelines();};
 $("phone").onclick=()=>{if(used.phone||locked)return;playCue("lifeline");used.phone=true;const q=questions[index];const sure=Math.random()<.78;let guess=sure?q.k:[0,1,2,3].filter(i=>i!==q.k)[Math.floor(Math.random()*3)];$("helper").classList.remove("hidden");$("helper").textContent="صديقك يقول: أعتقد أن الإجابة هي ("+letters[guess]+") "+q.a[guess]+". لست متأكداً تماماً!";updateLifelines();};
