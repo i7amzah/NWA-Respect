@@ -47,7 +47,10 @@ h1{font-size:clamp(32px,6vw,58px);line-height:1.25;color:#f5f6f7;margin:0;text-s
 .answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:14px}
 .answer{min-height:58px;padding:10px 13px;text-align:right;font-size:15px}
 .answer span{color:#e4edf2;margin-left:8px}
-.answer.waiting{opacity:0;visibility:hidden;transform:translateY(8px)}\n.answer.reveal{animation:answerReveal .35s ease-out both}\n@keyframes answerReveal{to{opacity:1;transform:translateY(0)}}\n.answer.selected{border-color:#e5edf2;background:linear-gradient(145deg,#45535c,#202a30);box-shadow:0 0 0 2px #aab8c0 inset;animation:answerPulse 1.05s ease-in-out infinite alternate}
+.answer.waiting{opacity:0;visibility:hidden;transform:translateY(8px)}
+.answer.reveal{animation:answerReveal .35s ease-out both}
+@keyframes answerReveal{to{opacity:1;transform:translateY(0)}}
+.answer.selected{border-color:#e5edf2;background:linear-gradient(145deg,#45535c,#202a30);box-shadow:0 0 0 2px #aab8c0 inset;animation:answerPulse 1.05s ease-in-out infinite alternate}
 @keyframes answerPulse{from{box-shadow:0 0 0 1px #82919a inset}to{box-shadow:0 0 0 3px #dce7ee inset}}
 .answer.correct{border-color:#54c78b;background:linear-gradient(145deg,#1b6042,#10271d)}
 .answer.wrong{border-color:#e27d7d;background:linear-gradient(145deg,#652a2d,#2c1113)}
@@ -165,6 +168,7 @@ function startBed(){
  },2100);
 }
 function stopBed(){if(bedTimer){clearInterval(bedTimer);bedTimer=null;}}
+function stopAllSound(){stopBed();}
 function refreshSoundButton(){
  const b=document.getElementById("soundToggle");
  if(b){b.textContent=soundOn?"الصوت: تشغيل":"الصوت: إيقاف";b.setAttribute("aria-pressed",String(soundOn));}
@@ -304,7 +308,7 @@ answerTimer=setTimeout(()=>{
 function finish(won){clearRevealTimers();revealingAnswers=false;stopAllSound();playCue(won?"win":"lose");show("result");$("resultTitle").textContent=won?"مبروك! ربحت المليون":"انتهت المحاولة";const amount=won?1000000:safePrize;$("resultAmount").textContent=amount.toLocaleString("en-US");$("resultText").textContent=won?"أجبت عن الأسئلة الخمسة عشر بشكل صحيح.":"إجابتك لم تكن صحيحة. جائزتك حسب آخر مرحلة آمنة وصلت إليها.";}
 async function start(){await ensureAudio();clearRevealTimers();prepareQuestions();index=0;safePrize=0;used={fifty:false,phone:false,audience:false};show("game");playCue("start");startBed();renderQuestion();}
 $("showRules").onclick=()=>{playCue("select");show("rules");};$("startGame").onclick=start;$("backRules").onclick=()=>{playCue("select");show("home");};
-$("nextQuestion").onclick=()=>{index++;renderQuestion();};
+$("nextQuestion").onclick=()=>{playCue("next");index++;renderQuestion();startBed();};
 $("playAgain").onclick=start;$("homeAgain").onclick=()=>{stopBed();playCue("select");show("home");};
 $("fifty").onclick=()=>{if(used.fifty||locked)return;playCue("lifeline");used.fifty=true;const wrong=questions[index].a.map((_,i)=>i).filter(i=>i!==questions[index].k);wrong.sort(()=>Math.random()-.5);hiddenAnswers=wrong.slice(0,2);document.querySelectorAll(".answer").forEach((b,i)=>{if(hiddenAnswers.includes(i)){b.disabled=true;b.style.visibility="hidden";}});$("helper").classList.remove("hidden");$("helper").textContent="تم حذف إجابتين خاطئتين. بقيت إجابة صحيحة وإجابة خاطئة.";updateLifelines();};
 $("phone").onclick=()=>{if(used.phone||locked)return;playCue("lifeline");used.phone=true;const q=questions[index];const sure=Math.random()<.78;let guess=sure?q.k:[0,1,2,3].filter(i=>i!==q.k)[Math.floor(Math.random()*3)];$("helper").classList.remove("hidden");$("helper").textContent="صديقك يقول: أعتقد أن الإجابة هي ("+letters[guess]+") "+q.a[guess]+". لست متأكداً تماماً!";updateLifelines();};
