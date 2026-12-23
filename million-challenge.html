@@ -136,26 +136,26 @@ async function ensureAudio(){
 function tone(freq,duration=.18,volume=.035,delay=0,type="sine"){
  if(!soundOn||!audioCtx)return;
  const t=audioCtx.currentTime+delay,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
- volume*=.48;
  osc.type=type;osc.frequency.setValueAtTime(freq,t);
- gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),t+.025);
+ gain.gain.setValueAtTime(.0001,t);
+ gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume*.42),t+.018);
  gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
- osc.connect(gain);gain.connect(audioCtx.destination);osc.start(t);osc.stop(t+duration+.03);
+ osc.connect(gain);gain.connect(audioCtx.destination);osc.start(t);osc.stop(t+duration+.035);
 }
 function playCue(kind){
  if(!soundOn||!audioCtx)return;
  const cues={
-  start:[[392,.24,.045,0],[523,.25,.045,.18],[659,.38,.05,.36],[784,.5,.045,.58]],
-  question:[[440,.12,.018,0],[554,.16,.02,.12]],
-  select:[[660,.09,.025,0]],
-  correct:[[523,.16,.035,0],[659,.18,.04,.13],[784,.3,.045,.28]],
-  wrong:[[330,.22,.04,0],[247,.38,.045,.2]],
-  lifeline:[[587,.12,.025,0],[740,.18,.03,.12]],
-  next:[[494,.12,.025,0],[622,.16,.03,.12]],
-  win:[[523,.2,.04,0],[659,.2,.045,.18],[784,.22,.05,.36],[1047,.65,.055,.56]],
-  lose:[[392,.25,.035,0],[311,.3,.035,.22],[220,.55,.04,.48]]
+  start:[[196,.42,.035,0,"triangle"],[392,.28,.032,.08],[523,.3,.035,.28],[659,.38,.04,.5],[784,.55,.045,.76],[1047,.7,.04,1.08]],
+  question:[[196,.48,.025,0,"triangle"],[392,.18,.018,.08],[494,.2,.022,.3],[587,.22,.025,.56],[698,.34,.028,.84],[784,.42,.025,1.16]],
+  select:[[880,.075,.022,0,"triangle"],[1320,.09,.012,.025]],
+  correct:[[523,.2,.032,0],[659,.22,.034,.12],[784,.25,.038,.26],[1047,.48,.04,.43],[1318,.32,.018,.48]],
+  wrong:[[392,.24,.035,0,"triangle"],[311,.32,.034,.18,"triangle"],[247,.48,.04,.42,"triangle"],[185,.65,.026,.7,"sine"]],
+  lifeline:[[587,.12,.022,0],[784,.16,.025,.1],[988,.2,.023,.22],[1175,.32,.018,.36]],
+  next:[[392,.12,.022,0],[494,.14,.025,.1],[587,.2,.028,.22],[784,.25,.024,.38]],
+  win:[[523,.22,.035,0],[659,.22,.04,.16],[784,.26,.042,.32],[1047,.3,.045,.52],[1318,.34,.038,.74],[1568,.75,.032,.98]],
+  lose:[[440,.24,.03,0,"triangle"],[349,.28,.032,.2,"triangle"],[294,.38,.034,.44,"triangle"],[220,.72,.03,.72,"sine"]]
  };
- (cues[kind]||[]).forEach(([f,d,v,delay])=>tone(f,d,v,delay,"sine"));
+ (cues[kind]||[]).forEach(([f,d,v,delay,type])=>tone(f,d,v,delay,type||"sine"));
 }
 function startBed(){
  if(!soundOn||!audioCtx||bedTimer)return;
