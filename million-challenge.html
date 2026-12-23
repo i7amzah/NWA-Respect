@@ -102,7 +102,7 @@ h1{font-size:clamp(32px,6vw,58px);line-height:1.25;color:#f5f6f7;margin:0;text-s
 <button class="tile" id="showRules"><span class="symbol">▤</span>شروط المسابقة</button>
 <button class="tile" id="startGame"><span class="symbol">▶</span>ابدأ اللعبة</button>
 </div>
-<input id="playerName" class="player-entry" maxlength="32" autocomplete="name" placeholder="اكتب اسمك ليظهر على شيك المليون"><p class="note">بنك أسئلة متنوع • 15 مرحلة • الطريق إلى المليون</p>
+<p class="note">بنك أسئلة متنوع • 15 مرحلة • الطريق إلى المليون</p>
 </section>
 <section id="rules" class="screen rules hidden">
 <h2>شروط المسابقة</h2>
@@ -136,7 +136,7 @@ h1{font-size:clamp(32px,6vw,58px);line-height:1.25;color:#f5f6f7;margin:0;text-s
 <h2 id="resultTitle">انتهت المسابقة</h2>
 <p id="resultText"></p>
 <div class="amount" id="resultAmount"></div>
-<div id="millionCheque" class="cheque hidden" aria-label="شيك جائزة المليون"><div class="cheque-top"><div class="cheque-brand">NWA RESPECT<small>OFFICIAL MILLION PRIZE</small></div><div class="cheque-stamp">NWA<br>AWARD</div></div><div class="cheque-label">يُصرف إلى السيد / السيدة</div><div class="cheque-name" id="chequeName">الفائز</div><div class="cheque-amount">1,000,000</div><div class="cheque-words">مليون — جائزة تحدّي المليون</div><div class="cheque-bottom"><span>جائزة مقدّمة من NWA Respect RP</span><span>التوقيع <b class="cheque-sign">NWA</b></span></div></div>
+<div id="millionCheque" class="cheque hidden" aria-label="شيك جائزة المليون"><div class="cheque-top"><div class="cheque-brand">NWA RESPECT<small>OFFICIAL MILLION PRIZE</small></div><div class="cheque-stamp">NWA<br>AWARD</div></div><div class="cheque-label" style="text-align:center;font-size:clamp(17px,3vw,24px);margin-top:22px">مبروك! ربحت المليون معنا</div><div class="cheque-amount">1,000,000</div><div class="cheque-words">مبروك عليك مليون NWA!</div><div class="cheque-bottom"><span>جائزة مقدّمة من NWA Respect RP</span><span>التوقيع <b class="cheque-sign">NWA</b></span></div></div>
 <button class="primary" id="playAgain">العب من جديد</button>
 <button class="secondary" id="homeAgain">العودة للقائمة</button>
 </section>
@@ -276,7 +276,7 @@ try{localStorage.setItem("nwaMillionSeen",JSON.stringify(updated));}catch(e){}
 const prizes=[100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
 const letters=["أ","ب","ج","د"];
 const screens=["home","rules","game","result"];
-let index=0,locked=false,used={fifty:false,phone:false,audience:false},hiddenAnswers=[],safePrize=0,answerTimer=null,playerName="الفائز";
+let index=0,locked=false,used={fifty:false,phone:false,audience:false},hiddenAnswers=[],safePrize=0,answerTimer=null;
 const $=id=>document.getElementById(id);
 function show(name){screens.forEach(s=>$(s).classList.toggle("hidden",s!==name));}
 function renderLadder(){ $("ladder").innerHTML=prizes.map((p,i)=>{let cls="level";if(i===4||i===9)cls+=" safe";if(i<index)cls+=" passed";if(i===index)cls+=" current";return '<div class="'+cls+'"><span>'+(i+1)+'.</span><b>'+p.toLocaleString("en-US")+'</b></div>'}).reverse().join("");}
@@ -324,8 +324,8 @@ answerTimer=setTimeout(()=>{
  }
 },4200);
 }
-function finish(won){clearRevealTimers();revealingAnswers=false;stopAllSound();playCue(won?"win":"lose");show("result");$("resultTitle").textContent=won?"مبروك! ربحت المليون":"انتهت المحاولة";const amount=won?1000000:safePrize;$("resultAmount").textContent=amount.toLocaleString("en-US");$("resultText").textContent=won?"أجبت عن الأسئلة الخمسة عشر بشكل صحيح.":"إجابتك لم تكن صحيحة. جائزتك حسب آخر مرحلة آمنة وصلت إليها.";$("millionCheque").classList.toggle("hidden",!won);$("millionCheque").classList.remove("reveal");if(won){$("chequeName").textContent=playerName;requestAnimationFrame(()=>$("millionCheque").classList.add("reveal"));}}
-async function start(){await ensureAudio();playerName=$("playerName").value.trim()||"الفائز";clearRevealTimers();prepareQuestions();index=0;safePrize=0;used={fifty:false,phone:false,audience:false};show("game");playCue("start");startBed();renderQuestion();}
+function finish(won){clearRevealTimers();revealingAnswers=false;stopAllSound();playCue(won?"win":"lose");show("result");$("resultTitle").textContent=won?"مبروك! ربحت المليون":"انتهت المحاولة";const amount=won?1000000:safePrize;$("resultAmount").textContent=amount.toLocaleString("en-US");$("resultText").textContent=won?"أجبت عن الأسئلة الخمسة عشر بشكل صحيح.":"إجابتك لم تكن صحيحة. جائزتك حسب آخر مرحلة آمنة وصلت إليها.";$("millionCheque").classList.toggle("hidden",!won);$("millionCheque").classList.remove("reveal");if(won){requestAnimationFrame(()=>$("millionCheque").classList.add("reveal"));}}
+async function start(){await ensureAudio();clearRevealTimers();prepareQuestions();index=0;safePrize=0;used={fifty:false,phone:false,audience:false};show("game");playCue("start");startBed();renderQuestion();}
 $("showRules").onclick=()=>{playCue("select");show("rules");};$("startGame").onclick=start;$("backRules").onclick=()=>{playCue("select");show("home");};
 $("nextQuestion").onclick=()=>{playCue("next");index++;renderQuestion();startBed();};
 $("playAgain").onclick=start;$("homeAgain").onclick=()=>{stopBed();playCue("select");show("home");};
