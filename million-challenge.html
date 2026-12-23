@@ -140,7 +140,7 @@ function tone(freq,duration=.18,volume=.035,delay=0,type="sine"){
  osc.connect(gain);gain.connect(audioCtx.destination);osc.start(t);osc.stop(t+duration+.03);
 }
 function playCue(kind){
- if(!soundOn||!audioCtx)return;
+ if(!soundOn||!audioCtx||!["question","correct","wrong","lifeline","win","lose"].includes(kind))return;
  const cues={
   start:[[392,.24,.045,0],[523,.25,.045,.18],[659,.38,.05,.36],[784,.5,.045,.58]],
   question:[[440,.12,.018,0],[554,.16,.02,.12]],
