@@ -73,6 +73,7 @@ h1{font-size:clamp(32px,6vw,58px);line-height:1.25;color:#f5f6f7;margin:0;text-s
 <main class="wrap">
 <div class="brand"><img src="./nwa-favicon.webp" alt="NWA"><span>NWA RESPECT RP<small>THE MILLION CHALLENGE</small></span></div>
 <h1>تحدّي المليون</h1><div class="rule"></div>
+<button class="secondary" id="soundToggle" type="button" aria-pressed="true" style="margin:0 0 14px">الصوت: تشغيل</button>
 <section class="stage">
 <section id="home" class="screen">
 <div class="menu">
@@ -119,6 +120,59 @@ h1{font-size:clamp(32px,6vw,58px);line-height:1.25;color:#f5f6f7;margin:0;text-s
 </section>
 </main>
 <script>
+/* NWA original sound layer: generated in-browser, no external audio files required. */
+let soundOn=true,audioCtx=null,bedTimer=null,bedIndex=0;
+async function ensureAudio(){
+ if(!soundOn)return;
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx)return;
+ if(!audioCtx)audioCtx=new AudioCtx();
+ if(audioCtx.state==="suspended")try{await audioCtx.resume();}catch(e){}
+}
+function tone(freq,duration=.18,volume=.035,delay=0,type="sine"){
+ if(!soundOn||!audioCtx)return;
+ const t=audioCtx.currentTime+delay,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+ osc.type=type;osc.frequency.setValueAtTime(freq,t);
+ gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),t+.025);
+ gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ osc.connect(gain);gain.connect(audioCtx.destination);osc.start(t);osc.stop(t+duration+.03);
+}
+function playCue(kind){
+ if(!soundOn||!audioCtx)return;
+ const cues={
+  start:[[392,.24,.045,0],[523,.25,.045,.18],[659,.38,.05,.36],[784,.5,.045,.58]],
+  question:[[440,.12,.018,0],[554,.16,.02,.12]],
+  select:[[660,.09,.025,0]],
+  correct:[[523,.16,.035,0],[659,.18,.04,.13],[784,.3,.045,.28]],
+  wrong:[[330,.22,.04,0],[247,.38,.045,.2]],
+  lifeline:[[587,.12,.025,0],[740,.18,.03,.12]],
+  next:[[494,.12,.025,0],[622,.16,.03,.12]],
+  win:[[523,.2,.04,0],[659,.2,.045,.18],[784,.22,.05,.36],[1047,.65,.055,.56]],
+  lose:[[392,.25,.035,0],[311,.3,.035,.22],[220,.55,.04,.48]]
+ };
+ (cues[kind]||[]).forEach(([f,d,v,delay])=>tone(f,d,v,delay,"sine"));
+}
+function startBed(){
+ if(!soundOn||!audioCtx||bedTimer)return;
+ const notes=[220,261.63,196,246.94,220,293.66,196,261.63];
+ bedIndex=0;
+ bedTimer=setInterval(()=>{
+  if(!soundOn||!audioCtx)return;
+  const root=notes[bedIndex++%notes.length];
+  tone(root,1.05,.008,0,"triangle");tone(root*1.5,1.05,.004,.02,"sine");
+ },1250);
+}
+function stopBed(){if(bedTimer){clearInterval(bedTimer);bedTimer=null;}}
+function refreshSoundButton(){
+ const b=document.getElementById("soundToggle");
+ if(b){b.textContent=soundOn?"الصوت: تشغيل":"الصوت: إيقاف";b.setAttribute("aria-pressed",String(soundOn));}
+}
+document.getElementById("soundToggle").addEventListener("click",async()=>{
+ soundOn=!soundOn;
+ if(soundOn){await ensureAudio();playCue("select");if(!document.getElementById("game").classList.contains("hidden"))startBed();}
+ else stopBed();
+ refreshSoundButton();
+});
 const questionBank=[
 {c:"جسم الإنسان",q:"ما الجزء المسؤول عن تنقية الدم من الفضلات وتكوين البول؟",a:["الكبد","الكليتان","الرئتان","المعدة"],k:1,d:1},
 {c:"تقنية",q:"ما الاسم الشائع لذاكرة الوصول العشوائي في الحاسوب؟",a:["ROM","RAM","CPU","GPU"],k:1,d:1},
@@ -212,18 +266,18 @@ function updateLifelines(){[["fifty","fifty"],["phone","phone"],["audience","aud
 function choose(choice){
 if(locked||hiddenAnswers.includes(choice))return;locked=true;updateLifelines();
 const q=questions[index];const buttons=[...document.querySelectorAll(".answer")];buttons.forEach((b,i)=>{b.disabled=true;if(i===q.k)b.classList.add("correct");if(i===choice&&choice!==q.k)b.classList.add("wrong");});
-if(choice===q.k){$("feedback").textContent="إجابة صحيحة! أحسنت.";if(index===4)safePrize=1000;if(index===9)safePrize=32000;if(index===14){finish(true);return;}$("nextWrap").classList.remove("hidden");}
-else{$("feedback").textContent="إجابة غير صحيحة.";setTimeout(()=>finish(false),1100);}
+if(choice===q.k){playCue("correct");$("feedback").textContent="إجابة صحيحة! أحسنت.";if(index===4)safePrize=1000;if(index===9)safePrize=32000;if(index===14){finish(true);return;}$("nextWrap").classList.remove("hidden");}
+else{playCue("wrong");$("feedback").textContent="إجابة غير صحيحة.";setTimeout(()=>finish(false),1100);}
 }
-function finish(won){show("result");$("resultTitle").textContent=won?"مبروك! ربحت المليون":"انتهت المحاولة";const amount=won?1000000:safePrize;$("resultAmount").textContent=amount.toLocaleString("en-US");$("resultText").textContent=won?"أجبت عن الأسئلة الخمسة عشر بشكل صحيح.":"إجابتك لم تكن صحيحة. جائزتك حسب آخر مرحلة آمنة وصلت إليها.";}
-function start(){prepareQuestions();index=0;safePrize=0;used={fifty:false,phone:false,audience:false};show("game");renderQuestion();}
-$("showRules").onclick=()=>show("rules");$("startGame").onclick=start;$("backRules").onclick=()=>show("home");
-$("nextQuestion").onclick=()=>{index++;renderQuestion();};
-$("playAgain").onclick=start;$("homeAgain").onclick=()=>show("home");
-$("fifty").onclick=()=>{if(used.fifty||locked)return;used.fifty=true;const wrong=questions[index].a.map((_,i)=>i).filter(i=>i!==questions[index].k);wrong.sort(()=>Math.random()-.5);hiddenAnswers=wrong.slice(0,2);document.querySelectorAll(".answer").forEach((b,i)=>{if(hiddenAnswers.includes(i)){b.disabled=true;b.style.visibility="hidden";}});$("helper").classList.remove("hidden");$("helper").textContent="تم حذف إجابتين خاطئتين. بقيت إجابة صحيحة وإجابة خاطئة.";updateLifelines();};
-$("phone").onclick=()=>{if(used.phone||locked)return;used.phone=true;const q=questions[index];const sure=Math.random()<.78;let guess=sure?q.k:[0,1,2,3].filter(i=>i!==q.k)[Math.floor(Math.random()*3)];$("helper").classList.remove("hidden");$("helper").textContent="صديقك يقول: أعتقد أن الإجابة هي ("+letters[guess]+") "+q.a[guess]+". لست متأكداً تماماً!";updateLifelines();};
-$("audience").onclick=()=>{if(used.audience||locked)return;used.audience=true;const q=questions[index];let vals=[0,0,0,0];vals[q.k]=48;const wrong=[0,1,2,3].filter(i=>i!==q.k);let left=52;wrong.forEach((i,pos)=>{const n=pos===2?left:Math.floor(Math.random()*(left+1));vals[i]=n;left-=n;});$("helper").classList.remove("hidden");$("helper").innerHTML="<b>نتيجة تصويت الجمهور:</b>"+vals.map((v,i)=>'<div>'+letters[i]+': '+v+'%</div><div class="bar"><i style="width:'+v+'%"></i></div>').join("");updateLifelines();};
-show("home");
+function finish(won){stopBed();playCue(won?"win":"lose");show("result");$("resultTitle").textContent=won?"مبروك! ربحت المليون":"انتهت المحاولة";const amount=won?1000000:safePrize;$("resultAmount").textContent=amount.toLocaleString("en-US");$("resultText").textContent=won?"أجبت عن الأسئلة الخمسة عشر بشكل صحيح.":"إجابتك لم تكن صحيحة. جائزتك حسب آخر مرحلة آمنة وصلت إليها.";}
+async function start(){await ensureAudio();prepareQuestions();index=0;safePrize=0;used={fifty:false,phone:false,audience:false};show("game");playCue("start");startBed();renderQuestion();}
+$("showRules").onclick=()=>{playCue("select");show("rules");};$("startGame").onclick=start;$("backRules").onclick=()=>{playCue("select");show("home");};
+$("nextQuestion").onclick=()=>{playCue("next");index++;renderQuestion();};
+$("playAgain").onclick=start;$("homeAgain").onclick=()=>{stopBed();playCue("select");show("home");};
+$("fifty").onclick=()=>{if(used.fifty||locked)return;playCue("lifeline");used.fifty=true;const wrong=questions[index].a.map((_,i)=>i).filter(i=>i!==questions[index].k);wrong.sort(()=>Math.random()-.5);hiddenAnswers=wrong.slice(0,2);document.querySelectorAll(".answer").forEach((b,i)=>{if(hiddenAnswers.includes(i)){b.disabled=true;b.style.visibility="hidden";}});$("helper").classList.remove("hidden");$("helper").textContent="تم حذف إجابتين خاطئتين. بقيت إجابة صحيحة وإجابة خاطئة.";updateLifelines();};
+$("phone").onclick=()=>{if(used.phone||locked)return;playCue("lifeline");used.phone=true;const q=questions[index];const sure=Math.random()<.78;let guess=sure?q.k:[0,1,2,3].filter(i=>i!==q.k)[Math.floor(Math.random()*3)];$("helper").classList.remove("hidden");$("helper").textContent="صديقك يقول: أعتقد أن الإجابة هي ("+letters[guess]+") "+q.a[guess]+". لست متأكداً تماماً!";updateLifelines();};
+$("audience").onclick=()=>{if(used.audience||locked)return;playCue("lifeline");used.audience=true;const q=questions[index];let vals=[0,0,0,0];vals[q.k]=48;const wrong=[0,1,2,3].filter(i=>i!==q.k);let left=52;wrong.forEach((i,pos)=>{const n=pos===2?left:Math.floor(Math.random()*(left+1));vals[i]=n;left-=n;});$("helper").classList.remove("hidden");$("helper").innerHTML="<b>نتيجة تصويت الجمهور:</b>"+vals.map((v,i)=>'<div>'+letters[i]+': '+v+'%</div><div class="bar"><i style="width:'+v+'%"></i></div>').join("");updateLifelines();};
+refreshSoundButton();show("home");
 </script>
 </body>
 </html>
