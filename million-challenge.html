@@ -133,7 +133,7 @@ async function ensureAudio(){
 function tone(freq,duration=.18,volume=.035,delay=0,type="sine"){
  if(!soundOn||!audioCtx)return;
  const t=audioCtx.currentTime+delay,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
- volume*=.22;
+ volume*=.10;
  osc.type=type;osc.frequency.setValueAtTime(freq,t);
  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),t+.025);
  gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
@@ -155,6 +155,7 @@ function playCue(kind){
  (cues[kind]||[]).forEach(([f,d,v,delay])=>tone(f,d,v,delay,"sine"));
 }
 function startBed(){
+ return;
  if(!soundOn||!audioCtx||bedTimer)return;
  const notes=[220,261.63,196,246.94,220,293.66,196,261.63];
  bedIndex=0;
