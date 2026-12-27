@@ -1,9 +1,23 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<link rel="icon" href="./nwa-favicon.webp?v=3" type="image/webp" sizes="64x64">
+<link rel="icon" href="./icon.svg?v=4" type="image/svg+xml" sizes="any">
+<link rel="shortcut icon" href="./icon.svg?v=4" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./nwa-favicon.webp?v=4">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+// Keep admin-only URL variants out of search results while preserving the public homepage.
+(function(){
+  var params = new URLSearchParams(window.location.search);
+  if (params.get('view') === 'admin' || params.get('adminPreview') === '1') {
+    var robots = document.createElement('meta');
+    robots.name = 'robots';
+    robots.content = 'noindex, nofollow, noarchive';
+    document.head.appendChild(robots);
+  }
+})();
+</script>
 <meta name="google-site-verification" content="w-Rqs8lkeFe9NPBR7_EftWAfxC2gB-tHSF42GmtzrTE" />
 <meta name="keywords" content="NWA.RT, NWA RT, NWA Respect, NWA.RP, NWA RP, NWA Roleplay, عصابة NWA, NWA الأردن">
 
