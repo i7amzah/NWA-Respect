@@ -486,7 +486,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!i
 .ml-mq-track.is-ready{animation:mlMqScroll var(--ml-mq-duration,20s) linear infinite!important;animation-play-state:running!important;pointer-events:none;user-select:none}
 @keyframes mlMqScroll{to{transform:translate3d(var(--ml-mq-distance,-400px),0,0)}}
 @media(prefers-reduced-motion:reduce){.ml-mq-track.is-ready{animation:mlMqScroll var(--ml-mq-duration,20s) linear infinite!important}}
-.admin-only-platform-link{display:none!important}body.nwa-admin-preview .admin-only-platform-link{display:block!important}
+
 </style>
 <style id="nwa-community-gallery-style">
 .nwa-community-gallery{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:22px 0}
@@ -783,7 +783,7 @@ html.nwa-admin-route body>*:not(#nwa-admin-route){display:none!important}
   </div>
 </section>
 <section id="achievements"><div class="section-head"><div class="eyebrow">06 / HIGHLIGHTS</div><h2>الإنجازات</h2><p>إنجازات NWA داخل سيرفر Respect RP.</p></div><div class="features"><article class="feature"><b>7</b><h3>فوز على عصابات كاملة</h3><p>حققت NWA حتى الآن 7 انتصارات على عصابات كاملة.</p></article></div></section>
-<section id="discord"><div class="section-head"><div class="eyebrow">07 / COMMUNITY</div><h2>منصات NWA</h2><p>تابع حسابات NWA الرسمية وتواصل معنا عبر منصاتنا.</p></div><div class="features"><article class="feature"><h3>Discord</h3><p>انضم إلى مجتمع NWA على ديسكورد.</p><a class="btn" href="https://discord.gg/VJnWatANP" target="_blank" rel="noopener noreferrer">دخول سيرفر Discord</a></article><article class="feature"><h3>Twitter / X</h3><p>تابع آخر أخبار وإعلانات NWA على X.</p><a class="btn" href="https://x.com/NWA__RT?s=20" target="_blank" rel="noopener noreferrer">زيارة حساب NWA على X</a></article><article class="feature admin-only-platform-link"><h3>لوحة الإدارة</h3><p>الدخول إلى لوحة إدارة موقع NWA.</p><a class="btn" href="https://i7amzah.github.io/NWA-Respect/?view=admin">فتح لوحة الإدارة</a></article></div></section>
+<section id="discord"><div class="section-head"><div class="eyebrow">07 / COMMUNITY</div><h2>منصات NWA</h2><p>تابع حسابات NWA الرسمية وتواصل معنا عبر منصاتنا.</p></div><div class="features"><article class="feature"><h3>Discord</h3><p>انضم إلى مجتمع NWA على ديسكورد.</p><a class="btn" href="https://discord.gg/VJnWatANP" target="_blank" rel="noopener noreferrer">دخول سيرفر Discord</a></article><article class="feature"><h3>Twitter / X</h3><p>تابع آخر أخبار وإعلانات NWA على X.</p><a class="btn" href="https://x.com/NWA__RT?s=20" target="_blank" rel="noopener noreferrer">زيارة حساب NWA على X</a></article></div></section>
 
 
 <section id="suggestions" class="nwa-suggestions" dir="rtl"><div class="section-head"><div class="eyebrow">08 / YOUR IDEAS</div><h2>عندك اقتراح نضيفه للموقع؟</h2><p>اكتب اقتراحك هون، وخلّينا نطوّر الموقع بأفكارك</p></div><form id="nwa-suggestion-form" class="feature" style="max-width:760px;margin:0 auto"><label for="nwa-suggestion-text" style="display:block;margin-bottom:9px;color:#cbd2d8">اقتراحك</label><textarea id="nwa-suggestion-text" maxlength="1000" minlength="3" required placeholder="اكتب اقتراحك هون..." style="width:100%;min-height:130px;resize:vertical;padding:14px;border:1px solid #59636c;border-radius:8px;background:#0b0e10;color:#fff;font:inherit"></textarea><input id="nwa-suggestion-website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px"><button class="btn" id="nwa-suggestion-submit" type="submit" style="margin-top:14px">إرسال الاقتراح</button><p id="nwa-suggestion-status" role="status" aria-live="polite" style="margin-top:12px"></p></form></section>
@@ -1515,8 +1515,8 @@ body[data-nwa-theme="silver"] #nwa-theme-toggle{background:linear-gradient(145de
 #nwa-theme-picker button[data-theme=black]{background:#151719;color:#fff}
 #nwa-theme-picker button[data-theme=silver]{background:#bfc5ca;color:#111}
 #nwa-theme-picker button[aria-pressed=true]{outline:2px solid #8e969e;outline-offset:2px}
-body[data-nwa-theme=black] .nwa-direct-games .btn,body[data-nwa-theme=black] .admin-only-platform-link .btn{background:#151719!important;color:#f4f6f7!important;border-color:#697178!important}
-body[data-nwa-theme=silver] .nwa-direct-games .btn,body[data-nwa-theme=silver] .admin-only-platform-link .btn{background:#c2c8ce!important;color:#090b0d!important;border-color:#68727a!important}
+body[data-nwa-theme=black] .nwa-direct-games .btn{background:#151719!important;color:#f4f6f7!important;border-color:#697178!important}
+body[data-nwa-theme=silver] .nwa-direct-games .btn{background:#c2c8ce!important;color:#090b0d!important;border-color:#68727a!important}
 body[data-nwa-theme=silver] .nwa-direct-games .btn svg{filter:brightness(.25)}
 .hero .logo{position:relative;z-index:2;opacity:1;visibility:visible;object-fit:contain}
 @media(max-width:760px){#nwa-theme-picker{left:8px;top:10px}#nwa-theme-picker button{padding:6px 7px}}
