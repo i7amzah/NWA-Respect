@@ -698,25 +698,28 @@ html.nwa-admin-route body>*:not(#nwa-admin-route){display:none!important}
 .nwa-clip-play{width:48px;height:48px;margin:auto;display:grid;place-items:center;border:1px solid #c2cbd277;border-radius:50%;font-size:20px}
 .nwa-clip-empty{grid-column:1/-1;padding:40px 20px;text-align:center;border:1px dashed #65717b66;border-radius:13px;background:#ffffff04}
 .nwa-clip-empty strong{display:block;font-size:18px;margin-bottom:7px}.nwa-clip-empty p{margin:0;color:#929da6;font-size:12px;line-height:2}
+.nwa-clips-more{display:block;margin:22px auto 0;min-width:150px;padding:11px 24px;border:1px solid #aeb9c177;border-radius:8px;background:linear-gradient(145deg,#252c32,#111619);color:#f2f5f7;font:800 13px Cairo,Arial,sans-serif;cursor:pointer;transition:background .2s,transform .2s}.nwa-clips-more:hover{background:#3a444c;transform:translateY(-2px)}.nwa-clips-more[hidden]{display:none}
 @media(max-width:900px){.nwa-clips-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){#clips{scroll-margin-top:82px}.nwa-clips-toolbar{align-items:stretch;flex-direction:column}.nwa-clips-filters input,.nwa-clips-filters select{width:100%;min-width:0}.nwa-clips-grid{grid-template-columns:1fr;gap:13px}}
 </style>
 <section id="clips"><div class="section-head"><div class="eyebrow">09 / NWA CLIPS</div><h2>كليبات NWA</h2><p>لقطات أعضاء NWA من داخل المدينة، في مكان واحد.</p></div>
 <div class="nwa-clips-toolbar"><p>استكشف الكليبات حسب العضو أو ابحث عن اسم الحساب.</p><div class="nwa-clips-filters"><select id="nwa-clips-member"><option value="">كل الأعضاء</option></select><input id="nwa-clips-search" type="search" placeholder="ابحث عن عضو..." aria-label="ابحث عن عضو"></div></div>
 <div class="nwa-clips-grid" id="nwa-clips-grid" aria-live="polite"><div class="nwa-clip-empty"><strong>قريبًا… كليبات NWA</strong><p>سيتم عرض كليبات الأعضاء هنا تلقائيًا بعد ربط بوت NWA Clips بروم clips في ديسكورد.</p></div></div>
+<button type="button" id="nwa-clips-more" class="nwa-clips-more" hidden>عرض المزيد</button>
 </section>
 <script id="nwa-clips-renderer">
 (function(){
- const root=document.getElementById('nwa-clips-grid'),filter=document.getElementById('nwa-clips-member'),search=document.getElementById('nwa-clips-search');
+ const root=document.getElementById('nwa-clips-grid'),filter=document.getElementById('nwa-clips-member'),search=document.getElementById('nwa-clips-search'),more=document.getElementById('nwa-clips-more');
  if(!root||root.dataset.ready==='1')return;root.dataset.ready='1';
- let clips=[];
+ let clips=[],expanded=false;
  const text=(v)=>String(v??'');
  function render(){
   const member=filter.value.toLowerCase(),term=search.value.trim().toLowerCase();
   const list=clips.filter(c=>(!member||text(c.username).toLowerCase()===member)&&(!term||text(c.username).toLowerCase().includes(term)||text(c.displayName).toLowerCase().includes(term)));
-  if(!list.length){root.innerHTML='<div class="nwa-clip-empty"><strong>ما في كليبات لعرضها</strong><p>جرّب تغيير البحث أو اختيار كل الأعضاء.</p></div>';return;}
+  if(!list.length){root.innerHTML='<div class="nwa-clip-empty"><strong>ما في كليبات لعرضها</strong><p>جرّب تغيير البحث أو اختيار كل الأعضاء.</p></div>';more.hidden=true;return;}
+  const visible=expanded?list:list.slice(0,4);
   root.replaceChildren();
-  list.forEach(c=>{
+  visible.forEach(c=>{
    const card=document.createElement('article');card.className='nwa-clip-card';
    const author=document.createElement('div');author.className='nwa-clip-author';
    if(c.avatar){const img=document.createElement('img');img.className='nwa-clip-avatar';img.src=c.avatar;img.alt='';img.loading='lazy';author.append(img);}
@@ -724,10 +727,12 @@ html.nwa-admin-route body>*:not(#nwa-admin-route){display:none!important}
    const info=document.createElement('div');const name=document.createElement('strong');name.textContent=text(c.displayName||c.username||'عضو NWA');const user=document.createElement('small');user.textContent='@'+text(c.username);info.append(name,user);author.append(info);
    const date=document.createElement('time');date.className='nwa-clip-date';if(c.createdAt){const d=new Date(c.createdAt);if(!Number.isNaN(d.getTime()))date.textContent=d.toLocaleDateString('ar');}author.append(date);
    const media=document.createElement('div');media.className='nwa-clip-media';const url=text(c.url);
-   if(/\.(mp4|webm|ogg)(\?|#|$)/i.test(url)){const video=document.createElement('video');video.controls=true;video.preload='metadata';video.playsInline=true;video.src=url;media.append(video);}
+   if(/\\.(mp4|webm|ogg)(\\?|#|$)/i.test(url)){const video=document.createElement('video');video.controls=true;video.preload='metadata';video.playsInline=true;video.src=url;media.append(video);}
    else{const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';const play=document.createElement('span');play.className='nwa-clip-play';play.textContent='▶';const label=document.createElement('span');label.textContent='مشاهدة الكليب';link.append(play,label);media.append(link);}
    card.append(author,media);root.append(card);
   });
+  more.hidden=list.length<=4;
+  more.textContent=expanded?'عرض أقل':'عرض المزيد ('+list.length+')';
  }
  async function load(){
   try{
@@ -738,7 +743,10 @@ html.nwa-admin-route body>*:not(#nwa-admin-route){display:none!important}
    render();
   }catch(_){/* The gallery remains ready for the Discord bot feed. */}
  }
- filter.addEventListener('change',render);search.addEventListener('input',render);load();
+ more.addEventListener('click',()=>{expanded=!expanded;render();});
+ filter.addEventListener('change',()=>{expanded=false;render();});
+ search.addEventListener('input',()=>{expanded=false;render();});
+ load();
 })();
 </script>
 <section id="gallery"><div class="section-head"><div class="eyebrow">05 / GALLERY</div><h2>معرض الذكريات</h2><p>مجموعة من اللحظات والذكريات التي توثق حضور NWA داخل مدينة Respect RP.</p></div><div class="grid"><article class="photo"><div class="visual">NWA MOMENTS</div><div class="photo-info"><h3>لقطة من المدينة</h3><p>أضف وصف الصورة</p></div></article><article class="photo"><div class="visual" style="background-image:linear-gradient(#0002,#0002),url('./assets/members-meeting.png.png');background-size:cover;background-position:center"></div><div class="photo-info"><h3>اجتماع الأعضاء</h3><p>اجتماع أعضاء NWA</p></div></article><article class="photo"><div class="visual">NWA MOMENTS</div><div class="photo-info"><h3>ذكرى مميزة</h3><p>أضف وصف الصورة</p></div></article></div>
