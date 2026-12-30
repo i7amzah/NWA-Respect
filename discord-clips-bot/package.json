@@ -1,0 +1,16 @@
+{
+  "name": "nwa-clips-discord-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Discord bot that publishes clips from the private NWA clips channel to the NWA website feed.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "discord.js": "^14.19.3"
+  }
+}
