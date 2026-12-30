@@ -1,0 +1,20 @@
+services:
+  - type: worker
+    name: nwa-clips-discord-bot
+    runtime: node
+    rootDir: discord-clips-bot
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: DISCORD_BOT_TOKEN
+        sync: false
+      - key: DISCORD_CHANNEL_ID
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: GITHUB_REPO
+        value: i7amzah/NWA-Respect
+      - key: GITHUB_BRANCH
+        value: main
+      - key: CLIPS_FEED_PATH
+        value: clips.json
