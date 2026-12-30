@@ -84,14 +84,13 @@ function extractUrls(content) {
 }
 
 function makeClip(message, url, index) {
-  const memberName = message.member?.displayName;
-  const displayName = memberName || message.author.globalName || message.author.username;
+  const nameMatch = String(message.content || "").match(/^\\s*الاسم\\s*[:：]\\s*(.+?)\\s*$/im);
+  const displayName = nameMatch?.[1]?.trim();
+  if (!displayName) return null;
   return {
     messageId: message.id,
     clipId: `${message.id}-${index}`,
-    username: message.author.username,
     displayName,
-    avatar: message.author.displayAvatarURL({ extension: "png", size: 128 }),
     url,
     createdAt: message.createdAt.toISOString()
   };
@@ -105,7 +104,7 @@ function clipsFromMessage(message) {
       urls.push(attachment.url);
     }
   }
-  return [...new Set(urls)].map((url, index) => makeClip(message, url, index));
+  return [...new Set(urls)].map((url, index) => makeClip(message, url, index)).filter(Boolean);
 }
 
 async function upsertMessage(message) {
@@ -116,7 +115,7 @@ async function upsertMessage(message) {
   const next = [...incoming, ...withoutThisMessage]
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   await saveFeed(next, sha);
-  console.log(`Published ${incoming.length} clip link(s) from @${message.author.username}`);
+  console.log(`Published ${incoming.length} clip(s) with the submitted display name.`);
 }
 
 async function removeMessage(messageId) {
@@ -134,7 +133,7 @@ async function importRecentMessages(channel) {
   const all = [];
   for (const message of messages.values()) all.push(...clipsFromMessage(message));
   if (!all.length) {
-    console.log("No clip links found in the latest 100 channel messages.");
+    console.log("No valid clips found. Each post needs a line like "الاسم: كاسبر" and a video/link.");
     return;
   }
   const { clips, sha } = await readFeed();
