@@ -693,7 +693,7 @@ html.nwa-admin-route body>*:not(#nwa-admin-route){display:none!important}
 .nwa-clip-author strong{display:block;font-size:13px}.nwa-clip-author small{display:block;color:#929da6;font:600 10px Arial;direction:ltr;text-align:right;margin-top:2px}
 .nwa-clip-date{margin-inline-start:auto;color:#89949d;font-size:10px}
 .nwa-clip-media{aspect-ratio:16/9;background:#050708;display:grid;place-items:center;overflow:hidden}
-.nwa-clip-media video{width:100%;height:100%;object-fit:contain}
+.nwa-clip-media video,.nwa-clip-media iframe{width:100%;height:100%;border:0;object-fit:contain;background:#050708}.nwa-clip-media iframe{display:block}
 .nwa-clip-media a{width:100%;height:100%;display:grid;place-content:center;gap:9px;text-align:center;color:#c2cbd2;background:radial-gradient(ellipse at center,#303a42,#080b0d 72%)}
 .nwa-clip-play{width:48px;height:48px;margin:auto;display:grid;place-items:center;border:1px solid #c2cbd277;border-radius:50%;font-size:20px}
 .nwa-clip-empty{grid-column:1/-1;padding:40px 20px;text-align:center;border:1px dashed #65717b66;border-radius:13px;background:#ffffff04}
@@ -726,7 +726,24 @@ html.nwa-admin-route body>*:not(#nwa-admin-route){display:none!important}
    const date=document.createElement('time');date.className='nwa-clip-date';if(c.createdAt){const d=new Date(c.createdAt);if(!Number.isNaN(d.getTime()))date.textContent=d.toLocaleDateString('ar');}author.append(date);
    const media=document.createElement('div');media.className='nwa-clip-media';const url=text(c.url);
    if(/\.(mp4|webm|ogg)(\?|#|$)/i.test(url)){const video=document.createElement('video');video.controls=true;video.preload='metadata';video.playsInline=true;video.src=url;media.append(video);}
-   else{const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';const play=document.createElement('span');play.className='nwa-clip-play';play.textContent='▶';const label=document.createElement('span');label.textContent='مشاهدة الكليب';link.append(play,label);media.append(link);}
+   else{
+    let embedUrl=url;
+    try{
+     const parsed=new URL(url);
+     const host=parsed.hostname.replace(/^www\./,'').toLowerCase();
+     if(host==='youtu.be'){
+      embedUrl='https://www.youtube-nocookie.com/embed/'+parsed.pathname.slice(1);
+     }else if(host==='youtube.com'||host==='m.youtube.com'){
+      const videoId=parsed.searchParams.get('v')||(parsed.pathname.match(/\/(?:shorts|embed)\/([^/?]+)/)||[])[1];
+      if(videoId)embedUrl='https://www.youtube-nocookie.com/embed/'+videoId;
+     }else if(host==='twitch.tv'&&parsed.pathname.startsWith('/videos/')){
+      embedUrl='https://player.twitch.tv/?video='+parsed.pathname.split('/')[2]+'&parent='+location.hostname;
+     }else if(host==='clips.twitch.tv'){
+      embedUrl='https://clips.twitch.tv/embed?clip='+parsed.pathname.slice(1)+'&parent='+location.hostname;
+     }
+    }catch(_){}
+    const frame=document.createElement('iframe');frame.src=embedUrl;frame.title='كليب NWA';frame.loading='lazy';frame.allow='autoplay; fullscreen; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';media.append(frame);
+   }
    card.append(author,media);root.append(card);
   });
   more.hidden=list.length<=4;
