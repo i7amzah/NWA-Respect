@@ -133,7 +133,7 @@ async function importRecentMessages(channel) {
   const all = [];
   for (const message of messages.values()) all.push(...clipsFromMessage(message));
   if (!all.length) {
-    console.log("No valid clips found. Each post needs a line like "الاسم: كاسبر" and a video/link.");
+    console.log('No valid clips found. Each post needs a line like "الاسم: كاسبر" and a video/link.');
     return;
   }
   const { clips, sha } = await readFeed();
