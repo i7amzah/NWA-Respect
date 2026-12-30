@@ -84,7 +84,7 @@ function extractUrls(content) {
 }
 
 function makeClip(message, url, index) {
-  const nameMatch = String(message.content || "").match(/^\\s*الاسم\\s*[:：]\\s*(.+?)\\s*$/im);
+  const nameMatch = String(message.content || "").match(/^\s*الاسم\s*[:：]\s*(.+?)\s*$/im);
   const displayName = nameMatch?.[1]?.trim();
   if (!displayName) return null;
   return {
