@@ -33,4 +33,4 @@ npm start
 
 Use a Node.js background worker (not a static website host). Set the service root directory to `discord-clips-bot`, build command to `npm install`, start command to `npm start`, and add the environment variables above in the host's secret/environment settings.
 
-On startup the bot checks the latest 100 messages. New clip links and video attachments are then published automatically. Deleted Discord messages are removed from the feed.
+Every clip post must include the poster's chosen name on its own line, followed by or alongside the video attachment/link. Example:\n\n```text\nالاسم: كاسبر\n```\n\nThe bot publishes the clip using only the name typed in the message; it does not publish the Discord username or avatar. Messages without the `الاسم:` line are ignored. On startup the bot checks the latest 100 messages. New clip links and video attachments are then published automatically. Deleted Discord messages are removed from the feed.
