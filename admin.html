@@ -27,7 +27,7 @@
     <button type="button" data-entry-target="aboutEditor">تعديل الموقع</button>
     <button type="button" data-entry-target="fullContentEditor">تحميل صور أرشيف NWA</button>
     <button type="button" data-entry-target="games">إدارة ساحة الألعاب</button>
-    <button type="button" data-entry-target="nwa-clips-admin">إدارة كليبات NWA</button>
+    
     <button type="button" data-entry-target="adminSuggestions">اقتراحات الزوار</button>
     <button type="button" data-entry-target="nwa-gallery-moderation">صور الزوار</button>
     <button id="openAdminDashboard" class="primary" type="button">عرض لوحة الأدمن</button>
@@ -42,7 +42,7 @@
     <button type="button" data-admin-target="aboutEditor">تعديل الموقع</button>
     <button type="button" data-admin-target="fullContentEditor">تحميل صور أرشيف NWA</button>
     <a class="link" href="./games.html?panel=admin#game-admin">إدارة ساحة الألعاب</a>
-    <button type="button" data-admin-target="nwa-clips-admin">إدارة كليبات NWA</button>
+    
     <button type="button" data-admin-target="adminSuggestions">اقتراحات الزوار</button>
     <button type="button" data-admin-target="nwa-gallery-moderation">صور الزوار</button>
   </div>
@@ -66,17 +66,6 @@
   <div class="field"><label for="fullContentJson">بيانات الموقع (JSON)</label><textarea id="fullContentJson" spellcheck="false" style="min-height:420px;direction:ltr;text-align:left;font:13px/1.65 Consolas,monospace"></textarea></div>
   <div class="row"><button id="saveFullContent" type="button">حفظ محتوى الموقع بالكامل</button><button class="secondary" id="formatFullContent" type="button">ترتيب النص</button><button class="secondary" id="reloadFullContent" type="button">استرجاع آخر نسخة محفوظة</button></div>
   <div id="fullContentStatus" class="status">يعرض جميع بيانات الموقع المحفوظة في nwa_content.</div>
-</div>
-
-<div class="panel" id="nwa-clips-admin">
-  <h2>إدارة كليبات NWA</h2>
-  <p class="hint">ارفع الفيديو مباشرة من جهازك واكتب اسم صاحبه. سيظهر الكليب داخل الموقع بدون الحاجة إلى رابط من Discord.</p>
-  <div class="field"><label for="adminClipName">اسم صاحب الكليب</label><input id="adminClipName" type="text" maxlength="80" placeholder="مثال: كاسبر"></div>
-  <div class="field"><label for="adminClipFile">ملف الفيديو</label><input id="adminClipFile" type="file" accept="video/mp4,video/webm,video/ogg"></div>
-  <p class="hint">الصيغ المدعومة: MP4 وWEBM وOGG. الحد الأعلى للملف 50MB.</p>
-  <div class="row"><button id="addAdminClip" type="button">رفع الكليب</button><button class="secondary" id="refreshAdminClips" type="button">تحديث القائمة</button></div>
-  <div id="adminClipsStatus" class="status">الكليبات المحفوظة ستظهر هنا.</div>
-  <div id="adminClipsList" class="grid"></div>
 </div>
 
 <div class="panel" id="nwa-gallery-moderation">
@@ -187,7 +176,7 @@ $('leaders').innerHTML=(d.leaders||[]).map((m,i)=>`<div><div class="field"><labe
 $('leaders').querySelectorAll('[data-leader]').forEach(el=>{const m=d.leaders[+el.dataset.leader]||{};el.value=m[el.dataset.key]||''});
 $('leaderImages').innerHTML=(d.leaders||[]).map((m,i)=>`<div class="field"><label>رابط صورة ${m.name||'القائد '+(i+1)}</label><input data-image="${i}" type="url" value=""></div>`).join('');$('leaderImages').querySelectorAll('[data-image]').forEach(el=>el.value=d.leaders[+el.dataset.image]?.image||'');}
 function collect(){const d={...current,about:$('about').value,historyIntro:$('historyIntro').value,wins:Number($('wins').value)||0,achievementTitle:$('achievementTitle').value,achievementText:$('achievementText').value,heroImage:$('heroImage').value};d.stories=[...$('stories').querySelectorAll('[data-story][data-key="title"]')].map((el,i)=>({tag:$(`[data-story="${i}"][data-key="tag"]`).value,title:el.value,text:$(`[data-story="${i}"][data-key="text"]`).value}));d.leaders=[...$('leaders').querySelectorAll('[data-leader][data-key="name"]')].map((el,i)=>({name:el.value,role:$(`[data-leader="${i}"][data-key="role"]`).value,image:$(`[data-image="${i}"]`)?.value||''}));d.leaders.forEach((m,i)=>m.image=$(`[data-image="${i}"]`)?.value||'');return d;}
-async function load(){status('saveStatus','جارٍ تحميل البيانات...');const {data,error}=await supabase.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;renderForms(data?.content||defaults);$('fullContentJson').value=JSON.stringify(data?.content||defaults,null,2);renderVisualContent();status('fullContentStatus','تم تحميل كامل بيانات الموقع.');marqueePosition={x:Number(data?.content?.marqueePosition?.x)||0,y:Number(data?.content?.marqueePosition?.y)||0};syncMarqueeControls();status('saveStatus','تم تحميل البيانات.');attachMarqueeDrag();renderAdminClips();await loadGallerySubmissions();await loadAdminSuggestions();}
+async function load(){status('saveStatus','جارٍ تحميل البيانات...');const {data,error}=await supabase.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;renderForms(data?.content||defaults);$('fullContentJson').value=JSON.stringify(data?.content||defaults,null,2);renderVisualContent();status('fullContentStatus','تم تحميل كامل بيانات الموقع.');marqueePosition={x:Number(data?.content?.marqueePosition?.x)||0,y:Number(data?.content?.marqueePosition?.y)||0};syncMarqueeControls();status('saveStatus','تم تحميل البيانات.');attachMarqueeDrag();await loadGallerySubmissions();await loadAdminSuggestions();}
 
 
 async function loadAdminSuggestions(){
@@ -275,65 +264,6 @@ async function loadGallerySubmissions(){
     }
   }
 }
-function renderAdminClips(){
- const host=$('adminClipsList'),state=$('adminClipsStatus');if(!host||!state)return;
- const list=Array.isArray(current.clips)?current.clips:[];
- host.replaceChildren();state.textContent='عدد الكليبات: '+list.length;
- list.forEach((clip,index)=>{
-  const card=document.createElement('article');card.className='panel';card.style.cssText='margin:0;padding:14px';
-  const name=document.createElement('strong');name.textContent=clip.displayName||'بدون اسم';card.append(name);
-  const link=document.createElement('a');link.href=clip.url||'#';link.target='_blank';link.rel='noopener noreferrer';link.textContent='فتح الكليب';link.style.cssText='display:block;color:#c5cdd4;margin:8px 0;overflow-wrap:anywhere';card.append(link);
-  if(clip.url){
-   const preview=document.createElement('video');preview.src=clip.url;preview.controls=true;preview.preload='metadata';preview.playsInline=true;preview.style.cssText='display:block;width:100%;max-height:150px;margin:10px 0;background:#050708;border-radius:7px';card.append(preview);
-  }
-  const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='حذف الكليب';
-  remove.addEventListener('click',async()=>{
-   if(!confirm('تأكيد حذف هذا الكليب؟'))return;
-   remove.disabled=true;
-   const next=list.filter((_,i)=>i!==index);
-   const saved=await saveAdminClips(next);
-   if(saved&&clip.storagePath){
-    const {error}=await supabase.storage.from('nwa-clips').remove([clip.storagePath]);
-    if(error)status('adminClipsStatus','تم حذف الكليب من الموقع، لكن تعذر حذف ملف التخزين: '+error.message);
-   }
-   if(!saved)remove.disabled=false;
-  });
-  card.append(remove);host.append(card);
- });
-}
-async function saveAdminClips(next){
- const btn=$('addAdminClip');if(btn)btn.disabled=true;status('adminClipsStatus','جارٍ حفظ الكليبات...');
- try{
-  const content={...current,clips:next};
-  const {error}=await supabase.from('nwa_content').upsert({id:1,content},{onConflict:'id'});
-  if(error)throw error;
-  current=content;renderAdminClips();status('adminClipsStatus','تم حفظ الكليبات بنجاح. حدّث الموقع لرؤيتها.');return true;
- }catch(e){status('adminClipsStatus','تعذر حفظ الكليبات: '+e.message);return false;}
- finally{if(btn)btn.disabled=false;}
-}
-$('addAdminClip')?.addEventListener('click',async()=>{
- const displayName=$('adminClipName').value.trim(),file=$('adminClipFile').files?.[0],btn=$('addAdminClip');
- if(!displayName||!file){status('adminClipsStatus','اكتب اسم العضو واختر ملف الفيديو أولًا.');return;}
- const allowedTypes=['video/mp4','video/webm','video/ogg'];
- if(!allowedTypes.includes(file.type)){status('adminClipsStatus','اختر فيديو بصيغة MP4 أو WEBM أو OGG.');return;}
- if(file.size>50*1024*1024){status('adminClipsStatus','حجم الفيديو أكبر من 50MB. اختر ملفًا أصغر.');return;}
- btn.disabled=true;status('adminClipsStatus','جارٍ رفع الفيديو إلى مساحة تخزين NWA...');
- const extension=({ 'video/mp4':'mp4','video/webm':'webm','video/ogg':'ogv' })[file.type];
- const storagePath='clips/'+crypto.randomUUID()+'.'+extension;
- try{
-  const {error:uploadError}=await supabase.storage.from('nwa-clips').upload(storagePath,file,{contentType:file.type,cacheControl:'3600',upsert:false});
-  if(uploadError)throw uploadError;
-  const {data:publicData}=supabase.storage.from('nwa-clips').getPublicUrl(storagePath);
-  const next=[...(Array.isArray(current.clips)?current.clips:[]),{id:'upload-'+Date.now(),displayName,url:publicData.publicUrl,storagePath,createdAt:new Date().toISOString()}];
-  const saved=await saveAdminClips(next);
-  if(!saved){await supabase.storage.from('nwa-clips').remove([storagePath]);return;}
-  $('adminClipName').value='';$('adminClipFile').value='';
-  status('adminClipsStatus','تم رفع الكليب وحفظه بنجاح. سيظهر داخل الموقع.');
- }catch(e){status('adminClipsStatus','تعذر رفع الفيديو: '+e.message);}
- finally{btn.disabled=false;}
-});
-$('refreshAdminClips')?.addEventListener('click',renderAdminClips);
-
 $('refreshGallerySubmissions')?.addEventListener('click',()=>loadGallerySubmissions());
 $('refreshAdminSuggestions')?.addEventListener('click',loadAdminSuggestions);
 
