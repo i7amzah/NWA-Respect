@@ -722,9 +722,7 @@ html.nwa-admin-route body>*:not(#nwa-admin-route){display:none!important}
   visible.forEach(c=>{
    const card=document.createElement('article');card.className='nwa-clip-card';
    const author=document.createElement('div');author.className='nwa-clip-author';
-   if(c.avatar){const img=document.createElement('img');img.className='nwa-clip-avatar';img.src=c.avatar;img.alt='';img.loading='lazy';author.append(img);}
-   else{const fallback=document.createElement('span');fallback.className='nwa-clip-avatar';fallback.style.display='grid';fallback.style.placeItems='center';fallback.textContent=text(c.displayName||c.username||'N').slice(0,1);author.append(fallback);}
-   const info=document.createElement('div');const name=document.createElement('strong');name.textContent=text(c.displayName||c.username||'عضو NWA');const user=document.createElement('small');user.textContent='@'+text(c.username);info.append(name,user);author.append(info);
+   const info=document.createElement('div');const name=document.createElement('strong');name.textContent=text(c.displayName||'عضو NWA');info.append(name);author.append(info);
    const date=document.createElement('time');date.className='nwa-clip-date';if(c.createdAt){const d=new Date(c.createdAt);if(!Number.isNaN(d.getTime()))date.textContent=d.toLocaleDateString('ar');}author.append(date);
    const media=document.createElement('div');media.className='nwa-clip-media';const url=text(c.url);
    if(/\\.(mp4|webm|ogg)(\\?|#|$)/i.test(url)){const video=document.createElement('video');video.controls=true;video.preload='metadata';video.playsInline=true;video.src=url;media.append(video);}
@@ -738,8 +736,8 @@ html.nwa-admin-route body>*:not(#nwa-admin-route){display:none!important}
   try{
    const response=await fetch('./clips.json?v='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('feed unavailable');
    const data=await response.json();if(!Array.isArray(data))throw new Error('invalid feed');
-   clips=data.filter(c=>c&&c.url&&c.username).sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
-   [...new Set(clips.map(c=>c.username))].sort().forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;filter.append(option);});
+   clips=data.filter(c=>c&&c.url&&c.displayName).sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
+   [...new Set(clips.map(c=>c.displayName))].sort().forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;filter.append(option);});
    render();
   }catch(_){/* The gallery remains ready for the Discord bot feed. */}
  }
