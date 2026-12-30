@@ -704,7 +704,7 @@ html.nwa-admin-route body>*:not(#nwa-admin-route){display:none!important}
 </style>
 <section id="clips"><div class="section-head"><div class="eyebrow">09 / NWA CLIPS</div><h2>كليبات NWA</h2><p>لقطات أعضاء NWA من داخل المدينة، في مكان واحد.</p></div>
 <div class="nwa-clips-toolbar"><p>استكشف الكليبات حسب العضو أو ابحث عن اسم الحساب.</p><div class="nwa-clips-filters"><select id="nwa-clips-member"><option value="">كل الأعضاء</option></select><input id="nwa-clips-search" type="search" placeholder="ابحث عن عضو..." aria-label="ابحث عن عضو"></div></div>
-<div class="nwa-clips-grid" id="nwa-clips-grid" aria-live="polite"><div class="nwa-clip-empty"><strong>قريبًا… كليبات NWA</strong><p>سيتم عرض كليبات الأعضاء هنا تلقائيًا بعد ربط بوت NWA Clips بروم clips في ديسكورد.</p></div></div>
+<div class="nwa-clips-grid" id="nwa-clips-grid" aria-live="polite"><div class="nwa-clip-empty"><strong>كليبات NWA</strong><p>تُضاف الكليبات من لوحة إدارة الموقع.</p></div></div>
 <button type="button" id="nwa-clips-more" class="nwa-clips-more" hidden>عرض المزيد</button>
 </section>
 <script id="nwa-clips-renderer">
@@ -736,7 +736,16 @@ html.nwa-admin-route body>*:not(#nwa-admin-route){display:none!important}
   try{
    const response=await fetch('./clips.json?v='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('feed unavailable');
    const data=await response.json();if(!Array.isArray(data))throw new Error('invalid feed');
-   clips=data.filter(c=>c&&c.url&&c.displayName).sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
+   clips=data.filter(c=>c&&c.url&&c.displayName);
+   window.addEventListener('nwa-content-ready',event=>{
+    const manual=Array.isArray(event.detail)?event.detail:[];
+    const seen=new Set(clips.map(c=>c.id||c.url));
+    manual.filter(c=>c&&c.url&&c.displayName&&!seen.has(c.id||c.url)).forEach(c=>clips.push(c));
+    clips.sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
+    filter.querySelectorAll('option:not([value=""])').forEach(option=>option.remove());
+    [...new Set(clips.map(c=>c.displayName))].sort().forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;filter.append(option);});
+    render();
+   });
    [...new Set(clips.map(c=>c.displayName))].sort().forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;filter.append(option);});
    render();
   }catch(_){/* The gallery remains ready for the Discord bot feed. */}
@@ -952,6 +961,7 @@ if(url && key && !key.includes('PASTE_')) {
   const {data,error}=await db.from('nwa_content').select('content').eq('id',1).maybeSingle();
   if(!error && data?.content) {
     const c=data.content;
+    window.dispatchEvent(new CustomEvent('nwa-content-ready',{detail:Array.isArray(c.clips)?c.clips:[]}));
     const marquee=document.getElementById('nwa-marquee');
     if(marquee){
       const pos=c.marqueePosition||{};
