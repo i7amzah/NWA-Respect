@@ -89,6 +89,12 @@ h1{font-size:clamp(32px,6vw,58px);line-height:1.25;color:#f5f6f7;margin:0;text-s
 .note{margin:16px 0 0;color:#85919a;font-size:11px}
 @media(max-width:760px){body{padding:10px}.game-layout{grid-template-columns:1fr}.ladder{order:2}.ladder-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}.level{font-size:10px;padding:5px}.menu{gap:12px}.tile{min-height:125px}.symbol{font-size:32px;margin-bottom:5px}}
 @media(max-width:520px){.menu{grid-template-columns:1fr;max-width:300px}.answers{grid-template-columns:1fr}.stage{padding:13px 10px}.question-box{padding:14px 10px}.answer{min-height:51px}.ladder-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* NWA full-screen game layout */
+html,body{width:100%;height:100%;min-height:0;overflow:hidden}
+body{height:100dvh;min-height:0;padding:clamp(8px,1.3vw,18px);display:flex;align-items:stretch}
+.wrap{width:100%;max-width:none;height:100%;min-height:0;display:flex;flex-direction:column;justify-content:flex-start}
+.stage{flex:1;min-height:0;overflow:auto;border-radius:12px}
 </style>
 </head>
 <body>
