@@ -258,6 +258,32 @@ body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card .game-r
 body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card #game-room-chairs-design{height:62dvh!important;max-height:62dvh!important}
 body.i7-general-fit #game-room-modal .game-room-card.i7-general-fit-card #game-room-draw-wheel-frame{height:52dvh!important;max-height:52dvh!important}
 }
+
+/* Full-viewport game room: keep the existing visual theme. */
+html:has(#game-room-modal.show),body:has(#game-room-modal.show){overflow:hidden!important}
+#game-room-modal.show{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;padding:0!important;overflow:hidden!important;place-items:stretch!important}
+#game-room-modal.show .game-room-card,
+#game-room-modal.show .game-room-card.fastest-room,
+body.i7-general-fit #game-room-modal.show .game-room-card.i7-general-fit-card{
+ width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;
+ margin:0!important;border-radius:0!important;overflow:hidden!important;
+ display:flex;flex-direction:column;padding:clamp(12px,2vw,28px)!important;
+}
+#game-room-modal.show #game-room-live:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0}
+#game-room-modal.show #game-room-live>.game-room-panel{display:flex;flex-direction:column;flex:1;min-height:0}
+#game-room-modal.show .game-room-live-grid{flex:1;min-height:0;grid-template-columns:minmax(0,1.65fr) minmax(220px,.75fr)!important;align-items:stretch!important}
+#game-room-modal.show .game-room-live-grid>.game-room-panel{min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#game-room-modal.show .game-room-player-list{flex:1;min-height:0!important;max-height:none!important;overflow:auto}
+#game-room-modal.show .game-room-head,#game-room-modal.show .game-room-actions,#game-room-modal.show .game-room-note{flex-shrink:0}
+#game-room-modal.show .game-room-question{min-height:clamp(70px,18dvh,180px)}
+@media(max-width:720px){
+#game-room-modal.show .game-room-live-grid{grid-template-columns:1fr!important;grid-template-rows:minmax(0,1fr) minmax(90px,25%)!important;gap:8px!important}
+#game-room-modal.show .game-room-panel{padding:10px!important}
+#game-room-modal.show .game-room-head{margin-bottom:6px!important}
+#game-room-modal.show .game-room-actions{margin-top:6px!important}
+#game-room-modal.show .game-room-question{padding:8px!important;margin:6px 0!important;font-size:clamp(16px,4vw,24px)!important}
+#game-room-modal.show .game-room-option{min-height:36px!important;padding:6px!important}
+}
 </style>
 </head>
 <body>
