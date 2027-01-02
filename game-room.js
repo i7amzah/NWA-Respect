@@ -517,6 +517,62 @@ function closeModal() {
 document.querySelectorAll('[data-game]').forEach(button => button.addEventListener('click', () => openModal(button.dataset.game)));
 $('game-room-close').addEventListener('click', closeModal);
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+/* Drag the room window from its title bar; keep it within the visible screen. */
+const roomCard = modal.querySelector('.game-room-card');
+const roomHead = modal.querySelector('.game-room-head');
+if (roomCard && roomHead) {
+  let dragPointer = null, dragStartX = 0, dragStartY = 0, dragBaseX = 0, dragBaseY = 0;
+  const setRoomOffset = (x, y) => {
+    const rect = roomCard.getBoundingClientRect();
+    const pad = 8;
+    const minX = pad - (rect.left - (Number.parseFloat(roomCard.dataset.baseLeft) || rect.left));
+    const maxX = window.innerWidth - pad - (rect.right - (Number.parseFloat(roomCard.dataset.baseLeft) || rect.left));
+    const minY = pad - (rect.top - (Number.parseFloat(roomCard.dataset.baseTop) || rect.top));
+    const maxY = window.innerHeight - pad - (rect.bottom - (Number.parseFloat(roomCard.dataset.baseTop) || rect.top));
+    const clampedX = Math.max(Math.min(minX, maxX), Math.min(Math.max(minX, maxX), x));
+    const clampedY = Math.max(Math.min(minY, maxY), Math.min(Math.max(minY, maxY), y));
+    roomCard.style.setProperty('--room-drag-x', clampedX + 'px');
+    roomCard.style.setProperty('--room-drag-y', clampedY + 'px');
+    roomCard.dataset.dragX = String(clampedX);
+    roomCard.dataset.dragY = String(clampedY);
+  };
+  roomHead.addEventListener('pointerdown', event => {
+    if (event.target.closest('button, a, input, select, textarea')) return;
+    dragPointer = event.pointerId;
+    dragStartX = event.clientX; dragStartY = event.clientY;
+    dragBaseX = Number(roomCard.dataset.dragX || 0);
+    dragBaseY = Number(roomCard.dataset.dragY || 0);
+    const rect = roomCard.getBoundingClientRect();
+    roomCard.dataset.baseLeft = String(rect.left - dragBaseX);
+    roomCard.dataset.baseTop = String(rect.top - dragBaseY);
+    roomHead.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  roomHead.addEventListener('pointermove', event => {
+    if (dragPointer !== event.pointerId) return;
+    setRoomOffset(dragBaseX + event.clientX - dragStartX, dragBaseY + event.clientY - dragStartY);
+  });
+  const stopRoomDrag = event => {
+    if (dragPointer !== event.pointerId) return;
+    dragPointer = null;
+    if (roomHead.hasPointerCapture(event.pointerId)) roomHead.releasePointerCapture(event.pointerId);
+  };
+  roomHead.addEventListener('pointerup', stopRoomDrag);
+  roomHead.addEventListener('pointercancel', stopRoomDrag);
+  window.addEventListener('resize', () => {
+    roomCard.style.setProperty('--room-drag-x', '0px');
+    roomCard.style.setProperty('--room-drag-y', '0px');
+    roomCard.dataset.dragX = '0'; roomCard.dataset.dragY = '0';
+  });
+  const resetRoomDrag = () => {
+    roomCard.style.setProperty('--room-drag-x', '0px');
+    roomCard.style.setProperty('--room-drag-y', '0px');
+    roomCard.dataset.dragX = '0'; roomCard.dataset.dragY = '0';
+  };
+  const originalOpenModal = openModal;
+  openModal = function(game) { resetRoomDrag(); originalOpenModal(game); };
+}
+
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('show')) closeModal(); });
 
 function setRoomView(code, host, player) {
