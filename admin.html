@@ -41,6 +41,7 @@
   <div class="row admin-shortcuts">
     <button type="button" data-admin-target="aboutEditor">تعديل الموقع</button>
     <button type="button" data-admin-target="fullContentEditor">تحميل صور أرشيف NWA</button>
+     <button type="button" data-admin-target="gameSizeEditor">أحجام الألعاب</button>
     <a class="link" href="./games.html?panel=admin#game-admin">إدارة ساحة الألعاب</a>
     
     <button type="button" data-admin-target="adminSuggestions">اقتراحات الزوار</button>
@@ -48,6 +49,13 @@
   </div>
 </div>
 <div class="panel"><div class="row" style="justify-content:space-between"><h1>لوحة تحكم NWA</h1><button class="secondary" id="logoutBtn">تسجيل الخروج</button></div><p>عدّل البيانات ثم اضغط حفظ. التغييرات تُحفظ في قاعدة بيانات Supabase وتظهر في الموقع الرئيسي.</p></div>
+<div class="panel" id="gameSizeEditor">
+  <h2>التحكم بأحجام الألعاب</h2>
+  <p class="hint">غيّر مقاسات الألعاب مباشرة من لوحة الأدمن الرئيسية، ثم احفظ. ستُطبّق الإعدادات على ساحة الألعاب للزوار.</p>
+  <div class="grid" id="main-game-size-controls"></div>
+  <div class="row"><button id="saveMainGameSizes" type="button">حفظ أحجام الألعاب</button><button class="secondary" id="resetMainGameSizes" type="button">إرجاع الأحجام الافتراضية</button></div>
+  <div id="mainGameSizesStatus" class="status">جارٍ تحميل المقاسات المحفوظة...</div>
+</div>
 <div class="panel" id="aboutEditor"><h2>من نحن</h2><div class="field"><label>نبذة العصابة</label><textarea id="about"></textarea></div></div>
 <div class="panel" id="storyEditor"><h2>حكاية NWA</h2><div class="field"><label>مقدمة الحكاية</label><textarea id="historyIntro"></textarea></div><div class="grid" id="stories"></div></div>
 <div class="panel" id="leadersEditor"><h2>القيادة</h2><div class="grid" id="leaders"></div></div>
@@ -176,7 +184,27 @@ $('leaders').innerHTML=(d.leaders||[]).map((m,i)=>`<div><div class="field"><labe
 $('leaders').querySelectorAll('[data-leader]').forEach(el=>{const m=d.leaders[+el.dataset.leader]||{};el.value=m[el.dataset.key]||''});
 $('leaderImages').innerHTML=(d.leaders||[]).map((m,i)=>`<div class="field"><label>رابط صورة ${m.name||'القائد '+(i+1)}</label><input data-image="${i}" type="url" value=""></div>`).join('');$('leaderImages').querySelectorAll('[data-image]').forEach(el=>el.value=d.leaders[+el.dataset.image]?.image||'');}
 function collect(){const d={...current,about:$('about').value,historyIntro:$('historyIntro').value,wins:Number($('wins').value)||0,achievementTitle:$('achievementTitle').value,achievementText:$('achievementText').value,heroImage:$('heroImage').value};d.stories=[...$('stories').querySelectorAll('[data-story][data-key="title"]')].map((el,i)=>({tag:$(`[data-story="${i}"][data-key="tag"]`).value,title:el.value,text:$(`[data-story="${i}"][data-key="text"]`).value}));d.leaders=[...$('leaders').querySelectorAll('[data-leader][data-key="name"]')].map((el,i)=>({name:el.value,role:$(`[data-leader="${i}"][data-key="role"]`).value,image:$(`[data-image="${i}"]`)?.value||''}));d.leaders.forEach((m,i)=>m.image=$(`[data-image="${i}"]`)?.value||'');return d;}
-async function load(){status('saveStatus','جارٍ تحميل البيانات...');const {data,error}=await supabase.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;renderForms(data?.content||defaults);$('fullContentJson').value=JSON.stringify(data?.content||defaults,null,2);renderVisualContent();status('fullContentStatus','تم تحميل كامل بيانات الموقع.');marqueePosition={x:Number(data?.content?.marqueePosition?.x)||0,y:Number(data?.content?.marqueePosition?.y)||0};syncMarqueeControls();status('saveStatus','تم تحميل البيانات.');attachMarqueeDrag();await loadGallerySubmissions();await loadAdminSuggestions();}
+const MAIN_GAME_SIZE_DEFAULTS={rouletteWidth:900,rouletteHeight:720,chairsHeight:720,questionScale:100};
+let mainGameSizes={...MAIN_GAME_SIZE_DEFAULTS};
+function drawMainGameSizeControls(){
+ const host=$('main-game-size-controls');if(!host)return;host.replaceChildren();
+ const fields=[
+  ['rouletteWidth','عرض عجلة الروليت',500,1200,10,'px'],
+  ['rouletteHeight','ارتفاع عجلة الروليت',350,1000,10,'px'],
+  ['chairsHeight','ارتفاع لعبة الكراسي',350,1000,10,'px'],
+  ['questionScale','حجم الأسئلة والصور',60,160,1,'%']
+ ];
+ fields.forEach(([key,label,min,max,step,unit])=>{
+  const box=document.createElement('div');box.className='field';
+  const caption=document.createElement('label');caption.textContent=label+' — ';
+  const value=document.createElement('strong');value.textContent=mainGameSizes[key]+unit;caption.append(value);
+  const slider=document.createElement('input');slider.type='range';slider.min=min;slider.max=max;slider.step=step;slider.value=mainGameSizes[key];slider.dataset.mainGameSize=key;
+  slider.addEventListener('input',()=>{mainGameSizes[key]=Number(slider.value);value.textContent=slider.value+unit;});
+  box.append(caption,slider);host.append(box);
+ });
+}
+function readMainGameSizeControls(){document.querySelectorAll('[data-main-game-size]').forEach(el=>mainGameSizes[el.dataset.mainGameSize]=Number(el.value));}
+async function load(){status('saveStatus','جارٍ تحميل البيانات...');const {data,error}=await supabase.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;current=data?.content||defaults;mainGameSizes={...MAIN_GAME_SIZE_DEFAULTS,...(current.gameHub?.sizes||{})};drawMainGameSizeControls();renderForms(current);$('fullContentJson').value=JSON.stringify(data?.content||defaults,null,2);renderVisualContent();status('fullContentStatus','تم تحميل كامل بيانات الموقع.');marqueePosition={x:Number(data?.content?.marqueePosition?.x)||0,y:Number(data?.content?.marqueePosition?.y)||0};syncMarqueeControls();status('saveStatus','تم تحميل البيانات.');attachMarqueeDrag();await loadGallerySubmissions();await loadAdminSuggestions();}
 
 
 async function loadAdminSuggestions(){
@@ -334,6 +362,19 @@ $('loginBtn').onclick=async()=>{
 };
 $('logoutBtn').onclick=async()=>{await supabase.auth.signOut();location.reload()};
 $('saveBtn').onclick=async()=>{const btn=$('saveBtn');btn.disabled=true;status('saveStatus','جارٍ حفظ التغييرات...');const {error}=await supabase.from('nwa_content').upsert({id:1,content:collect()},{onConflict:'id'});btn.disabled=false;status('saveStatus',error?'فشل الحفظ: '+error.message:'تم حفظ التغييرات بنجاح. حدّث الصفحة الرئيسية لرؤية التعديلات.');};
+$('saveMainGameSizes').onclick=async()=>{
+ const btn=$('saveMainGameSizes');btn.disabled=true;readMainGameSizeControls();status('mainGameSizesStatus','جارٍ حفظ أحجام الألعاب...');
+ try{
+  const nextContent={...current,gameHub:{...(current.gameHub||{}),sizes:mainGameSizes}};
+  const {error}=await supabase.from('nwa_content').upsert({id:1,content:nextContent},{onConflict:'id'});
+  if(error)throw error;
+  current=nextContent;
+  $('fullContentJson').value=JSON.stringify(current,null,2);renderVisualContent();
+  status('mainGameSizesStatus','تم حفظ الأحجام بنجاح. حدّث ساحة الألعاب لتظهر المقاسات الجديدة.');
+ }catch(e){status('mainGameSizesStatus','تعذر الحفظ: '+e.message);}
+ finally{btn.disabled=false;}
+};
+$('resetMainGameSizes').onclick=()=>{mainGameSizes={...MAIN_GAME_SIZE_DEFAULTS};drawMainGameSizeControls();status('mainGameSizesStatus','تمت إعادة القيم الافتراضية. اضغط حفظ أحجام الألعاب لتثبيتها.');};
 $('reloadBtn').onclick=()=>load().catch(e=>status('saveStatus','تعذر التحميل: '+e.message));
 
 $('reloadFullContent').onclick=async()=>{const btn=$('reloadFullContent');btn.disabled=true;try{const {data,error}=await supabase.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;const content=data?.content||defaults;current=content;$('fullContentJson').value=JSON.stringify(content,null,2);renderForms(content);renderVisualContent();status('fullContentStatus','تم استرجاع آخر نسخة محفوظة من قاعدة البيانات.');}catch(e){status('fullContentStatus','تعذر الاسترجاع: '+e.message);}finally{btn.disabled=false;}};
