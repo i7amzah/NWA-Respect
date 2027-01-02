@@ -190,21 +190,29 @@ let mainGameSizes={...MAIN_GAME_SIZE_DEFAULTS};
 function drawMainGameSizeControls(){
  const host=$('main-game-size-controls');if(!host)return;host.replaceChildren();
  const fields=[
-  ['rouletteWidth','عرض عجلة الروليت',500,1200,10,'px'],
-  ['rouletteHeight','ارتفاع عجلة الروليت',350,1000,10,'px'],
-  ['chairsHeight','ارتفاع لعبة الكراسي',350,1000,10,'px'],
-  ['questionScale','حجم الأسئلة والصور',60,160,1,'%']
+  ['rouletteWidth','عرض عجلة الروليت',250,1800,10,'px',true],
+  ['rouletteHeight','ارتفاع عجلة الروليت',250,1400,10,'px',true],
+  ['chairsHeight','ارتفاع لعبة الكراسي',350,1200,10,'px',false],
+  ['questionScale','حجم الأسئلة والصور',60,160,1,'%',false]
  ];
- fields.forEach(([key,label,min,max,step,unit])=>{
+ fields.forEach(([key,label,min,max,step,unit,manual])=>{
   const box=document.createElement('div');box.className='field';
   const caption=document.createElement('label');caption.textContent=label+' — ';
   const value=document.createElement('strong');value.textContent=mainGameSizes[key]+unit;caption.append(value);
-  const slider=document.createElement('input');slider.type='range';slider.min=min;slider.max=max;slider.step=step;slider.value=mainGameSizes[key];slider.dataset.mainGameSize=key;
-  slider.addEventListener('input',()=>{mainGameSizes[key]=Number(slider.value);value.textContent=slider.value+unit;});
-  box.append(caption,slider);host.append(box);
+  const slider=document.createElement('input');slider.type='range';slider.min=min;slider.max=max;slider.step=step;slider.value=mainGameSizes[key];slider.dataset.mainGameSizeSlider=key;
+  slider.addEventListener('input',()=>{mainGameSizes[key]=Number(slider.value);if(number)number.value=slider.value;value.textContent=slider.value+unit;});
+  box.append(caption,slider);
+  let number=null;
+  if(manual){
+   number=document.createElement('input');number.type='number';number.min=min;number.max=max;number.step=step;number.value=mainGameSizes[key];number.dataset.mainGameSize=key;number.setAttribute('aria-label',label+' بالبكسل');
+   number.addEventListener('input',()=>{const n=Number(number.value);if(Number.isFinite(n)&&number.value!==''){mainGameSizes[key]=n;slider.value=Math.max(min,Math.min(max,n));value.textContent=n+unit;}});
+   number.style.maxWidth='180px';number.style.marginTop='8px';
+   box.append(number);
+  }
+  host.append(box);
  });
 }
-function readMainGameSizeControls(){document.querySelectorAll('[data-main-game-size]').forEach(el=>mainGameSizes[el.dataset.mainGameSize]=Number(el.value));}
+function readMainGameSizeControls(){document.querySelectorAll('[data-main-game-size]').forEach(el=>{const n=Number(el.value);if(Number.isFinite(n)&&n>0)mainGameSizes[el.dataset.mainGameSize]=n;});}
 async function load(){status('saveStatus','جارٍ تحميل البيانات...');const {data,error}=await supabase.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;current=data?.content||defaults;mainGameSizes={...MAIN_GAME_SIZE_DEFAULTS,...(current.gameHub?.sizes||{})};drawMainGameSizeControls();renderForms(current);$('fullContentJson').value=JSON.stringify(data?.content||defaults,null,2);renderVisualContent();status('fullContentStatus','تم تحميل كامل بيانات الموقع.');marqueePosition={x:Number(data?.content?.marqueePosition?.x)||0,y:Number(data?.content?.marqueePosition?.y)||0};syncMarqueeControls();status('saveStatus','تم تحميل البيانات.');attachMarqueeDrag();await loadGallerySubmissions();await loadAdminSuggestions();}
 
 
