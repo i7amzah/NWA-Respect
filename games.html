@@ -284,6 +284,11 @@ body.i7-general-fit #game-room-modal.show .game-room-card.i7-general-fit-card{
 #game-room-modal.show .game-room-question{padding:8px!important;margin:6px 0!important;font-size:clamp(16px,4vw,24px)!important}
 #game-room-modal.show .game-room-option{min-height:36px!important;padding:6px!important}
 }
+
+/* Wider game entry and host creation dialog */
+#game-room-modal:has(#game-room-choice:not([hidden])) .game-room-card{width:min(1180px,calc(100vw - 32px));}
+#game-room-choice .game-room-field input{width:100%;}
+@media(max-width:620px){#game-room-modal:has(#game-room-choice:not([hidden])) .game-room-card{width:100%;}}
 </style>
 <style id="nwa-full-game-media">
 /* Keep complete quiz images visible, including flags, at every viewport size. */
