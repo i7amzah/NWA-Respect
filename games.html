@@ -808,3 +808,15 @@ html:has(#game-room-modal.show),body:has(#game-room-modal.show){overflow:hidden!
   }
 }
 </style>
+
+<style id="nwa-admin-game-size-final">
+#game-room-modal.show #game-room-draw-wheel-frame{width:min(100%,var(--nwa-roulette-width,900px))!important;height:min(var(--nwa-roulette-height,720px),82dvh)!important}
+#game-room-modal.nwa-draw-active #game-room-draw-wheel-frame{width:min(100%,var(--nwa-roulette-width,900px))!important;height:min(var(--nwa-roulette-height,720px),82dvh)!important}
+#game-room-modal.show #game-room-chairs-design{height:min(var(--nwa-chairs-height,720px),82dvh)!important}
+#game-room-modal.show .game-room-question{font-size:calc(clamp(20px,2.5vw,32px)*var(--nwa-question-scale,1))!important}
+#game-room-modal.show #game-room-flag-display,#game-room-modal.show #game-room-animal-image{max-width:min(90%,calc(760px*var(--nwa-question-scale,1)))!important}
+@media(max-width:760px){
+ #game-room-modal.show #game-room-draw-wheel-frame,#game-room-modal.nwa-draw-active #game-room-draw-wheel-frame{height:min(var(--nwa-roulette-height,720px),72dvh)!important;min-height:420px!important}
+ #game-room-modal.show #game-room-chairs-design{height:min(var(--nwa-chairs-height,720px),70dvh)!important}
+}
+</style>
