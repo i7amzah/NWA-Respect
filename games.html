@@ -289,6 +289,12 @@ body.i7-general-fit #game-room-modal.show .game-room-card.i7-general-fit-card{
 #game-room-modal:has(#game-room-choice:not([hidden])) .game-room-card{width:min(1180px,calc(100vw - 32px));}
 #game-room-choice .game-room-field input{width:100%;}
 @media(max-width:620px){#game-room-modal:has(#game-room-choice:not([hidden])) .game-room-card{width:100%;}}
+
+#game-admin-size-panel{margin:22px 0;padding-top:18px;border-top:1px solid #39434b}
+.game-admin-size-card{padding:14px;border:1px solid #343e46;border-radius:10px;background:#0b1013}
+.game-admin-size-card label{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12px}
+.game-admin-size-card input[type=range]{width:100%;accent-color:#c2cbd2;margin:14px 0 5px}
+.game-admin-size-value{color:#f2f5f7;font-weight:900;font-variant-numeric:tabular-nums}
 </style>
 <style id="nwa-full-game-media">
 /* Keep complete quiz images visible, including flags, at every viewport size. */
@@ -416,7 +422,7 @@ body.i7-general-fit #game-room-modal.show .game-room-card.i7-general-fit-card{
 <section class="game-admin" id="game-admin">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div class="eyebrow">NWA ADMINISTRATION</div><h2>إدارة ساحة الألعاب</h2><p>تحكم بأسماء الألعاب ووصفها وحالتها. التعديلات تنعكس على صفحة الساحة للزوار.</p></div><a class="back" href="./games.html">العودة للساحة</a></div>
 <div class="game-admin-login" id="game-admin-login"><label for="game-admin-email">البريد الإلكتروني للإدارة</label><input id="game-admin-email" type="email" autocomplete="username"><label for="game-admin-password">كلمة المرور</label><input id="game-admin-password" type="password" autocomplete="current-password"><button id="game-admin-login-btn" type="button">تسجيل الدخول</button></div>
-<div id="game-admin-editor" hidden><div class="game-admin-grid" id="game-admin-fields"></div><div class="game-admin-actions"><button id="game-admin-save" type="button">حفظ التعديلات</button><button class="secondary" id="game-admin-reload" type="button">إعادة تحميل</button><button class="secondary" id="game-admin-logout" type="button">تسجيل الخروج</button></div>
+<div id="game-admin-editor" hidden><div class="game-admin-grid" id="game-admin-fields"></div><section class="game-admin-winners" id="game-admin-size-panel"><h3>التحكم السريع بأحجام الألعاب</h3><p>حرّك المؤشر وشاهد الحجم يتغير فوراً في المعاينة، ثم اضغط حفظ الأحجام لتطبيقه على الساحة كلها.</p><div id="game-admin-size-controls" class="game-admin-grid"></div><div class="game-admin-actions"><button type="button" id="game-admin-size-save">حفظ الأحجام</button><button type="button" class="secondary" id="game-admin-size-reset">إرجاع الافتراضي</button></div></section><div class="game-admin-actions"><button id="game-admin-save" type="button">حفظ التعديلات</button><button class="secondary" id="game-admin-reload" type="button">إعادة تحميل</button><button class="secondary" id="game-admin-logout" type="button">تسجيل الخروج</button></div>
 <section class="game-admin-winners"><div class="game-admin-winners-head"><div><h3>إدارة سجل الانتصارات</h3><p>تقدر تحذف لاعب من سجلاته المحفوظة، وراح تنشال انتصاراته ونقاطه من الترتيب.</p></div><button class="secondary" id="game-admin-winners-refresh" type="button">تحديث السجل</button></div><div id="game-admin-winners-list" class="game-admin-winners-list"><p>سجّل الدخول لعرض السجل.</p></div></section>
 </div><div class="game-admin-status" id="game-admin-status" role="status"></div></section>
 <div class="game-room-modal" id="game-room-modal" role="dialog" aria-modal="true" aria-labelledby="game-room-title">
@@ -505,17 +511,47 @@ const defaults=[
 {title:'الأسرع',description:'أول إجابة صحيحة تحصد النقطة، والسؤال التالي يبدأ تلقائياً.',status:'متاحة'},
 {title:'خمن الحيوان من الصورة',description:'شاهد صورة الحيوان واختر اسمه الصحيح من بين الخيارات.',status:'متاحة'}];
 function renderCards(list){document.querySelectorAll('.games .game').forEach((card,i)=>{const x=list[i]||defaults[i];if(!x)return;card.querySelector('h3').textContent=card.id==='game-general'?'NWA Quiz – تحدي المعلومات':x.title;card.querySelector('.game-body p').textContent=x.description;card.querySelector('.pill').textContent=x.status;});}
+const GAME_SIZE_DEFAULTS={rouletteWidth:900,rouletteHeight:720,chairsHeight:720,questionScale:100};
+let gameSizes={...GAME_SIZE_DEFAULTS};
+function applyGameSizes(){
+ const root=document.documentElement;
+ root.style.setProperty('--nwa-roulette-width',gameSizes.rouletteWidth+'px');
+ root.style.setProperty('--nwa-roulette-height',gameSizes.rouletteHeight+'px');
+ root.style.setProperty('--nwa-chairs-height',gameSizes.chairsHeight+'px');
+ root.style.setProperty('--nwa-question-scale',String(gameSizes.questionScale/100));
+}
+function drawSizeControls(){
+ const box=document.getElementById('game-admin-size-controls');if(!box)return;box.replaceChildren();
+ const fields=[
+  ['rouletteWidth','عرض عجلة الروليت',500,1200,50,'px'],
+  ['rouletteHeight','ارتفاع عجلة الروليت',450,900,30,'px'],
+  ['chairsHeight','ارتفاع لعبة الكراسي',400,1000,50,'px'],
+  ['questionScale','حجم الأسئلة والصور',70,140,5,'%']
+ ];
+ fields.forEach(([key,label,min,max,step,unit])=>{
+  const card=document.createElement('div');card.className='game-admin-size-card';
+  const title=document.createElement('label');title.textContent=label;
+  const value=document.createElement('span');value.className='game-admin-size-value';value.textContent=gameSizes[key]+unit;title.append(value);
+  const input=document.createElement('input');input.type='range';input.min=min;input.max=max;input.step=step;input.value=gameSizes[key];input.dataset.size=key;input.setAttribute('aria-label',label);
+  input.addEventListener('input',()=>{gameSizes[key]=Number(input.value);value.textContent=input.value+unit;applyGameSizes();});
+  card.append(title,input);box.append(card);
+ });
+ applyGameSizes();
+}
+function collectGameSizes(){document.querySelectorAll('#game-admin-size-controls [data-size]').forEach(el=>gameSizes[el.dataset.size]=Number(el.value));}
 function draw(){const box=document.getElementById('game-admin-fields');box.replaceChildren();entries.forEach((x,i)=>{const w=document.createElement('div');w.className='game-admin-item';const h=document.createElement('strong');h.textContent='اللعبة '+(i+1);w.append(h);
 for(const [key,label,tag] of [['title','اسم اللعبة','input'],['description','وصف اللعبة','textarea'],['status','الحالة','select']]){const l=document.createElement('label');l.textContent=label;const el=document.createElement(tag);el.dataset.field=key;el.dataset.index=i;if(key==='status'){['متاحة','قريباً'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.append(o)});}el.value=x[key]||'';w.append(l,el);}box.append(w);});}
 function collect(){document.querySelectorAll('#game-admin-fields [data-field]').forEach(el=>entries[+el.dataset.index][el.dataset.field]=el.value.trim());}
-async function load(){const {data,error}=await db.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;content=data?.content||{};const saved=content.gameHub?.games;entries=Array.isArray(saved)&&saved.length===defaults.length?saved.map((x,i)=>({...defaults[i],...x})):defaults.map(x=>({...x}));draw();renderCards(entries);applyGameHistoryVisibility();say('تم تحميل إعدادات ساحة الألعاب.');}
+async function load(){const {data,error}=await db.from('nwa_content').select('content').eq('id',1).maybeSingle();if(error)throw error;content=data?.content||{};gameSizes={...GAME_SIZE_DEFAULTS,...(content.gameHub?.sizes||{})};drawSizeControls();const saved=content.gameHub?.games;entries=Array.isArray(saved)&&saved.length===defaults.length?saved.map((x,i)=>({...defaults[i],...x})):defaults.map(x=>({...x}));draw();renderCards(entries);applyGameHistoryVisibility();say('تم تحميل إعدادات ساحة الألعاب.');}
 const NWA_GAME_ADMIN_USER_IDS=new Set(['355c4ab3-3b7e-4d31-a0a4-5dcea8ef8d2c','6db0bfa9-9602-415f-b0da-4bee548b6976']);
 const isNwaGameAdmin=session=>!!session?.user?.id&&NWA_GAME_ADMIN_USER_IDS.has(session.user.id);
 const showGameAdmin=async()=>{document.getElementById('game-admin-login').hidden=true;document.getElementById('game-admin-editor').hidden=false;document.getElementById('game-admin-toggle-history').hidden=false;try{await load();await loadAdminWinners()}catch(e){document.getElementById('game-admin-editor').hidden=true;document.getElementById('game-admin-login').hidden=false;say('تعذر التحميل: '+e.message)}};
 const showGameAdminLogin=message=>{document.getElementById('game-admin-login').hidden=false;document.getElementById('game-admin-editor').hidden=true;document.getElementById('game-admin-toggle-history').hidden=true;if(message)say(message)};
 if(adminQuery){root.classList.add('open');document.getElementById('intro').classList.add('hide');document.getElementById('channel-gate').classList.remove('show');document.body.style.overflow='auto';if(!db)showGameAdminLogin('إعداد الاتصال بقاعدة البيانات غير مكتمل.');else{const {data,error}=await db.auth.getSession();if(error)showGameAdminLogin('تعذر التحقق من جلسة الدخول.');else if(isNwaGameAdmin(data.session))await showGameAdmin();else showGameAdminLogin(data.session?'هذا الحساب غير مصرح له بإدارة ساحة الألعاب.':'سجّل الدخول بحساب إدارة NWA.');}}
 document.getElementById('game-admin-login-btn').addEventListener('click',async()=>{const b=document.getElementById('game-admin-login-btn');b.disabled=true;say('جارٍ تسجيل الدخول...');try{const {data,error}=await db.auth.signInWithPassword({email:document.getElementById('game-admin-email').value.trim(),password:document.getElementById('game-admin-password').value});if(error)throw error;if(!isNwaGameAdmin(data.session)){await db.auth.signOut();throw new Error('هذا الحساب غير مصرح له بإدارة ساحة الألعاب.')}await showGameAdmin()}catch(e){showGameAdminLogin('تعذر تسجيل الدخول: '+e.message)}finally{b.disabled=false}});
-document.getElementById('game-admin-save').addEventListener('click',async()=>{collect();const b=document.getElementById('game-admin-save');b.disabled=true;say('جارٍ حفظ التعديلات...');try{const {error}=await db.from('nwa_content').upsert({id:1,content:{...content,gameHub:{...(content.gameHub||{}),games:entries}}},{onConflict:'id'});if(error)throw error;content={...content,gameHub:{...(content.gameHub||{}),games:entries}};renderCards(entries);say('تم حفظ إعدادات ساحة الألعاب بنجاح.')}catch(e){say('فشل الحفظ: '+e.message)}finally{b.disabled=false}});
+document.getElementById('game-admin-save').addEventListener('click',async()=>{collect();collectGameSizes();const b=document.getElementById('game-admin-save');b.disabled=true;say('جارٍ حفظ التعديلات...');try{const {error}=await db.from('nwa_content').upsert({id:1,content:{...content,gameHub:{...(content.gameHub||{}),games:entries,sizes:gameSizes}}},{onConflict:'id'});if(error)throw error;content={...content,gameHub:{...(content.gameHub||{}),games:entries}};renderCards(entries);say('تم حفظ إعدادات ساحة الألعاب بنجاح.')}catch(e){say('فشل الحفظ: '+e.message)}finally{b.disabled=false}});
+document.getElementById('game-admin-size-save').addEventListener('click',async()=>{collectGameSizes();const button=document.getElementById('game-admin-size-save');button.disabled=true;say('جارٍ حفظ أحجام الألعاب...');try{const nextContent={...content,gameHub:{...(content.gameHub||{}),sizes:gameSizes}};const {error}=await db.from('nwa_content').upsert({id:1,content:nextContent},{onConflict:'id'});if(error)throw error;content=nextContent;applyGameSizes();say('تم حفظ أحجام الألعاب وتطبيقها على الساحة.');}catch(e){say('تعذر حفظ الأحجام: '+(e.message||'حاول مرة أخرى.'));}finally{button.disabled=false;}});
+document.getElementById('game-admin-size-reset').addEventListener('click',()=>{gameSizes={...GAME_SIZE_DEFAULTS};drawSizeControls();say('رجعت الأحجام الافتراضية. اضغط حفظ الأحجام لتثبيتها.');});
 document.getElementById('game-admin-reload').addEventListener('click',()=>load().catch(e=>say('تعذر التحميل: '+e.message)));document.getElementById('game-admin-logout').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
 document.getElementById('game-admin-toggle-history').addEventListener('click',async()=>{
    const button=document.getElementById('game-admin-toggle-history');
@@ -530,7 +566,7 @@ document.getElementById('game-admin-toggle-history').addEventListener('click',as
    }catch(e){say('تعذر حفظ الإعداد: '+(e.message||'تحقق من صلاحيات الإدارة.'));}
    finally{button.disabled=false;}
  });
-}else if(db){try{const {data}=await db.from('nwa_content').select('content').eq('id',1).maybeSingle();content=data?.content||{};if(content.gameHub?.games)renderCards(content.gameHub.games);applyGameHistoryVisibility();}catch(_){}}
+}else if(db){try{const {data}=await db.from('nwa_content').select('content').eq('id',1).maybeSingle();content=data?.content||{};if(content.gameHub?.games)renderCards(content.gameHub.games);gameSizes={...GAME_SIZE_DEFAULTS,...(content.gameHub?.sizes||{})};applyGameSizes();applyGameHistoryVisibility();}catch(_){}}
 </script>
 <script>
 const intro=document.getElementById('intro');
@@ -700,7 +736,16 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape'){notice.clas
 }
 
 </style>
-
+<style id="nwa-admin-game-size-vars">
+#game-room-modal.show #game-room-draw-wheel-frame{width:min(100%,var(--nwa-roulette-width,900px))!important;height:min(var(--nwa-roulette-height,720px),82dvh)!important}
+#game-room-modal.show #game-room-chairs-design{height:min(var(--nwa-chairs-height,720px),82dvh)!important}
+#game-room-modal.show .game-room-question{font-size:calc(clamp(20px,2.5vw,32px)*var(--nwa-question-scale,1))!important}
+#game-room-modal.show #game-room-flag-display,#game-room-modal.show #game-room-animal-image{max-width:min(90%,calc(760px*var(--nwa-question-scale,1)))!important}
+@media(max-width:760px){
+ #game-room-modal.show #game-room-draw-wheel-frame{height:min(var(--nwa-roulette-height,720px),72dvh)!important;min-height:420px!important}
+ #game-room-modal.show #game-room-chairs-design{height:min(var(--nwa-chairs-height,720px),70dvh)!important}
+}
+</style>
 <style id="nwa-large-play-layout">
 /* Large game-first layout: playable area dominates, players stay in a side rail. */
 html:has(#game-room-modal.show),body:has(#game-room-modal.show){overflow:hidden!important}
