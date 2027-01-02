@@ -750,6 +750,7 @@ function renderRoom(state) {
     }
     lastPlayerListSignature = playerSignature;
   }
+  modal.classList.toggle('nwa-draw-active', state.game_type === 'draw' && ['active','paused'].includes(state.status));
   const elim = ['draw','chairs'].includes(state.game_type);
   $('game-room-quiz-area').hidden = elim || state.status !== 'active';
   $('game-room-elimination-area').hidden = !elim || state.status !== 'active';
