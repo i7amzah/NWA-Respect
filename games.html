@@ -285,6 +285,21 @@ body.i7-general-fit #game-room-modal.show .game-room-card.i7-general-fit-card{
 #game-room-modal.show .game-room-option{min-height:36px!important;padding:6px!important}
 }
 </style>
+<style id="nwa-full-game-media">
+/* Keep complete quiz images visible, including flags, at every viewport size. */
+#game-room-modal.show #game-room-quiz-area{min-height:0;overflow-y:auto;overflow-x:hidden;max-width:100%}
+#game-room-modal.show .game-room-live-grid>.game-room-panel:first-child{overflow-y:auto!important;overflow-x:hidden!important}
+#game-room-modal #game-room-flag-display,
+#game-room-modal #game-room-animal-image{
+  flex-shrink:0!important;box-sizing:border-box!important;
+  width:min(100%,520px)!important;max-width:100%!important;
+  height:auto!important;max-height:min(38dvh,360px)!important;
+  object-fit:contain!important;object-position:center!important;
+  border-radius:0!important;margin:12px auto!important;
+}
+#game-room-modal #game-room-flag-display[hidden],
+#game-room-modal #game-room-animal-image[hidden]{display:none!important}
+</style>
 </head>
 <body>
 <div id="intro" aria-label="مقدمة ساحة ألعاب NWA"><div class="intro-box"><div class="intro-emblem"><img src="./intro-logo.png.jpg" alt="شعار NWA Respect RP"></div><div class="intro-caption">RESPECT ROLEPLAY • GAME HUB</div><div class="intro-bar"></div><div class="intro-status">جارٍ تجهيز ساحة الألعاب</div><div class="intro-hint" dir="rtl"><span>اضغط</span><strong>Space</strong><span>للدخول</span><span>إلى</span><span>ساحة</span><span>الألعاب</span></div></div></div>
@@ -555,5 +570,5 @@ document.querySelectorAll('[data-coming]').forEach(button=>button.addEventListen
 document.getElementById('notice-close').addEventListener('click',()=>notice.classList.remove('show'));
 notice.addEventListener('click',event=>{if(event.target===notice)notice.classList.remove('show');});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){notice.classList.remove('show');}});
-</script><script type="module" src="./game-room.js?v=20261221-question-timer"></script></body>
+</script><script type="module" src="./game-room.js?v=20270102-full-media"></script></body>
 </html>
