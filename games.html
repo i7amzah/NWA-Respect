@@ -421,7 +421,7 @@ body.i7-general-fit #game-room-modal.show .game-room-card.i7-general-fit-card{
 </div><div class="game-admin-status" id="game-admin-status" role="status"></div></section>
 <div class="game-room-modal" id="game-room-modal" role="dialog" aria-modal="true" aria-labelledby="game-room-title">
 <div class="game-room-card">
-  <div class="game-room-head"><div><div class="eyebrow">NWA MULTIPLAYER ARENA</div><h2 id="game-room-title">حلبة التحدي | NWA</h2></div><button class="game-room-close" id="game-room-close" type="button" aria-label="إغلاق">×</button></div>
+  <div class="game-room-head"><div><div class="eyebrow">NWA MULTIPLAYER ARENA</div><h2 id="game-room-title">حلبة التحدي | NWA</h2></div><div class="game-room-head-actions"><button class="game-room-fullscreen" id="game-room-fullscreen" type="button" aria-label="ملء الشاشة">⛶ ملء الشاشة</button><button class="game-room-close" id="game-room-close" type="button" aria-label="إغلاق">×</button></div></div>
   <p class="game-room-muted" id="game-room-description">أنشئ الجولة، وسيتم تسجيل المتابعين تلقائياً عند كتابة دخول في شات KICK.</p>
   <section id="game-room-choice">
     <div class="game-room-field"><label for="game-room-host-title">اسم الجولة</label><input id="game-room-host-title" maxlength="60" value="جولة NWA"></div>
@@ -679,6 +679,24 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape'){notice.clas
     height: min(720px,78dvh)!important;
     min-height:500px!important;
   }
+}
+
+
+/* Full-screen NWA game room layout */
+.game-room-modal.show{padding:0!important;place-items:stretch!important;overflow:hidden!important;background:#05080b!important}
+.game-room-card{width:100%!important;height:100%!important;max-height:none!important;min-height:100dvh!important;overflow:auto!important;border:0!important;border-radius:0!important;padding:clamp(12px,2vw,26px)!important;overscroll-behavior:contain}
+.game-room-head-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.game-room-fullscreen{min-height:38px;padding:7px 12px;border:1px solid #778590;border-radius:8px;background:#202930;color:#e7edf1;font:800 11px Cairo,Arial;cursor:pointer}
+.game-room-fullscreen:hover{background:#303b44;border-color:#c2cbd2}
+.game-room-close{flex-shrink:0}
+#game-room-modal:fullscreen{width:100vw;height:100vh;inset:0;padding:0!important;background:#05080b!important}
+#game-room-modal:fullscreen .game-room-card{width:100vw!important;height:100vh!important;min-height:100vh!important;max-height:none!important;border-radius:0!important}
+#game-room-modal:fullscreen .game-room-live-grid{min-height:0}
+@media(max-width:720px){
+ .game-room-card{padding:10px!important}
+ .game-room-head h2{font-size:19px}
+ .game-room-fullscreen{font-size:10px;padding:6px 8px}
+ .game-room-live-grid{grid-template-columns:minmax(0,1fr)!important}
 }
 
 </style>
