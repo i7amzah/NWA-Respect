@@ -305,65 +305,62 @@ body.i7-general-fit #game-room-modal.show .game-room-card.i7-general-fit-card{
 #game-room-modal #game-room-flag-display[hidden],
 #game-room-modal #game-room-animal-image[hidden]{display:none!important}
 
-/* Compact room layout: restore the original centered card and scale it down to fit. */
+/* Room window: draggable, responsive, and never clip its contents. */
 #game-room-modal.show{
   position:fixed!important;inset:0!important;padding:12px!important;
-  display:grid!important;place-items:center!important;overflow:hidden!important;
+  display:grid!important;place-items:center!important;overflow:auto!important;
+  overscroll-behavior:contain!important;
 }
 #game-room-modal.show .game-room-card{
-  box-sizing:border-box!important;width:min(760px,calc(100vw - 28px))!important;
-  max-height:86vh!important;height:auto!important;min-height:0!important;
-  padding:16px!important;margin:auto!important;overflow:hidden!important;
+  box-sizing:border-box!important;position:relative!important;
+  width:min(1080px,calc(100vw - 24px))!important;
+  max-height:calc(100dvh - 24px)!important;height:auto!important;min-height:0!important;
+  padding:18px!important;margin:auto!important;overflow:auto!important;
+  overscroll-behavior:contain!important;touch-action:pan-y!important;
+  transform:translate(var(--room-drag-x,0px),var(--room-drag-y,0px));
 }
-#game-room-modal.show .game-room-head{margin-bottom:8px!important}
-#game-room-modal.show .game-room-head h2{font-size:19px!important}
-#game-room-modal.show .game-room-muted{font-size:11px!important;line-height:1.55!important;margin:5px 0 8px!important}
-#game-room-modal.show .game-room-field{margin:8px 0!important;gap:5px!important}
-#game-room-modal.show .game-room-field input{height:38px!important}
-#game-room-modal.show .game-room-actions{gap:7px!important;margin-top:8px!important}
-#game-room-modal.show .game-room-actions button{min-height:34px!important;padding:7px 12px!important;font-size:12px!important}
-#game-room-modal.show #game-room-live:not([hidden]){display:block!important;min-height:0!important}
-#game-room-modal.show #game-room-live>.game-room-panel{padding:9px 12px!important}
+#game-room-modal.show .game-room-head{
+  position:sticky!important;top:-18px!important;z-index:5!important;
+  margin:-18px -18px 12px!important;padding:12px 18px!important;
+  background:#151d23!important;border-bottom:1px solid #52606b!important;
+  cursor:grab!important;user-select:none!important;touch-action:none!important;
+}
+#game-room-modal.show .game-room-head:active{cursor:grabbing!important}
+#game-room-modal.show .game-room-head button{cursor:pointer!important;touch-action:manipulation!important}
 #game-room-modal.show .game-room-live-grid{
-  display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(190px,.8fr)!important;
-  gap:9px!important;margin-top:9px!important;max-height:58vh!important;min-height:0!important;
+  display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(230px,.8fr)!important;
+  gap:12px!important;margin-top:12px!important;max-height:none!important;min-height:0!important;
 }
 #game-room-modal.show .game-room-live-grid>.game-room-panel{
-  min-width:0!important;min-height:0!important;padding:10px!important;overflow:hidden!important;
+  min-width:0!important;min-height:0!important;overflow:visible!important;
 }
-#game-room-modal.show .game-room-panel h3{font-size:13px!important;margin-bottom:6px!important}
 #game-room-modal.show .game-room-player-list{
-  min-height:0!important;max-height:45vh!important;overflow:auto!important;gap:4px!important;padding:2px!important;
+  min-height:90px!important;max-height:min(48vh,520px)!important;
+  overflow:auto!important;overscroll-behavior:contain!important;
+  scrollbar-width:thin!important;scrollbar-color:#7d8992 #171d22!important;
 }
-#game-room-modal.show .game-room-player{padding:5px 7px!important;font-size:11px!important}
-#game-room-modal.show .game-room-question{font-size:17px!important;line-height:1.5!important;margin:7px 0!important}
+#game-room-modal.show #game-room-live:not([hidden]){display:block!important;min-height:0!important}
 #game-room-modal.show #game-room-flag-display,
 #game-room-modal.show #game-room-animal-image{
-  max-width:100%!important;max-height:115px!important;width:auto!important;height:auto!important;
-  object-fit:contain!important;margin:5px auto!important;
+  display:block!important;max-width:100%!important;max-height:min(28vh,220px)!important;
+  width:auto!important;height:auto!important;object-fit:contain!important;margin:8px auto!important;
 }
-#game-room-modal.show .game-room-option{min-height:34px!important;padding:6px 8px!important;font-size:12px!important}
-#game-room-modal.show #game-room-question-hint{font-size:10px!important;line-height:1.45!important;margin:4px 0!important}
-#game-room-modal.show #game-room-host-controls{gap:5px!important;margin:6px 0!important}
-#game-room-modal.show #game-room-host-controls button{min-height:31px!important;padding:5px 9px!important;font-size:11px!important}
-#game-room-modal.show #game-room-chairs-rules ol,
-#game-room-modal.show #game-room-draw-rules ol{line-height:1.5!important;font-size:11px!important}
-#game-room-modal.show #game-room-live>.game-room-actions{margin-top:6px!important}
-@media(max-width:700px){
-  #game-room-modal.show .game-room-card{width:calc(100vw - 20px)!important;max-height:90vh!important;padding:12px!important}
-  #game-room-modal.show .game-room-live-grid{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) minmax(100px,28vh)!important;max-height:66vh!important}
-  #game-room-modal.show .game-room-player-list{max-height:24vh!important;min-height:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#game-room-modal.show .game-room-question{overflow-wrap:anywhere!important}
+#game-room-modal.show .game-room-options{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#game-room-modal.show .game-room-panel{min-width:0!important}
+@media(max-width:760px){
+  #game-room-modal.show{padding:7px!important;place-items:start center!important}
+  #game-room-modal.show .game-room-card{width:calc(100vw - 14px)!important;max-height:calc(100dvh - 14px)!important;padding:12px!important}
+  #game-room-modal.show .game-room-head{top:-12px!important;margin:-12px -12px 10px!important;padding:10px 12px!important}
+  #game-room-modal.show .game-room-live-grid{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+  #game-room-modal.show .game-room-player-list{max-height:32vh!important;min-height:70px!important}
   #game-room-modal.show #game-room-flag-display,
-  #game-room-modal.show #game-room-animal-image{max-height:90px!important}
+  #game-room-modal.show #game-room-animal-image{max-height:20vh!important}
 }
-@media(max-height:650px){
-  #game-room-modal.show .game-room-card{max-height:94vh!important;padding:9px!important}
-  #game-room-modal.show .game-room-live-grid{max-height:62vh!important;margin-top:5px!important}
-  #game-room-modal.show .game-room-question{margin:4px 0!important;font-size:15px!important}
-  #game-room-modal.show #game-room-flag-display,
-  #game-room-modal.show #game-room-animal-image{max-height:75px!important}
+@media(max-height:620px){
+  #game-room-modal.show{place-items:start center!important}
+  #game-room-modal.show .game-room-card{max-height:calc(100dvh - 14px)!important}
 }
-
 </style>
 </head>
 <body>
