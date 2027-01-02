@@ -507,6 +507,9 @@ function openModal(game) {
   document.body.style.overflow = 'hidden';
 }
 function closeModal() {
+  if (document.fullscreenElement === modal && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
   modal.classList.remove('show');
   document.body.style.overflow = '';
   if (pollHandle) clearInterval(pollHandle);
@@ -516,6 +519,24 @@ function closeModal() {
 }
 document.querySelectorAll('[data-game]').forEach(button => button.addEventListener('click', () => openModal(button.dataset.game)));
 $('game-room-close').addEventListener('click', closeModal);
+const fullscreenButton = $('game-room-fullscreen');
+function syncFullscreenButton() {
+  if (!fullscreenButton) return;
+  const active = document.fullscreenElement === modal;
+  fullscreenButton.textContent = active ? '⤢ تصغير الشاشة' : '⛶ ملء الشاشة';
+  fullscreenButton.setAttribute('aria-label', active ? 'الخروج من ملء الشاشة' : 'ملء الشاشة');
+}
+fullscreenButton?.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement === modal) await document.exitFullscreen();
+    else if (modal.requestFullscreen) await modal.requestFullscreen();
+    else note('ملء الشاشة غير مدعوم في هذا المتصفح.', true);
+  } catch {
+    note('لم يتم تفعيل ملء الشاشة. جرّب السماح للمتصفح بعرضها.', true);
+  }
+  syncFullscreenButton();
+});
+document.addEventListener('fullscreenchange', syncFullscreenButton);
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 /* Drag the room window from its title bar; keep it within the visible screen. */
 const roomCard = modal.querySelector('.game-room-card');
