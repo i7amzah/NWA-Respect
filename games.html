@@ -668,7 +668,82 @@ document.querySelectorAll('[data-coming]').forEach(button=>button.addEventListen
 document.getElementById('notice-close').addEventListener('click',()=>notice.classList.remove('show'));
 notice.addEventListener('click',event=>{if(event.target===notice)notice.classList.remove('show');});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){notice.classList.remove('show');}});
-</script><script type="module" src="./game-room.js?v=20270102-full-media"></script></body>
+</script><script type="module" src="./game-room.js?v=20270102-full-media"></script>
+<style id="nwa-centered-game-frames">
+/* Restore the centered, square game presentation without changing host controls. */
+#game-room-modal.show .game-room-live-grid>.game-room-panel:first-child{
+  min-width:0!important;
+  min-height:0!important;
+  overflow:auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+}
+#game-room-modal.show #game-room-elimination-area{
+  width:100%!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+}
+#game-room-modal.show #game-room-draw-stage{
+  width:min(100%,min(var(--nwa-roulette-width,900px),var(--nwa-roulette-height,720px),82dvh,92vw))!important;
+  max-width:100%!important;
+  aspect-ratio:1/1!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:14px auto!important;
+  padding:10px!important;
+  gap:8px!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:hidden!important;
+}
+#game-room-modal.show #game-room-draw-wheel-frame{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0 auto!important;
+  flex:1 1 auto!important;
+  border-radius:10px!important;
+  overflow:hidden!important;
+}
+#game-room-modal.show #game-room-chairs-design{
+  display:block!important;
+  width:min(100%,min(var(--nwa-chairs-height,720px),82dvh,92vw))!important;
+  height:min(var(--nwa-chairs-height,720px),82dvh,92vw)!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:1/1!important;
+  margin:14px auto!important;
+  flex:0 0 auto!important;
+  border-radius:14px!important;
+}
+#game-room-modal.show #game-room-draw-result,
+#game-room-modal.show #game-room-draw-turn-hint,
+#game-room-modal.show #game-room-draw-elimination-history{
+  width:100%!important;
+  flex:0 0 auto!important;
+}
+@media(max-width:760px){
+  #game-room-modal.show #game-room-draw-stage{
+    width:min(100%,min(var(--nwa-roulette-width,900px),var(--nwa-roulette-height,720px),78dvh,94vw))!important;
+    margin:8px auto!important;
+    padding:6px!important;
+  }
+  #game-room-modal.show #game-room-chairs-design{
+    width:min(100%,min(var(--nwa-chairs-height,720px),78dvh,94vw))!important;
+    height:min(var(--nwa-chairs-height,720px),78dvh,94vw)!important;
+  }
+}
+</style>
+</body>
 </html>
 
 <style>
